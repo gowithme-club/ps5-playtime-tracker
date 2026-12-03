@@ -31,7 +31,6 @@ jailbroken PS5, for PS5 and PS4 games, and syncs them to your
 - Reports queue on the console while it is offline.
 - A gowithme.club tile in Media: the pairing code with a QR code for your
   phone, and once linked, the last report and your profile.
-- A notification and a link on the tile when a newer version is out.
 
 ## Install
 
@@ -120,7 +119,7 @@ pull requests are welcome.
 
 ## License
 
-[MIT](LICENSE). SQLite is bundled under its public-domain dedication, and Project Nayuki's QR Code generator under the MIT license.
+[MIT](LICENSE).
 
 Unofficial homebrew, not affiliated with or endorsed by Sony Interactive
 Entertainment. PlayStation and PS5 are trademarks of their respective owners.
