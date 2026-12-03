@@ -82,8 +82,8 @@ wait in a queue while the console is offline and go out once it is back.
 
 **What does it send?**
 The game's title ID and name, session times, unlocked trophies, the console
-profile name, the console's name from its settings and an anonymous console
-identifier, a hash of its hardware id.
+profile name, the console's name from its settings, its firmware version and
+an anonymous console identifier, a hash of its hardware id.
 
 **How do I remove it?**
 Stop loading the payload, delete the gowithme.club tile in Media (Options,

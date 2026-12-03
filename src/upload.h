@@ -110,7 +110,7 @@ static int gwm_send_heartbeat(const gwm_config_t *cfg, const gwm_session_t *s, c
 	}
 
 	size_t len = gwm_build_heartbeat(body, sizeof(body), sent, gwm_console_name(), gwm_console_id(),
-	                                 foreground, code_wanted, players, s->active ? n : 0, s->title_id,
+	                                 gwm_console_firmware(), foreground, code_wanted, players, s->active ? n : 0, s->title_id,
 	                                 s->title[0] ? s->title : s->title_id);
 
 	int code = gwm_http_request(cfg, GWM_PATH_HEARTBEAT, body, len, cfg->token, resp, sizeof(resp));

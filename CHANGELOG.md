@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1
+
+- The console tells gowithme.club its firmware, and your settings there show
+  it beside the console's name: "PS5-263 (13.40)".
+
 ## 1.3.0
 
 - When a newer release is out, the tile's footer shows "Update to 1.3.1"
