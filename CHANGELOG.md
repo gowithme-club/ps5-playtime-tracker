@@ -3,7 +3,7 @@
 ## 1.3.1
 
 - The console tells gowithme.club its firmware, and your settings there show
-  it beside the console's name: "PS5-263 (13.40)".
+  it beside the console's name: "PS5-123 (13.40)".
 
 ## 1.3.0
 
@@ -71,7 +71,7 @@
 
 ## 1.0.0
 
-First public release. Tested on PS5 firmware 13.40 with Payload Manager.
+First public release.
 
 - Play sessions from the system telemetry journal, including games played
   while the payload was not running.
