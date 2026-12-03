@@ -19,7 +19,7 @@
  * the console's OpenPSID, so the hardware id itself never leaves the console.
  *
  * The firmware goes with every heartbeat too, so the owner's card on the site
- * names what the console runs: "PS5-263 (13.40)". It comes from the SDK's
+ * names what the console runs: "PS5-123 (13.40)". It comes from the SDK's
  * kernel_get_fw_version(), which the payload's runtime reads at start, so it
  * adds no import.
  *
