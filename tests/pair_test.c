@@ -76,25 +76,39 @@ int main(void)
 	CHECK_STR(c.token, "abc");
 	CHECK_STR(c.account, "Player");
 
-	/* The console name and identifier go into the heartbeat body; empty ones are not sent. */
+	/* The console name, identifier and firmware go into the heartbeat body; empty ones are not sent. */
 	gwm_build_heartbeat(out, sizeof(out), "2026-10-07T21:35:18Z", "PS5-123", "00112233445566778899aabbccddeeff",
-	                    "", 0, NULL, 0, "", "");
+	                    "13.40", "", 0, NULL, 0, "", "");
 	CHECK_STR(out, "{\"sentAt\":\"2026-10-07T21:35:18Z\",\"deviceName\":\"PS5-123\","
-	               "\"consoleId\":\"00112233445566778899aabbccddeeff\",\"current\":[]}");
-	gwm_build_heartbeat(out, sizeof(out), "2026-10-07T21:35:18Z", "", "", "", 1, NULL, 0, "", "");
+	               "\"consoleId\":\"00112233445566778899aabbccddeeff\",\"system\":{\"firmware\":\"13.40\"},"
+	               "\"current\":[]}");
+	gwm_build_heartbeat(out, sizeof(out), "2026-10-07T21:35:18Z", "", "", "", "", 1, NULL, 0, "", "");
 	CHECK_STR(out, "{\"sentAt\":\"2026-10-07T21:35:18Z\",\"current\":[]}");
 	/* The open profile, and whether the tile is on screen to show its code. */
-	gwm_build_heartbeat(out, sizeof(out), "2026-10-07T21:35:18Z", "", "", "Mira", 0, NULL, 0, "", "");
+	gwm_build_heartbeat(out, sizeof(out), "2026-10-07T21:35:18Z", "", "", "", "Mira", 0, NULL, 0, "", "");
 	CHECK_STR(out, "{\"sentAt\":\"2026-10-07T21:35:18Z\",\"foregroundAccount\":\"Mira\",\"current\":[]}");
 	/* Every player of a co-op game, each from when they came in. */
 	gwm_hb_player_t players[2] = { { "Mira", "2026-10-07T21:30:00Z" }, { "Fire", "2026-10-07T21:31:10Z" } };
-	gwm_build_heartbeat(out, sizeof(out), "2026-10-07T21:35:18Z", "", "", "Mira", 1, players, 2, "PPSA92006",
+	gwm_build_heartbeat(out, sizeof(out), "2026-10-07T21:35:18Z", "", "", "", "Mira", 1, players, 2, "PPSA92006",
 	                    "Burnout Revenge");
 	CHECK_STR(out, "{\"sentAt\":\"2026-10-07T21:35:18Z\",\"foregroundAccount\":\"Mira\",\"profileCodeWanted\":true,"
 	               "\"current\":[{\"account\":\"Mira\",\"titleId\":\"PPSA92006\",\"titleName\":\"Burnout Revenge\","
 	               "\"platform\":\"ps5-cfw\",\"startedAt\":\"2026-10-07T21:30:00Z\"},"
 	               "{\"account\":\"Fire\",\"titleId\":\"PPSA92006\",\"titleName\":\"Burnout Revenge\","
 	               "\"platform\":\"ps5-cfw\",\"startedAt\":\"2026-10-07T21:31:10Z\"}]}");
+
+	/* The firmware as people name it, from the kernel's BCD version word. */
+	char fw[GWM_FIRMWARE_LEN];
+	CHECK(gwm_firmware_format(0x13400000u, fw));
+	CHECK_STR(fw, "13.40");
+	CHECK(gwm_firmware_format(0x04030000u, fw));
+	CHECK_STR(fw, "4.03");
+	CHECK(gwm_firmware_format(0x10010002u, fw));
+	CHECK_STR(fw, "10.01");
+	CHECK(!gwm_firmware_format(0, fw));
+	CHECK_STR(fw, "");
+	CHECK(!gwm_firmware_format(0x0A000000u, fw));
+	CHECK(!gwm_firmware_format(0x041A0000u, fw));
 
 	/* SHA-256 against the standard vectors: one block, the empty input, two blocks of padding. */
 	uint8_t digest[GWM_SHA256_LEN];

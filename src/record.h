@@ -91,14 +91,15 @@ typedef struct
 } gwm_hb_player_t;
 
 /* An empty current means the console is on but nothing is being played.
- * device_name is the console name from its settings and console_id its
- * identifier (console.h); an empty one is not sent. foreground is the profile
+ * device_name is the console name from its settings, console_id its
+ * identifier and firmware its system version, e.g. "13.40" (console.h); an
+ * empty one is not sent. foreground is the profile
  * open on the console, playing or not, and code_wanted says the tile's page is
  * on screen to show a code for it (the server's answer, reply.h). Each player
  * of the game (co-op) is an entry of its own. */
 static size_t gwm_build_heartbeat(char *out, size_t out_size,
                                   const char *sent_at, const char *device_name,
-                                  const char *console_id,
+                                  const char *console_id, const char *firmware,
                                   const char *foreground, int code_wanted,
                                   const gwm_hb_player_t *players, int n_players,
                                   const char *title_id, const char *title)
@@ -117,6 +118,12 @@ static size_t gwm_build_heartbeat(char *out, size_t out_size,
 	{
 		p = gwm_lit(p, end, ",");
 		p = gwm_json_kv(p, end, "consoleId", console_id);
+	}
+	if(firmware && firmware[0])
+	{
+		p = gwm_lit(p, end, ",\"system\":{");
+		p = gwm_json_kv(p, end, "firmware", firmware);
+		p = gwm_lit(p, end, "}");
 	}
 	if(foreground && foreground[0])
 	{

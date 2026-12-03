@@ -18,7 +18,12 @@
  * cannot do this, it is editable and not unique. The identifier is a hash of
  * the console's OpenPSID, so the hardware id itself never leaves the console.
  *
- * Hashing is pure, covered by a host test.
+ * The firmware goes with every heartbeat too, so the owner's card on the site
+ * names what the console runs: "PS5-263 (13.40)". It comes from the SDK's
+ * kernel_get_fw_version(), which the payload's runtime reads at start, so it
+ * adds no import.
+ *
+ * Hashing and the firmware's format are pure, covered by a host test.
  */
 
 #ifndef GWM_CONSOLE_H
@@ -61,7 +66,26 @@ static int gwm_console_id_hash(const uint8_t psid[GWM_OPENPSID_LEN], char out[GW
 	return 1;
 }
 
+/* "13.40" and the terminator, with room to spare. */
+#define GWM_FIRMWARE_LEN 8
+
+/* The firmware as people name it, from the kernel's version word: binary-
+ * coded decimal, the major version in the top byte and the minor in the next
+ * (0x13400000 is 13.40, 0x04030000 is 4.03). A word that is not such a
+ * version gives no firmware. Returns 1 if out holds one. */
+static int gwm_firmware_format(uint32_t version, char out[GWM_FIRMWARE_LEN])
+{
+	unsigned major = (version >> 24) & 0xFF, minor = (version >> 16) & 0xFF;
+
+	out[0] = 0;
+	if(!major || (major >> 4) > 9 || (major & 0xF) > 9 || (minor >> 4) > 9 || (minor & 0xF) > 9) return 0;
+	snprintf(out, GWM_FIRMWARE_LEN, "%x.%02x", major, minor);
+	return 1;
+}
+
 #ifndef GWM_HOST_TEST
+
+#include <ps5/kernel.h>
 
 #include "log.h"
 
@@ -113,6 +137,21 @@ static const char *gwm_console_id(void)
 	if(rc == 0 && gwm_console_id_hash(psid, id)) gwm_log("console id: %s", id);
 	else gwm_log("console id unavailable (0x%08x)", rc);
 	return id;
+}
+
+/* An empty string if the version is not one; read once per run. */
+static const char *gwm_console_firmware(void)
+{
+	static char firmware[GWM_FIRMWARE_LEN];
+	static int asked = 0;
+
+	if(asked) return firmware;
+	asked = 1;
+
+	uint32_t version = kernel_get_fw_version();
+	if(gwm_firmware_format(version, firmware)) gwm_log("firmware: %s", firmware);
+	else gwm_log("firmware unknown (0x%08x)", version);
+	return firmware;
 }
 
 #endif /* GWM_HOST_TEST */
