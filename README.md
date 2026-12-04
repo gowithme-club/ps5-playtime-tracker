@@ -21,6 +21,10 @@ jailbroken PS5, for PS5 and PS4 games, and syncs them to your
 **Requires:** a jailbroken PS5 with an ELF loader (Payload Manager or elfldr) and a free gowithme.club account.<br>
 **Tested on:** PS5 firmware 13.40.
 
+<p align="center">
+  <img src=".github/assets/profile.png" alt="A gowithme.club profile: 489 hours of playtime and a list of games with the hours played in each" width="100%">
+</p>
+
 ## Features
 
 - Every play session with its start, end and length.
@@ -32,6 +36,10 @@ jailbroken PS5, for PS5 and PS4 games, and syncs them to your
 - A gowithme.club tile in Media: the pairing code with a QR code for your
   phone, and once linked, the last report and your profile.
 
+<p align="center">
+  <img src=".github/assets/profile-stats.png" alt="The statistics of the profile: hours, games, trophies and platinums, an activity calendar, records, hours by month and a split by PS5, Switch and PS3" width="100%">
+</p>
+
 ## Install
 
 1. Download `gowithme.club_v<version>.elf` from the
@@ -39,8 +47,13 @@ jailbroken PS5, for PS5 and PS4 games, and syncs them to your
 2. Load it with Payload Manager. The console shows a six-digit code, and
    the gowithme.club tile appears in Media.
 3. Open the tile and scan its QR code with your phone, or enter the code at
-   [gowithme.club/ps5](https://gowithme.club/ps5). Sign in with Google or
-   Telegram; a new account is created on first sign-in.
+   [gowithme.club/ps5](https://gowithme.club/ps5). Sign in with Google,
+   Telegram or Discord; a new account is created on first sign-in.
+
+<p align="center">
+  <img src=".github/assets/tile-code.png" alt="The gowithme.club tile on the console: Link this PS5 to your profile, a QR code and a six-digit code" width="49%">
+  <img src=".github/assets/tile-linked.png" alt="The tile after linking: the profile name, hours, games and trophies recorded on this PS5" width="49%">
+</p>
 
 No config file is needed.
 
