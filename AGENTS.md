@@ -10,7 +10,7 @@ Everything sent to the server carries the platform key `ps5-cfw`, not `ps5`, whi
 
 ## Language and documents
 
-Everything in the repository is in English: code, comments, log lines, notifications, commit messages. `README.md` and its Russian translation `README.ru.md` are the public pages for people installing the payload; keep them in step. `CHANGELOG.md` records user-visible changes per version.
+Everything in the repository is in English except `README.ru.md` and the Russian strings a player sees on a console set to Russian: notifications, the Media tile page `assets/page.html` and the pairing screen (owner decision, 2026-12-04). Documents, the changelog, code comments, tool and test output and commit messages are English; test data that exercises Cyrillic handling stays as it is. `README.md` and its Russian translation `README.ru.md` are the public pages for people installing the payload; keep them in step. `CHANGELOG.md` records user-visible changes per version.
 
 ## Build and test
 
@@ -65,4 +65,4 @@ Commits land straight on `main`. Bump `GWM_VERSION` in `src/version.h` with ever
 
 ## Brand
 
-The product is **gowithme.club**: lowercase, never shortened to "gowithme"; `GWM` names only the friends' group. The descriptor, the slogan and how to write them live in the server repository, in [`src/public/brand.js`](https://github.com/gowithme-club/server/blob/main/src/public/brand.js) and [DESIGN.md, "Голос"](https://github.com/gowithme-club/server/blob/main/DESIGN.md#голос), with [the list of every text shown outside the site](https://github.com/gowithme-club/server/blob/main/DESIGN.md#тексты-вне-сайта). Reuse that wording rather than writing a variant; when a text listed there changes here, update the list.
+The product is **gowithme.club**: lowercase, never shortened to "gowithme"; `GWM` names only the friends' group. The descriptor, the slogan and how to write them live in the server repository, in [`src/public/brand.js`](https://github.com/gowithme-club/server/blob/main/src/public/brand.js) and [DESIGN.md, "Voice"](https://github.com/gowithme-club/server/blob/main/DESIGN.md#voice), with [the list of every text shown outside the site](https://github.com/gowithme-club/server/blob/main/DESIGN.md#copy-outside-the-site). Reuse that wording rather than writing a variant; when a text listed there changes here, update the list.
