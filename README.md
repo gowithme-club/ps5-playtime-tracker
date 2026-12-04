@@ -22,7 +22,7 @@ jailbroken PS5, for PS5 and PS4 games, and syncs them to your
 **Tested on:** PS5 firmware 13.40.
 
 <p align="center">
-  <img src=".github/assets/profile.png" alt="A gowithme.club profile: 489 hours of playtime and a list of games with the hours played in each" width="100%">
+  <img src=".github/assets/profile.png" alt="A gowithme.club profile showing its PS5 games: 208 hours of playtime and the hours played in each game" width="100%">
 </p>
 
 ## Features
@@ -37,7 +37,7 @@ jailbroken PS5, for PS5 and PS4 games, and syncs them to your
   phone, and once linked, the last report and your profile.
 
 <p align="center">
-  <img src=".github/assets/profile-stats.png" alt="The statistics of the profile: hours, games, trophies and platinums, an activity calendar, records, hours by month and a split by PS5, Switch and PS3" width="100%">
+  <img src=".github/assets/profile-stats.png" alt="The same profile's statistics for PS5: hours, games, trophies and platinums, an activity calendar, records and hours by month" width="100%">
 </p>
 
 ## Install
