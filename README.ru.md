@@ -22,7 +22,7 @@
 **Проверено:** PS5 на прошивке 13.40.
 
 <p align="center">
-  <img src=".github/assets/profile.ru.png" alt="Профиль на gowithme.club: 489 часов и список игр со временем в каждой" width="100%">
+  <img src=".github/assets/profile.ru.png" alt="Профиль на gowithme.club с играми PS5: 208 часов и время в каждой игре" width="100%">
 </p>
 
 ## Возможности
@@ -37,7 +37,7 @@
   телефона, а после привязки — последний отчёт и ваш профиль.
 
 <p align="center">
-  <img src=".github/assets/profile-stats.ru.png" alt="Статистика профиля: часы, игры, трофеи и платины, календарь активности, рекорды, часы по месяцам и разбивка по PS5, Switch и PS3" width="100%">
+  <img src=".github/assets/profile-stats.ru.png" alt="Статистика того же профиля по PS5: часы, игры, трофеи и платины, календарь активности, рекорды и часы по месяцам" width="100%">
 </p>
 
 ## Установка
