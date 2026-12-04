@@ -12,11 +12,12 @@
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
 </p>
 
-# PS5 Playtime Tracker
+# PS5 playtime tracker
 
-An open-source payload that tracks playtime, play sessions and trophies on a
-jailbroken PS5, for PS5 and PS4 games, and syncs them to your
-[gowithme.club](https://gowithme.club) profile. No PSN account needed.
+An open-source homebrew playtime tracker for a jailbroken PS5. It records play
+time, play sessions, hours played and trophies in PS5 and PS4 games and syncs
+them to your [gowithme.club](https://gowithme.club) profile. No PSN account
+needed.
 
 **Requires:** a jailbroken PS5 with an ELF loader (Payload Manager or elfldr) and a free gowithme.club account.<br>
 **Tested on:** PS5 firmware 13.40.
