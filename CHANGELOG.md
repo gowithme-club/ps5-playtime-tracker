@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0
+
+- Notifications and the tile speak the console's language: every language
+  the PS5 offers but Arabic, which gets English.
+
 ## 1.4.0
 
 - A Notifications switch in the tile's footer turns off the routine ones:

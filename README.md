@@ -36,6 +36,8 @@ needed.
 - Reports queue on the console while it is offline.
 - A gowithme.club tile in Media: the pairing code with a QR code for your
   phone, and once linked, the last report and your profile.
+- Notifications and the tile in the console's language: every language the
+  PS5 offers but Arabic, which gets English.
 
 <p align="center">
   <img src=".github/assets/profile-stats.png" alt="The same profile's statistics for PS5: hours, games, trophies and platinums, an activity calendar, records and hours by month" width="100%">
