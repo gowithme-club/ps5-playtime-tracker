@@ -81,6 +81,10 @@ the tile while signed in to their profile, scans the code it shows and signs
 in to their own account. In local co-op every profile signed in on the
 console gets the game.
 
+**Can I turn off the notifications?**
+Yes, with the Notifications switch at the bottom of the tile. The pairing code
+and the notices that the console or a profile isn't linked still show.
+
 **Can I use elfldr?**
 Yes, send the file to port 9021. Under elfldr the console may not give the
 payload profile names, and the site then shows profiles by their id.

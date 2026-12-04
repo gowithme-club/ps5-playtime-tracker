@@ -68,7 +68,13 @@ static void gwm_log(const char *fmt, ...)
  *
  * The words are the console's language (lang.h). Every toast carries an
  * "Open" action to the tile's page, as a trophy
- * toast carries "View trophies": pressing PS while it shows opens it. */
+ * toast carries "View trophies": pressing PS while it shows opens it.
+ *
+ * Two kinds. gwm_toast is news (started, minutes recorded, a new version),
+ * which the switch on the tile's page turns off (popups in the config).
+ * gwm_alert needs the person (the pairing code, an unlinked console or
+ * profile) and shows regardless: without it nothing would say that nothing
+ * is being recorded. */
 
 typedef struct
 {
@@ -87,6 +93,7 @@ int sceNotificationSend(int user_id, _Bool is_logged, const char *payload);
  * draws a placeholder for the short path. */
 #define GWM_NOTIFY_ICON_URL "/user" GWM_NOTIFY_ICON
 
+/* Routine notifications on; the config's popups (main.c). */
 static int gwm_popups = 1;
 
 static int gwm_toast_rich(const char *message)
@@ -128,20 +135,19 @@ static int gwm_toast_rich(const char *message)
 	return sceNotificationSend(GWM_NOTIFY_SYSTEM_USER, 1, json);
 }
 
-static void gwm_toast(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
-
-static void gwm_toast(const char *fmt, ...)
+static void gwm_toast_show(int always, const char *fmt, va_list ap)
 {
 	gwm_notify_request_t req;
-	va_list ap;
 
 	memset(&req, 0, sizeof(req));
-	va_start(ap, fmt);
 	vsnprintf(req.message, sizeof(req.message), fmt, ap);
-	va_end(ap);
 
+	if(!always && !gwm_popups)
+	{
+		gwm_log("toast (off): %s", req.message);
+		return;
+	}
 	gwm_log("toast: %s", req.message);
-	if(!gwm_popups) return;
 
 	int rc = gwm_toast_rich(req.message);
 	if(rc != 0)
@@ -150,6 +156,25 @@ static void gwm_toast(const char *fmt, ...)
 		if(!logged++) gwm_log("toast: sceNotificationSend -> 0x%08x, using the plain one", rc);
 		sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
 	}
+}
+
+static void gwm_toast(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void gwm_alert(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+
+static void gwm_toast(const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	gwm_toast_show(0, fmt, ap);
+	va_end(ap);
+}
+
+static void gwm_alert(const char *fmt, ...)
+{
+	va_list ap;
+	va_start(ap, fmt);
+	gwm_toast_show(1, fmt, ap);
+	va_end(ap);
 }
 
 #endif /* GWM_LOG_H */

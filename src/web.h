@@ -15,6 +15,7 @@
  *                          newer payload is out (the footer says so)
  *   POST /pair             a new pairing window once the old one ran out (pair.h)
  *   POST /welcome          the welcome screen was read; it is not shown again
+ *   POST /popups?on=1|0    the footer's switch for routine notifications (log.h)
  *
  * Until the console is linked, the page opens on a welcome screen that says
  * what the service does, once: its button sends /welcome, and the main loop
@@ -32,10 +33,13 @@
  *
  * It runs in its own thread with one connection at a time. The main loop
  * publishes a copy of what the page shows (gwm_web_publish) and reads the
- * page's two requests (gwm_web_pair_wanted, gwm_web_welcome_read) and whether
- * it is open (gwm_web_opened, gwm_web_open: the page asks for /state every
- * 3 s); the thread copies that view under a lock and builds the JSON from the
- * copy, so the loop stays the single owner of everything else.
+ * page's requests (gwm_web_pair_wanted, gwm_web_welcome_read,
+ * gwm_web_popups_wanted) and whether it is open (gwm_web_opened,
+ * gwm_web_open: the page asks for /state every 3 s); the thread copies that
+ * view under a lock and builds the JSON from the copy, so the loop stays the
+ * single owner of everything else, the config included. A switch the loop
+ * has not written yet already shows in the view, so the page never sees it
+ * flip back.
  *
  * Request parsing, the Host check, the language and the state JSON are pure,
  * covered by a host test.
@@ -133,6 +137,14 @@ static const char *gwm_web_lang(const char *query)
 	return "ru";
 }
 
+/* on=1 or on=0 in the query: 1 or 0, -1 for anything else. */
+static int gwm_web_on(const char *query)
+{
+	for(const char *p = query; p && *p; p = strchr(p, '&') ? strchr(p, '&') + 1 : NULL)
+		if(!strncmp(p, "on=", 3) && (p[3] == '0' || p[3] == '1') && (p[4] == 0 || p[4] == '&')) return p[3] - '0';
+	return -1;
+}
+
 /* https://gowithme.club/player/x in English is https://gowithme.club/en/player/x. */
 static void gwm_web_localize(const char *url, const char *lang, char *out, size_t size)
 {
@@ -154,6 +166,7 @@ typedef struct
 	int64_t rec_seconds, rec_games, rec_trophies;
 	int     welcome;        /* open on the welcome screen */
 	char    latest[16];     /* a newer payload release, "" if none */
+	int     popups;         /* routine notifications on (config.h) */
 } gwm_web_view_t;
 
 /* The QR code for text as rows of 0 and 1, the way the page draws it. */
@@ -226,6 +239,7 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 		p = gwm_lit(p, end, ",");
 		p = gwm_json_kv(p, end, "latest", v->latest);
 	}
+	p = gwm_lit(p, end, v->popups ? ",\"popups\":true" : ",\"popups\":false");
 	p = gwm_lit(p, end, "}");
 	return (size_t)(p - out) < size - 1 ? (size_t)(p - out) : 0;
 }
@@ -243,9 +257,11 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 #include "log.h"
 
 static pthread_mutex_t gwm_web_lock = PTHREAD_MUTEX_INITIALIZER;
-static gwm_web_view_t gwm_web_view = { "connecting", "", "", -1, 0, "", -1, -1, -1, 0, "" };
+static gwm_web_view_t gwm_web_view = { "connecting", "", "", -1, 0, "", -1, -1, -1, 0, "", 1 };
 static int gwm_web_pair_flag = 0;
 static int gwm_web_welcome_flag = 0;
+/* The switch's last press, 1 or 0, until the loop takes it; -1 none. */
+static int gwm_web_popups_req = -1;
 static int gwm_web_opened_flag = 0;
 /* Raw time of the page's last /state request. */
 static int64_t gwm_web_seen_at = 0;
@@ -266,6 +282,8 @@ static void gwm_web_publish(const gwm_web_view_t *v)
 {
 	pthread_mutex_lock(&gwm_web_lock);
 	gwm_web_view = *v;
+	int want = __atomic_load_n(&gwm_web_popups_req, __ATOMIC_ACQUIRE);
+	if(want >= 0) gwm_web_view.popups = want;
 	pthread_mutex_unlock(&gwm_web_lock);
 }
 
@@ -273,6 +291,12 @@ static void gwm_web_publish(const gwm_web_view_t *v)
 static int gwm_web_pair_wanted(void)
 {
 	return __atomic_exchange_n(&gwm_web_pair_flag, 0, __ATOMIC_ACQ_REL);
+}
+
+/* The switch's new position, 1 or 0, once per press; -1 if not pressed. */
+static int gwm_web_popups_wanted(void)
+{
+	return __atomic_exchange_n(&gwm_web_popups_req, -1, __ATOMIC_ACQ_REL);
 }
 
 /* 1 once the welcome screen's button was pressed. */
@@ -358,6 +382,20 @@ static void gwm_web_serve(int s)
 	else if(!strcmp(method, "POST") && !strcmp(path, "/welcome"))
 	{
 		__atomic_store_n(&gwm_web_welcome_flag, 1, __ATOMIC_RELEASE);
+		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
+	}
+	else if(!strcmp(method, "POST") && !strcmp(path, "/popups"))
+	{
+		int on = gwm_web_on(query);
+		if(on < 0)
+		{
+			gwm_web_send(s, "400 Bad Request", "text/plain", "", 0);
+			return;
+		}
+		pthread_mutex_lock(&gwm_web_lock);
+		gwm_web_view.popups = on;
+		__atomic_store_n(&gwm_web_popups_req, on, __ATOMIC_RELEASE);
+		pthread_mutex_unlock(&gwm_web_lock);
 		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
 	}
 	else gwm_web_send(s, "404 Not Found", "text/plain", "", 0);

@@ -2,7 +2,7 @@
  *
  *   token   = ...
  *   account = Player      # name on the server; defaults to the console profile name
- *   popups  = true        # on-screen notifications; false runs silently
+ *   popups  = true        # routine notifications; false keeps only those that need you
  *   host    = gowithme.club
  *   port    = 80
  *
@@ -40,8 +40,9 @@ typedef struct
 	char     account[GWM_ACCOUNT_MAX];
 	char     host[GWM_HOST_MAX];
 	uint16_t port;
-	/* Whether to show notifications. On by default: whoever launched the
-	 * payload should see it is alive without reading the log. */
+	/* Whether to show routine notifications (log.h). On by default:
+	 * whoever launched the payload should see it is alive without reading
+	 * the log. The switch on the tile's page writes it. */
 	int      popups;
 	int      valid;
 } gwm_config_t;
@@ -126,13 +127,15 @@ static void gwm_cfg_parse(gwm_config_t *c, char *text)
 	c->valid = (c->token[0] != 0);
 }
 
-/* Config text with a new token: the "token = ..." line goes first, old token
- * lines are dropped and everything else (account, host, comments) is kept,
- * so pairing (pair.h) never overwrites what was written by hand. Returns the
- * length, or 0 if it does not fit. */
-static size_t gwm_cfg_with_token(const char *in, const char *token, char *out, size_t size)
+/* Config text with key set to value: the "key = value" line goes first, old
+ * lines of that key are dropped and everything else (account, host,
+ * comments) is kept, so pairing (pair.h) and the page's switch (web.h) never
+ * overwrite what was written by hand. Returns the length, or 0 if it does
+ * not fit. */
+static size_t gwm_cfg_with(const char *in, const char *key, const char *value, char *out, size_t size)
 {
-	int n = snprintf(out, size, "token = %s\n", token);
+	size_t kl = strlen(key);
+	int n = snprintf(out, size, "%s = %s\n", key, value);
 	if(n < 0 || (size_t)n >= size) return 0;
 	size_t len = (size_t)n;
 
@@ -144,9 +147,9 @@ static size_t gwm_cfg_with_token(const char *in, const char *token, char *out, s
 
 		const char *k = line;
 		while(*k == ' ' || *k == '\t') k++;
-		int is_token = !strncmp(k, "token", 5) && (k[5] == ' ' || k[5] == '\t' || k[5] == '=');
+		int is_key = !strncmp(k, key, kl) && (k[kl] == ' ' || k[kl] == '\t' || k[kl] == '=');
 
-		if(!is_token)
+		if(!is_key)
 		{
 			if(len + ll + 1 >= size) return 0;
 			memcpy(out + len, line, ll);
@@ -177,8 +180,8 @@ static int gwm_config_load(gwm_config_t *c, const char *path)
 	return c->valid;
 }
 
-/* Writes the token to the config through a temp file and rename. */
-static int gwm_config_save_token(const char *path, const char *token)
+/* Sets one key in the config through a temp file and rename. */
+static int gwm_config_save(const char *path, const char *key, const char *value)
 {
 	char in[1024], out[1280], tmp[256];
 	size_t got = 0;
@@ -191,7 +194,7 @@ static int gwm_config_save_token(const char *path, const char *token)
 	}
 	in[got] = 0;
 
-	size_t len = gwm_cfg_with_token(in, token, out, sizeof(out));
+	size_t len = gwm_cfg_with(in, key, value, out, sizeof(out));
 	if(!len) return -1;
 
 	snprintf(tmp, sizeof(tmp), "%s.tmp", path);

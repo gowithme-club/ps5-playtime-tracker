@@ -132,7 +132,7 @@ static void gwm_pair_step(void)
 	else if(gwm_pair.next_start > gwm_now_raw())
 	{
 		gwm_announced = 1;
-		gwm_toast("%s", GWM_TR("Can't get a code\nNo connection to " GWM_PRODUCT,
+		gwm_alert("%s", GWM_TR("Can't get a code\nNo connection to " GWM_PRODUCT,
 		                       "Код не получен\nНет связи с " GWM_PRODUCT));
 	}
 }
@@ -175,7 +175,25 @@ static void gwm_web_refresh(void)
 	}
 	v.welcome = !gwm_cfg.valid && !gwm_welcome_seen;
 	if(gwm_version_newer(gwm_latest, GWM_VERSION)) snprintf(v.latest, sizeof(v.latest), "%s", gwm_latest);
+	v.popups = gwm_cfg.popups;
 	gwm_web_publish(&v);
+}
+
+/* The page's switch for routine notifications, kept in the config. If the
+ * file cannot be written, the choice holds until the payload stops. */
+static void gwm_popups_set(int on)
+{
+	gwm_log("page: routine notifications %s", on ? "on" : "off");
+	if(on != gwm_cfg.popups)
+	{
+		if(gwm_config_save(GWM_CONFIG_FILE, "popups", on ? "true" : "false") == 0) gwm_config_refresh(1);
+		else
+		{
+			gwm_log("config: could not write popups");
+			gwm_cfg.popups = gwm_popups = on;
+		}
+	}
+	gwm_web_refresh();
 }
 
 static void gwm_write_status(void)
@@ -266,7 +284,7 @@ static void gwm_profile_news(const gwm_profile_t *before, int same_profile)
 	if(same_profile && before->unclaimed && !gwm_profile.unclaimed && gwm_profile_for[0])
 		gwm_toast(GWM_TR("Profile linked\n%s", "Профиль привязан\n%s"), gwm_profile_for);
 	if(gwm_profile.unclaimed && gwm_profile_for[0] && gwm_reminded_once(gwm_profile_for) && !gwm_web_open())
-		gwm_toast("%s", GWM_TR("Link your profile\nOpen " GWM_PRODUCT, "Привяжите свой профиль\nОткройте " GWM_PRODUCT));
+		gwm_alert("%s", GWM_TR("Link your profile\nOpen " GWM_PRODUCT, "Привяжите свой профиль\nОткройте " GWM_PRODUCT));
 }
 
 /* A newer release, said once per version: the one said last is kept in
@@ -326,12 +344,12 @@ static void gwm_net_pass(void)
 	if(code == 401)
 	{
 		gwm_log("server rejected the key, pairing on the next start");
-		gwm_config_save_token(GWM_CONFIG_FILE, "");
+		gwm_config_save(GWM_CONFIG_FILE, "token", "");
 		gwm_config_refresh(1);
 		gwm_connected_once = 0;
 		gwm_announced = 1;
 		gwm_pair.done = 1;
-		gwm_toast("%s", GWM_TR("Console unlinked", "Консоль отвязана"));
+		gwm_alert("%s", GWM_TR("Console unlinked", "Консоль отвязана"));
 		return;
 	}
 
@@ -556,6 +574,9 @@ int main(void)
 				heartbeat_due = 1;
 				break;
 			}
+
+			int popups = gwm_web_popups_wanted();
+			if(popups >= 0) gwm_popups_set(popups);
 
 			if(gwm_web_welcome_read() && !gwm_welcome_seen)
 			{
