@@ -50,6 +50,15 @@ A new copy replaces the running one by itself. Logs and state are in `/data/gowi
 - The shell reads notification icons by their `/user/data/...` path, not `/data/...` (`src/log.h`).
 - The tile opens the console's browser in a 1540×700 window over the home screen, steered by a stick cursor whose hotspot is the arrow tip: keep targets large (`assets/page.html`).
 
+## Public texts
+
+Strangers read everything here: the README pages, `CHANGELOG.md`, code comments and release notes. Before publishing a release or changing one of those texts, check it against these (owner decisions, 2026-12-03):
+
+- No test reports: nothing about how or on what a version was checked — "Run on a console before release…", "Tested on … with …" in a changelog, "host tests pass, not yet run on a console". Proof of a check goes to the owner in the session, not into the text. The compatibility line in the README stays.
+- Nothing of ours: no home network addresses (write `<ps5>`), no names of our consoles or accounts, no firmware of our own console as "the test bench", none of our sessions with their dates.
+- No project history: where the code used to live, which version was broken before, the diary of an investigation. A limit is stated as a fact, with its cause.
+- README: the License section is the single line `[MIT](LICENSE).` and the trademark disclaimer; third-party notices stay where their licences require them (`LICENSE`, file headers). Features lists what a player gets, without small conveniences such as the new-version notice.
+
 ## Workflow
 
 Commits land straight on `main`. Bump `GWM_VERSION` in `src/version.h` with every change in behaviour on the console.
