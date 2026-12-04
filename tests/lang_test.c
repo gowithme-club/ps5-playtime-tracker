@@ -61,7 +61,7 @@ int main(void)
 	CHECK(gwm_lang_of(2) == GWM_LANG_FR && gwm_lang_of(22) == GWM_LANG_FR);
 	CHECK(gwm_lang_of(7) == GWM_LANG_PT && gwm_lang_of(17) == GWM_LANG_PT_BR);
 	CHECK(gwm_lang_of(10) == GWM_LANG_ZH_HANT && gwm_lang_of(11) == GWM_LANG_ZH_HANS);
-	CHECK(gwm_lang_of(21) == GWM_LANG_EN);   /* Arabic */
+	CHECK(gwm_lang_of(21) == GWM_LANG_AR);
 	CHECK(gwm_lang_of(30) == GWM_LANG_UK);
 	CHECK(gwm_lang_of(31) == GWM_LANG_EN && gwm_lang_of(-1) == GWM_LANG_EN);
 	CHECK(sizeof(gwm_lang_by_code) == 31);

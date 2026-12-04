@@ -2,8 +2,8 @@
 
 ## 1.5.0
 
-- Notifications and the tile speak the console's language: every language
-  the PS5 offers but Arabic, which gets English.
+- Support for 28 languages: notifications and the tile follow the console's
+  language.
 
 ## 1.4.0
 

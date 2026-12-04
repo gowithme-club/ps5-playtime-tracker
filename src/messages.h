@@ -64,6 +64,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Mở",
 		[GWM_LANG_ID] = "Buka",
 		[GWM_LANG_UK] = "Відкрити",
+		[GWM_LANG_AR] = "فتح",
 	},
 	[GWM_S_PAIR_CODE] = {
 		[GWM_LANG_EN] = "Code %.3s %s\nEnter it at gowithme.club/ps5",
@@ -93,6 +94,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Mã %.3s %s\nNhập mã tại gowithme.club/ps5",
 		[GWM_LANG_ID] = "Kode %.3s %s\nMasukkan di gowithme.club/ps5",
 		[GWM_LANG_UK] = "Код %.3s %s\nВведіть його на gowithme.club/ps5",
+		[GWM_LANG_AR] = "الرمز %.3s\u00a0%s\nأدخله على gowithme.club/ps5",
 	},
 	[GWM_S_NOT_LINKED_TILE] = {
 		[GWM_LANG_EN] = "Not linked\nOpen gowithme.club for a code",
@@ -122,6 +124,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Chưa liên kết\nMở gowithme.club để lấy mã",
 		[GWM_LANG_ID] = "Belum ditautkan\nBuka gowithme.club untuk mendapatkan kode",
 		[GWM_LANG_UK] = "Консоль не прив’язано\nВідкрийте gowithme.club, щоб отримати код",
+		[GWM_LANG_AR] = "الجهاز غير مرتبط\nافتح gowithme.club للحصول على رمز",
 	},
 	[GWM_S_NOT_LINKED_LOAD] = {
 		[GWM_LANG_EN] = "Not linked\nLoad the payload again for a code",
@@ -151,6 +154,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Chưa liên kết\nChạy lại payload để lấy mã",
 		[GWM_LANG_ID] = "Belum ditautkan\nJalankan payload lagi untuk mendapatkan kode",
 		[GWM_LANG_UK] = "Консоль не прив’язано\nЗапустіть payload ще раз, щоб отримати код",
+		[GWM_LANG_AR] = "الجهاز غير مرتبط\nشغّل payload مرة أخرى للحصول على رمز",
 	},
 	[GWM_S_LINK_PS5] = {
 		[GWM_LANG_EN] = "Link this PS5\nOpen gowithme.club",
@@ -180,6 +184,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Liên kết PS5 này\nMở gowithme.club",
 		[GWM_LANG_ID] = "Tautkan PS5 ini\nBuka gowithme.club",
 		[GWM_LANG_UK] = "Прив’яжіть цю PS5\nВідкрийте gowithme.club",
+		[GWM_LANG_AR] = "اربط جهاز PS5 هذا\nافتح gowithme.club",
 	},
 	[GWM_S_SPAN_LT1] = {
 		[GWM_LANG_EN] = "< 1 min",
@@ -209,6 +214,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "< 1 phút",
 		[GWM_LANG_ID] = "< 1 mnt",
 		[GWM_LANG_UK] = "< 1 хв",
+		[GWM_LANG_AR] = "أقل من دقيقة",
 	},
 	[GWM_S_SPAN_MIN] = {
 		[GWM_LANG_EN] = "%lld min",
@@ -238,6 +244,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "%lld phút",
 		[GWM_LANG_ID] = "%lld mnt",
 		[GWM_LANG_UK] = "%lld хв",
+		[GWM_LANG_AR] = "%lld د",
 	},
 	[GWM_S_SPAN_HMIN] = {
 		[GWM_LANG_EN] = "%lld h %lld min",
@@ -267,6 +274,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "%lld giờ %lld phút",
 		[GWM_LANG_ID] = "%lld jam %lld mnt",
 		[GWM_LANG_UK] = "%lld год %lld хв",
+		[GWM_LANG_AR] = "%lld س %lld د",
 	},
 	[GWM_S_SESSIONS_PLAYED] = {
 		[GWM_LANG_EN] = "%lld sessions recorded\n%s played",
@@ -296,6 +304,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã ghi %lld phiên chơi\nĐã chơi %s",
 		[GWM_LANG_ID] = "%lld sesi tercatat\nWaktu bermain: %s",
 		[GWM_LANG_UK] = "Записано сесій: %lld\nЧас гри: %s",
+		[GWM_LANG_AR] = "الجلسات المسجلة: %lld\nمدة اللعب: %s",
 	},
 	[GWM_S_SESSIONS] = {
 		[GWM_LANG_EN] = "%lld sessions recorded",
@@ -325,6 +334,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã ghi %lld phiên chơi",
 		[GWM_LANG_ID] = "%lld sesi tercatat",
 		[GWM_LANG_UK] = "Записано сесій: %lld",
+		[GWM_LANG_AR] = "الجلسات المسجلة: %lld",
 	},
 	[GWM_S_GAME_TOTAL] = {
 		[GWM_LANG_EN] = "%.80s\n%s recorded · %s total",
@@ -354,6 +364,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "%.80s\nĐã ghi %s · tổng cộng %s",
 		[GWM_LANG_ID] = "%.80s\nTercatat %s · total %s",
 		[GWM_LANG_UK] = "%.80s\nЗаписано %s · загалом %s",
+		[GWM_LANG_AR] = "%.80s\nتم تسجيل %s · الإجمالي %s",
 	},
 	[GWM_S_GAME] = {
 		[GWM_LANG_EN] = "%.80s\n%s recorded",
@@ -383,6 +394,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "%.80s\nĐã ghi %s",
 		[GWM_LANG_ID] = "%.80s\nTercatat %s",
 		[GWM_LANG_UK] = "%.80s\nЗаписано %s",
+		[GWM_LANG_AR] = "%.80s\nتم تسجيل %s",
 	},
 	[GWM_S_CONSOLE_LINKED_TO] = {
 		[GWM_LANG_EN] = "Console linked\n%s",
@@ -412,6 +424,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã liên kết PS5\n%s",
 		[GWM_LANG_ID] = "Konsol ditautkan\n%s",
 		[GWM_LANG_UK] = "Консоль прив’язано\n%s",
+		[GWM_LANG_AR] = "تم ربط الجهاز\n%s",
 	},
 	[GWM_S_CONSOLE_LINKED] = {
 		[GWM_LANG_EN] = "Console linked",
@@ -441,6 +454,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã liên kết PS5",
 		[GWM_LANG_ID] = "Konsol ditautkan",
 		[GWM_LANG_UK] = "Консоль прив’язано",
+		[GWM_LANG_AR] = "تم ربط الجهاز",
 	},
 	[GWM_S_NO_CODE] = {
 		[GWM_LANG_EN] = "Can't get a code\nNo connection to gowithme.club",
@@ -470,6 +484,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Không lấy được mã\nKhông kết nối được với gowithme.club",
 		[GWM_LANG_ID] = "Gagal memuat kode\nTidak ada koneksi ke gowithme.club",
 		[GWM_LANG_UK] = "Код не отримано\nНемає зв’язку з gowithme.club",
+		[GWM_LANG_AR] = "تعذر الحصول على رمز\nلا يوجد اتصال بـ gowithme.club",
 	},
 	[GWM_S_PROFILE_LINKED] = {
 		[GWM_LANG_EN] = "Profile linked\n%s",
@@ -499,6 +514,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã liên kết hồ sơ\n%s",
 		[GWM_LANG_ID] = "Profil ditautkan\n%s",
 		[GWM_LANG_UK] = "Профіль прив’язано\n%s",
+		[GWM_LANG_AR] = "تم ربط ملف التعريف\n%s",
 	},
 	[GWM_S_LINK_PROFILE] = {
 		[GWM_LANG_EN] = "Link your profile\nOpen gowithme.club",
@@ -528,6 +544,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Hãy liên kết hồ sơ\nMở gowithme.club",
 		[GWM_LANG_ID] = "Tautkan profil Anda\nBuka gowithme.club",
 		[GWM_LANG_UK] = "Прив’яжіть свій профіль\nВідкрийте gowithme.club",
+		[GWM_LANG_AR] = "اربط ملف تعريفك\nافتح gowithme.club",
 	},
 	[GWM_S_VERSION_OUT] = {
 		[GWM_LANG_EN] = "Version %s is out",
@@ -557,6 +574,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã có bản %s",
 		[GWM_LANG_ID] = "Versi %s dirilis",
 		[GWM_LANG_UK] = "Вийшла версія %s",
+		[GWM_LANG_AR] = "صدر الإصدار %s",
 	},
 	[GWM_S_CONSOLE_UNLINKED] = {
 		[GWM_LANG_EN] = "Console unlinked",
@@ -586,6 +604,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã hủy liên kết PS5",
 		[GWM_LANG_ID] = "Tautan konsol dihapus",
 		[GWM_LANG_UK] = "Консоль відв’язано",
+		[GWM_LANG_AR] = "تم إلغاء ربط الجهاز",
 	},
 	[GWM_S_STARTED] = {
 		[GWM_LANG_EN] = "Tracker started",
@@ -615,6 +634,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã bắt đầu theo dõi",
 		[GWM_LANG_ID] = "Pelacak dimulai",
 		[GWM_LANG_UK] = "Трекер запущено",
+		[GWM_LANG_AR] = "تم تشغيل المتتبع",
 	},
 	[GWM_S_STARTED_OFFLINE] = {
 		[GWM_LANG_EN] = "Tracker started\nNo connection to gowithme.club",
@@ -644,6 +664,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã bắt đầu theo dõi\nKhông kết nối được với gowithme.club",
 		[GWM_LANG_ID] = "Pelacak dimulai\nTidak ada koneksi ke gowithme.club",
 		[GWM_LANG_UK] = "Трекер запущено\nНемає зв’язку з gowithme.club",
+		[GWM_LANG_AR] = "تم تشغيل المتتبع\nلا يوجد اتصال بـ gowithme.club",
 	},
 	[GWM_S_CONNECTED] = {
 		[GWM_LANG_EN] = "Connected",
@@ -673,6 +694,7 @@ static const char *const gwm_strings[GWM_S_COUNT][GWM_LANG_COUNT] = {
 		[GWM_LANG_VI] = "Đã kết nối",
 		[GWM_LANG_ID] = "Terhubung kembali",
 		[GWM_LANG_UK] = "Зв’язок відновлено",
+		[GWM_LANG_AR] = "تمت استعادة الاتصال",
 	},
 };
 
