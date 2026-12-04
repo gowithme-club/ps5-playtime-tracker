@@ -5,7 +5,8 @@
 
 Open the address it prints: the page sits in a 1540x700 frame, the console
 browser's window, scaled to fit, with links to every state (welcome, code,
-stopped, connecting, linked, late, offline, down; add &nick=Name for linked). /page
+stopped, connecting, linked, late, offline, down; add &nick=Name for linked,
+&lang=de for another language, as the console's browser would report it). /page
 is the page alone. The QR codes are stand-ins: they only fill the space.
 The page asks /state without its query, so the state is read from Referer.
 
@@ -72,9 +73,11 @@ STATES = ["welcome", "code", "stopped", "connecting", "linked", "late", "update"
 
 
 def frame(query):
-    current = parse_qs(query).get("state", ["code"])[0]
+    q = parse_qs(query)
+    current = q.get("state", ["code"])[0]
+    lang = "".join(f"&lang={l}" for l in q.get("lang", [])[:1])
     links = "".join(
-        f'<a href="/?state={s}"{" class=on" if s == current else ""}>{s}</a>' for s in STATES
+        f'<a href="/?state={s}{lang}"{" class=on" if s == current else ""}>{s}</a>' for s in STATES
     )
     return f"""<!doctype html><meta charset="utf-8"><title>tile page preview</title>
 <style>
@@ -113,6 +116,10 @@ class Handler(BaseHTTPRequestHandler):
                 page = f.read()
             if FLOW_ORIGIN:
                 page = page.replace(b'var FLOW_ORIGIN = "https://gowithme.club"', f'var FLOW_ORIGIN = "{FLOW_ORIGIN}"'.encode())
+            lang = parse_qs(url.query).get("lang", [""])[0]
+            if lang:
+                shim = f'<script>Object.defineProperty(navigator, "language", {{ get: function () {{ return {json.dumps(lang)}; }} }});</script>'
+                page = page.replace(b"<script>", shim.encode() + b"<script>", 1)
             self.send(200, "text/html; charset=utf-8", page)
         elif url.path == "/state":
             ref = parse_qs(urlparse(self.headers.get("Referer", "")).query)

@@ -33,21 +33,21 @@
 #define GWM_REPLY_RECENT_SEC 3600
 /* Up to this many notifications, one per session; more become one summary. */
 #define GWM_REPLY_MAX_EACH 3
+/* A duration as gwm_format_span writes it: Thai takes three bytes a letter. */
+#define GWM_SPAN_LEN 64
 
-/* "< 1 min", "7 min", "2 h 5 min"; «7 мин», «2 ч 5 мин» in Russian. */
+/* "< 1 min", "7 min", "2 h 5 min", in the console's language: «2 ч 5 мин». */
 static void gwm_format_span(int64_t seconds, char *out, size_t size)
 {
-	const char *min = GWM_TR("min", "мин"), *h = GWM_TR("h", "ч");
-
 	if(seconds < 60)
 	{
-		snprintf(out, size, "< 1 %s", min);
+		snprintf(out, size, "%s", GWM_TR(SPAN_LT1));
 		return;
 	}
 
 	int64_t minutes = seconds / 60;
-	if(minutes < 60) snprintf(out, size, "%lld %s", (long long)minutes, min);
-	else             snprintf(out, size, "%lld %s %lld %s", (long long)(minutes / 60), h, (long long)(minutes % 60), min);
+	if(minutes < 60) snprintf(out, size, GWM_TR(SPAN_MIN), (long long)minutes);
+	else             snprintf(out, size, GWM_TR(SPAN_HMIN), (long long)(minutes / 60), (long long)(minutes % 60));
 }
 
 typedef struct
@@ -220,7 +220,7 @@ static int gwm_reply_messages(const char *body, int64_t now, char texts[][256], 
 	int64_t accepted = 0;
 	int count = gwm_reply_parse(body, now, rows, 8, &accepted), recent = 0, out = 0;
 	int64_t sum = 0;
-	char span[24], total[24];
+	char span[GWM_SPAN_LEN], total[GWM_SPAN_LEN];
 
 	for(int i = 0; i < count; i++)
 	{
@@ -235,10 +235,10 @@ static int gwm_reply_messages(const char *body, int64_t now, char texts[][256], 
 	{
 		gwm_format_span(sum, span, sizeof(span));
 		if(accepted == count)
-			snprintf(texts[0], 256, GWM_TR("%lld sessions recorded\n%s played", "Записано сессий: %lld\nСыграно %s"),
+			snprintf(texts[0], 256, GWM_TR(SESSIONS_PLAYED),
 			         (long long)accepted, span);
 		else
-			snprintf(texts[0], 256, GWM_TR("%lld sessions recorded", "Записано сессий: %lld"), (long long)accepted);
+			snprintf(texts[0], 256, GWM_TR(SESSIONS), (long long)accepted);
 		return 1;
 	}
 
@@ -249,12 +249,12 @@ static int gwm_reply_messages(const char *body, int64_t now, char texts[][256], 
 		if(rows[i].total > 0)
 		{
 			gwm_format_span(rows[i].total, total, sizeof(total));
-			snprintf(texts[out++], 256, GWM_TR("%.80s\n%s recorded · %s total", "%.80s\nЗаписано %s · всего %s"),
+			snprintf(texts[out++], 256, GWM_TR(GAME_TOTAL),
 			         rows[i].title, span, total);
 		}
 		else
 		{
-			snprintf(texts[out++], 256, GWM_TR("%.80s\n%s recorded", "%.80s\nЗаписано %s"), rows[i].title, span);
+			snprintf(texts[out++], 256, GWM_TR(GAME), rows[i].title, span);
 		}
 	}
 	return out;

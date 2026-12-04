@@ -120,8 +120,8 @@ static void gwm_pair_step(void)
 	{
 		gwm_config_refresh(1);
 		gwm_connected_once = 1;
-		if(profile[0]) gwm_toast(GWM_TR("Console linked\n%s", "Консоль привязана\n%s"), profile);
-		else gwm_toast("%s", GWM_TR("Console linked", "Консоль привязана"));
+		if(profile[0]) gwm_toast(GWM_TR(CONSOLE_LINKED_TO), profile);
+		else gwm_toast("%s", GWM_TR(CONSOLE_LINKED));
 		return;
 	}
 
@@ -132,8 +132,7 @@ static void gwm_pair_step(void)
 	else if(gwm_pair.next_start > gwm_now_raw())
 	{
 		gwm_announced = 1;
-		gwm_alert("%s", GWM_TR("Can't get a code\nNo connection to " GWM_PRODUCT,
-		                       "Код не получен\nНет связи с " GWM_PRODUCT));
+		gwm_alert("%s", GWM_TR(NO_CODE));
 	}
 }
 
@@ -245,7 +244,7 @@ static void gwm_lang_detect(void)
 
 	if(sceSystemServiceParamGetInt(GWM_SYSTEM_PARAM_LANG, &code) != 0) return;
 	gwm_lang = gwm_lang_of(code);
-	if(code != last) gwm_log("language: %d (%s)", code, gwm_lang == GWM_LANG_RU ? "ru" : "en");
+	if(code != last) gwm_log("language: %d (%s)", code, gwm_lang_tags[gwm_lang]);
 	last = code;
 }
 
@@ -282,9 +281,9 @@ static int gwm_reminded_once(const char *profile)
 static void gwm_profile_news(const gwm_profile_t *before, int same_profile)
 {
 	if(same_profile && before->unclaimed && !gwm_profile.unclaimed && gwm_profile_for[0])
-		gwm_toast(GWM_TR("Profile linked\n%s", "Профиль привязан\n%s"), gwm_profile_for);
+		gwm_toast(GWM_TR(PROFILE_LINKED), gwm_profile_for);
 	if(gwm_profile.unclaimed && gwm_profile_for[0] && gwm_reminded_once(gwm_profile_for) && !gwm_web_open())
-		gwm_alert("%s", GWM_TR("Link your profile\nOpen " GWM_PRODUCT, "Привяжите свой профиль\nОткройте " GWM_PRODUCT));
+		gwm_alert("%s", GWM_TR(LINK_PROFILE));
 }
 
 /* A newer release, said once per version: the one said last is kept in
@@ -306,7 +305,7 @@ static void gwm_update_news(void)
 	if(!strcmp(said, gwm_latest)) return;
 
 	gwm_log("update: %s is out, this is %s", gwm_latest, GWM_VERSION);
-	gwm_toast(GWM_TR("Version %s is out", "Вышла версия %s"), gwm_latest);
+	gwm_toast(GWM_TR(VERSION_OUT), gwm_latest);
 	if((f = fopen(GWM_UPDATE_FILE, "w")))
 	{
 		fprintf(f, "%s\n", gwm_latest);
@@ -349,7 +348,7 @@ static void gwm_net_pass(void)
 		gwm_connected_once = 0;
 		gwm_announced = 1;
 		gwm_pair.done = 1;
-		gwm_alert("%s", GWM_TR("Console unlinked", "Консоль отвязана"));
+		gwm_alert("%s", GWM_TR(CONSOLE_UNLINKED));
 		return;
 	}
 
@@ -357,9 +356,7 @@ static void gwm_net_pass(void)
 	{
 		gwm_announced = 1;
 		gwm_connected_once = (code == 200);
-		gwm_toast("%s", code == 200 ? GWM_TR("Tracker started", "Трекер запущен")
-		                            : GWM_TR("Tracker started\nNo connection to " GWM_PRODUCT,
-		                                     "Трекер запущен\nНет связи с " GWM_PRODUCT));
+		gwm_toast("%s", code == 200 ? GWM_TR(STARTED) : GWM_TR(STARTED_OFFLINE));
 	}
 
 	if(code != 200) return;
@@ -368,7 +365,7 @@ static void gwm_net_pass(void)
 	if(!gwm_connected_once)
 	{
 		gwm_connected_once = 1;
-		gwm_toast("%s", GWM_TR("Connected", "Связь восстановлена"));
+		gwm_toast("%s", GWM_TR(CONNECTED));
 	}
 
 	/* After "started" or "connected", which say the tracker is there at all. */

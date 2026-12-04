@@ -5,7 +5,7 @@
 
 int main(void)
 {
-	char span[24], texts[3][256];
+	char span[GWM_SPAN_LEN], texts[3][256];
 
 	/* What the console recorded, from the heartbeat answer. */
 	gwm_recorded_t rec = { -1, -1, -1 };

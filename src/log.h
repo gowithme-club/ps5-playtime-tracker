@@ -122,7 +122,7 @@ static int gwm_toast_rich(const char *message)
 		p = gwm_lit(p, end, "\"}");
 	}
 	p = gwm_lit(p, end, ",\"actions\":[{\"actionName\":\"");
-	p = gwm_json_str(p, end, GWM_TR("Open", "Открыть"));
+	p = gwm_json_str(p, end, GWM_TR(OPEN));
 	p = gwm_lit(p, end, "\",\"actionType\":\"DeepLink\",\"defaultFocus\":true,"
 	                    "\"parameters\":{\"actionUrl\":\"" GWM_WEB_URL "\"}}]");
 	p = gwm_lit(p, end, "}},\"createdDateTime\":\"");
