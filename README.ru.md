@@ -21,6 +21,10 @@
 **Нужно:** PS5 с джейлбрейком и загрузчиком ELF (Payload Manager или elfldr) и бесплатный аккаунт gowithme.club.<br>
 **Проверено:** PS5 на прошивке 13.40.
 
+<p align="center">
+  <img src=".github/assets/profile.ru.png" alt="Профиль на gowithme.club: 489 часов и список игр со временем в каждой" width="100%">
+</p>
+
 ## Возможности
 
 - Каждая сессия с началом, концом и длительностью.
@@ -32,6 +36,10 @@
 - Плитка gowithme.club в «Мультимедиа»: код привязки с QR-кодом для
   телефона, а после привязки — последний отчёт и ваш профиль.
 
+<p align="center">
+  <img src=".github/assets/profile-stats.ru.png" alt="Статистика профиля: часы, игры, трофеи и платины, календарь активности, рекорды, часы по месяцам и разбивка по PS5, Switch и PS3" width="100%">
+</p>
+
 ## Установка
 
 1. Скачайте `gowithme.club_v<версия>.elf` из
@@ -39,8 +47,13 @@
 2. Запустите его через Payload Manager. На консоли появится шестизначный
    код, а в «Мультимедиа» — плитка gowithme.club.
 3. Откройте плитку и отсканируйте QR-код телефоном или введите код на
-   [gowithme.club/ps5](https://gowithme.club/ps5). Войдите через Google или
-   Telegram; аккаунт создастся при первом входе.
+   [gowithme.club/ps5](https://gowithme.club/ps5). Войдите через Google,
+   Telegram или Discord; аккаунт создастся при первом входе.
+
+<p align="center">
+  <img src=".github/assets/tile-code.ru.png" alt="Плитка gowithme.club на консоли: «Привяжите эту PS5 к профилю», QR-код и шестизначный код" width="49%">
+  <img src=".github/assets/tile-linked.ru.png" alt="Плитка после привязки: имя профиля, часы, игры и трофеи, записанные с этой PS5" width="49%">
+</p>
 
 Конфиг писать не нужно.
 
