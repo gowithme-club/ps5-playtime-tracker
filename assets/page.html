@@ -266,6 +266,27 @@ h1 {
 .flow iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity 400ms var(--ease-out); }
 .flow iframe.on { opacity: 1; }
 
+/* Arabic reads from the right, so the page mirrors: the console's browser is
+   not assumed to know margin-inline, so each side is turned by hand. The code
+   and the wordmark keep their own order. */
+[dir="rtl"] .copy { margin-right: 0; margin-left: var(--gap); }
+[dir="rtl"] .hello .copy { margin-left: 0; }
+[dir="rtl"] .dot { margin-right: 0; margin-left: 0.65rem; }
+[dir="rtl"] .button:not([hidden]) ~ .button { margin-left: 0; margin-right: 1rem; }
+[dir="rtl"] .code { direction: ltr; }
+[dir="rtl"] .slogan { margin: 0 0 0 1.6rem; }
+[dir="rtl"] .marks svg { margin-right: 0; margin-left: 1rem; }
+[dir="rtl"] .marks svg:last-child { margin-left: 0; }
+[dir="rtl"] .track { margin-left: 0; margin-right: 0.7em; }
+[dir="rtl"] .track::after { left: auto; right: 0.15rem; }
+[dir="rtl"] .switch[aria-checked="true"] .track::after { transform: translateX(-0.95rem); }
+[dir="rtl"] .source { margin: 0 1.6rem 0 -0.5rem; }
+[dir="rtl"] .source svg { margin-right: 0; margin-left: 0.5em; }
+[dir="rtl"] .source .update { margin-left: 0; margin-right: 0.6em; }
+[dir="rtl"] .source .update::before { margin-right: 0; margin-left: 0.6em; }
+/* Letter-spacing would pull Arabic's joined letters apart. */
+:lang(ar) h1 { letter-spacing: 0; }
+
 [hidden] { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -326,8 +347,8 @@ h1 {
 <script>
 "use strict";
 // The console's language, as its browser reports it: the same list as the
-// payload's notifications (src/lang.h). Arabic, written right to left, and
-// any language not listed get English, and so does any key a language lacks.
+// payload's notifications (src/lang.h). A language not listed gets English,
+// and so does any key a language lacks.
 var STRINGS = {
   en: {
     helloTitle: "Cross-platform game tracker",
@@ -1273,9 +1294,44 @@ var STRINGS = {
     min: "{n}\u00a0хв тому",
     hour: "{n}\u00a0год тому",
     day: ["{n}\u00a0день тому", "{n}\u00a0дні тому", "{n}\u00a0днів тому"]
+  },
+  ar: {
+    helloTitle: "متتبع إحصاءات الألعاب عبر المنصات",
+    helloGo: "ربط جهاز PS5",
+    update: "التحديث إلى {v}",
+    intro: "تاريخك الكامل في الألعاب ضمن ملف تعريف واحد",
+    link: "اربط جهاز PS5 بملف تعريفك",
+    claimName: "{name}، اربط ملف تعريفك",
+    claim: "اربط ملف تعريفك",
+    scan: "امسح رمز QR بهاتفك أو أدخل الرمز على <b>gowithme.club/ps5</b>",
+    qrCode: "رمز QR: gowithme.club/ps5 مع الرمز",
+    qrProfile: "رمز QR لملف التعريف",
+    getting: "جارٍ الحصول على رمز…",
+    showCode: "عرض الرمز",
+    offline: "لا يوجد اتصال بـ gowithme.club",
+    offlineText: "تحقق من اتصال الجهاز بالإنترنت. إذا كنت تحظر التحديثات عبر DNS، فاسمح بـ gowithme.club.",
+    linked: "تم ربط الجهاز",
+    synced: "تمت المزامنة {when}",
+    first: "في انتظار المزامنة الأولى",
+    recordedLabel: "مسجلة على جهاز PS5 هذا",
+    hours: "{n} س",
+    minutes: "{n} د",
+    games: ["{n} لعبة", "{n} لعبة", "{n} لعبتان", "{n} ألعاب", "{n} لعبة", "{n} لعبة"],
+    trophies: ["{n} كأس", "{n} كأس", "{n} كأسان", "{n} كؤوس", "{n} كأسًا", "{n} كأس"],
+    goesTo: "يصل وقت اللعب والكؤوس من جهاز PS5 هذا إلى gowithme.club.",
+    onPhone: "افتحه على هاتفك",
+    profile: "فتح ملف التعريف",
+    popups: "التنبيهات",
+    site: "فتح gowithme.club",
+    down: "المتتبع لا يعمل",
+    downText: "شغّل gowithme.club من Payload Manager.",
+    now: "الآن",
+    min: "منذ {n} د",
+    hour: "منذ {n} س",
+    day: ["منذ {n} يوم", "منذ {n} يوم", "منذ يومين", "منذ {n} أيام", "منذ {n} يومًا", "منذ {n} يوم"]
   }
 };
-var PLURAL_RULE = {"en": "one", "ru": "ru", "ja": "none", "fr": "fr", "es": "one", "de": "one", "it": "one", "nl": "one", "pt": "one", "ko": "none", "zh-Hant": "none", "zh-Hans": "none", "fi": "one", "sv": "one", "da": "one", "nb": "one", "pl": "pl", "pt-BR": "fr", "tr": "none", "cs": "cs", "hu": "none", "el": "one", "ro": "ro", "th": "none", "vi": "none", "id": "none", "uk": "ru"};
+var PLURAL_RULE = {"en": "one", "ru": "ru", "ja": "none", "fr": "fr", "es": "one", "de": "one", "it": "one", "nl": "one", "pt": "one", "ko": "none", "zh-Hant": "none", "zh-Hans": "none", "fi": "one", "sv": "one", "da": "one", "nb": "one", "pl": "pl", "pt-BR": "fr", "tr": "none", "cs": "cs", "hu": "none", "el": "one", "ro": "ro", "th": "none", "vi": "none", "id": "none", "uk": "ru", "ar": "ar"};
 // Which form of a plural array a number takes, by the language's rule.
 var PLURAL = {
   none: function () { return 0; },
@@ -1288,7 +1344,9 @@ var PLURAL = {
   // 1 hra, 2 hry, 5 her
   cs: function (n) { return n === 1 ? 0 : n >= 2 && n <= 4 ? 1 : 2; },
   // 1 joc, 19 jocuri, 20 de jocuri
-  ro: function (n) { var t = n % 100; return n === 1 ? 0 : n === 0 || (t >= 1 && t <= 19) ? 1 : 2; }
+  ro: function (n) { var t = n % 100; return n === 1 ? 0 : n === 0 || (t >= 1 && t <= 19) ? 1 : 2; },
+  // Zero, one, two, few (3 to 10), many (11 to 99), other: 2 لعبتان, 5 ألعاب, 11 لعبة, 100 لعبة
+  ar: function (n) { var t = n % 100; return n < 3 ? n : t >= 3 && t <= 10 ? 3 : t >= 11 ? 4 : 5; }
 };
 function langOf(tag) {
   var t = String(tag).toLowerCase(), base = t.split("-")[0];
@@ -1298,6 +1356,10 @@ function langOf(tag) {
   return STRINGS.hasOwnProperty(base) ? base : "en";
 }
 var LANG = langOf(navigator.language || "");
+var RTL = LANG === "ar";
+// A PlayStation name in right-to-left text: a mark after it keeps a trailing
+// "_" or "-" on the name's own side.
+function psName(name) { return RTL ? name + "\u200e" : name; }
 // The site itself speaks Russian and English.
 var ru = LANG === "ru";
 var T = (function () {
@@ -1317,12 +1379,14 @@ var T = (function () {
   var t = {};
   Object.keys(en).forEach(function (k) { t[k] = form(k, 0); });
   t.update = function (v) { return fill(form("update", 0), { v: v }); };
-  t.claim = function (name) { return name ? fill(form("claimName", 0), { name: name }) : form("claim", 0); };
+  t.claim = function (name) { return name ? fill(form("claimName", 0), { name: psName(name) }) : form("claim", 0); };
   t.synced = function (when) { return fill(form("synced", 0), { when: when }); };
   ["hours", "minutes", "games", "trophies", "min", "hour", "day"].forEach(function (k) { t[k] = count(k); });
   return t;
 })();
 document.documentElement.lang = LANG;
+// Arabic reads from the right: the layout mirrors (the [dir="rtl"] rules).
+if (RTL) document.documentElement.dir = "rtl";
 
 var REPO = "github.com/gowithme-club/ps5-playtime-tracker";
 var GITHUB_MARK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
@@ -1479,7 +1543,7 @@ function render(s) {
     var nick = nickFrom(s.profileUrl);
     var fresh = s.syncAgo >= 0 && s.syncAgo < 600;
     var stuck = s.queued > 0 && (s.syncAgo < 0 || s.syncAgo > 300);
-    text("title", nick || T.linked);
+    text("title", nick ? psName(nick) : T.linked);
     $("dot").className = "dot" + (stuck ? " late" : fresh ? " live" : "");
     $("status").className = "status" + (stuck ? " late" : "");
     text("statusText", s.syncAgo >= 0 ? T.synced(ago(s.syncAgo)) : T.first);
