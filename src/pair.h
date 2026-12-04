@@ -146,7 +146,7 @@ static size_t gwm_pair_start_body(char *out, size_t size, const char *profile, c
 
 static void gwm_pair_toast(const gwm_pair_t *p)
 {
-	gwm_toast(GWM_TR("Code %.3s %s\nEnter it at " GWM_PAIR_URL, "Код %.3s %s\nВведите его на " GWM_PAIR_URL),
+	gwm_alert(GWM_TR("Code %.3s %s\nEnter it at " GWM_PAIR_URL, "Код %.3s %s\nВведите его на " GWM_PAIR_URL),
 	          p->code, p->code + 3);
 }
 
@@ -167,9 +167,9 @@ static int gwm_pair_tick(gwm_pair_t *p, const gwm_config_t *cfg, const char *pro
 		{
 			gwm_log("pairing: no code entered in %d min, stopping until the next start", GWM_PAIR_WINDOW_SEC / 60);
 			p->done = 1;
-			if(tile) gwm_toast("%s", GWM_TR("Not linked\nOpen " GWM_PRODUCT " for a code",
+			if(tile) gwm_alert("%s", GWM_TR("Not linked\nOpen " GWM_PRODUCT " for a code",
 			                                "Консоль не привязана\nОткройте " GWM_PRODUCT ", чтобы получить код"));
-			else gwm_toast("%s", GWM_TR("Not linked\nLoad the payload again for a code",
+			else gwm_alert("%s", GWM_TR("Not linked\nLoad the payload again for a code",
 			                            "Консоль не привязана\nЗапустите payload ещё раз, чтобы получить код"));
 			return 0;
 		}
@@ -201,7 +201,7 @@ static int gwm_pair_tick(gwm_pair_t *p, const gwm_config_t *cfg, const char *pro
 		}
 		else if(p->nudges < GWM_PAIR_NUDGES)
 		{
-			gwm_toast("%s", GWM_TR("Link this PS5\nOpen " GWM_PRODUCT, "Привяжите эту PS5\nОткройте " GWM_PRODUCT));
+			gwm_alert("%s", GWM_TR("Link this PS5\nOpen " GWM_PRODUCT, "Привяжите эту PS5\nОткройте " GWM_PRODUCT));
 			p->nudges++;
 			p->next_toast = now + GWM_PAIR_NUDGE_AFTER_SEC;
 		}
@@ -233,7 +233,7 @@ static int gwm_pair_tick(gwm_pair_t *p, const gwm_config_t *cfg, const char *pro
 	int state = gwm_pair_parse_poll(resp, p->secret, token, sizeof(token));
 	if(state <= 0) return 0;
 
-	if(gwm_config_save_token(GWM_CONFIG_FILE, token) != 0)
+	if(gwm_config_save(GWM_CONFIG_FILE, "token", token) != 0)
 	{
 		gwm_log("pairing: done, but the key could not be written to " GWM_CONFIG_FILE);
 		return 0;

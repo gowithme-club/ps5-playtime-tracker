@@ -22,6 +22,8 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PAGE = os.path.join(ROOT, "assets", "page.html")
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 7532
 FLOW_ORIGIN = os.environ.get("GWM_FLOW_ORIGIN", "")
+# The footer's notifications switch, as the payload keeps it.
+POPUPS = True
 
 
 def fake_qr(n=29):
@@ -43,7 +45,7 @@ def fake_qr(n=29):
 def state_for(q):
     s = q.get("state", ["code"])[0]
     nick = q.get("nick", ["Example"])[0]
-    v = {"version": "1.3.0"}
+    v = {"version": "1.3.0", "popups": POPUPS}
     if s in ("code", "welcome"):
         v.update(state="code", code="217301", qr=fake_qr())
         if s == "welcome":
@@ -119,6 +121,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, "text/plain", b"")
 
     def do_POST(self):
+        global POPUPS
+        url = urlparse(self.path)
+        if url.path == "/popups":
+            on = parse_qs(url.query).get("on", [""])[0]
+            if on not in ("0", "1"):
+                return self.send(400, "text/plain", b"")
+            POPUPS = on == "1"
         self.send(202, "application/json", b"{}")
 
     def log_message(self, *args):

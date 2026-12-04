@@ -51,30 +51,37 @@ int main(void)
 	CHECK_STR(out, "{\"platform\":\"ps5-cfw\"}");
 
 	/* The token becomes the first line, the old one is dropped, the rest stays. */
-	n = gwm_cfg_with_token("# my config\ntoken = old\naccount = Player\n  token=older\nhost = 10.0.0.1", "new", out, sizeof(out));
+	n = gwm_cfg_with("# my config\ntoken = old\naccount = Player\n  token=older\nhost = 10.0.0.1", "token", "new", out, sizeof(out));
 	CHECK(n == strlen(out));
 	CHECK_STR(out, "token = new\n# my config\naccount = Player\nhost = 10.0.0.1\n");
 
 	/* An empty config gives one line. And tokens = ... is not a token. */
-	gwm_cfg_with_token("", "t", out, sizeof(out));
+	gwm_cfg_with("", "token", "t", out, sizeof(out));
 	CHECK_STR(out, "token = t\n");
-	gwm_cfg_with_token("tokens = 1\n", "t", out, sizeof(out));
+	gwm_cfg_with("tokens = 1\n", "token", "t", out, sizeof(out));
 	CHECK_STR(out, "token = t\ntokens = 1\n");
 
 	/* The result parses back. */
 	gwm_config_t c;
 
 	/* An empty key (rejected by the server): config without a key, the rest intact. */
-	gwm_cfg_with_token("token = old\naccount = Player\n", "", out, sizeof(out));
+	gwm_cfg_with("token = old\naccount = Player\n", "token", "", out, sizeof(out));
 	gwm_cfg_parse(&c, out);
 	CHECK(!c.valid);
 	CHECK_STR(c.account, "Player");
 
-	gwm_cfg_with_token("account = Player\n", "abc", out, sizeof(out));
+	gwm_cfg_with("account = Player\n", "token", "abc", out, sizeof(out));
 	gwm_cfg_parse(&c, out);
 	CHECK(c.valid);
 	CHECK_STR(c.token, "abc");
 	CHECK_STR(c.account, "Player");
+
+	/* The page's switch: the key goes first, popupsx is another key, the token stays. */
+	gwm_cfg_with("token = abc\npopups = true\npopupsx = 1\n", "popups", "false", out, sizeof(out));
+	CHECK_STR(out, "popups = false\ntoken = abc\npopupsx = 1\n");
+	gwm_cfg_parse(&c, out);
+	CHECK(c.valid);
+	CHECK(!c.popups);
 
 	/* The console name, identifier and firmware go into the heartbeat body; empty ones are not sent. */
 	gwm_build_heartbeat(out, sizeof(out), "2026-10-07T21:35:18Z", "PS5-123", "00112233445566778899aabbccddeeff",

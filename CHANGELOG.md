@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+
+- A Notifications switch in the tile's footer turns off the routine ones:
+  the tracker started, the minutes recorded after a game, a new version.
+  The pairing code and the notices that the console or a profile isn't
+  linked still show.
+
 ## 1.3.1
 
 - The console tells gowithme.club its firmware, and your settings there show
