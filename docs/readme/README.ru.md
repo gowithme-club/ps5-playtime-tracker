@@ -1,15 +1,42 @@
 <p align="center">
-  <a href="https://gowithme.club"><img src=".github/assets/banner.png" alt="Трекер игрового времени для PS5. gowithme.club: вся игровая история в одном профиле — прошитые PS5, PS3 и Switch и официальные аккаунты PlayStation, Steam, Xbox и Nintendo" width="100%"></a>
+  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="Трекер игрового времени для PS5. gowithme.club: вся игровая история в одном профиле — прошитые PS5, PS3 и Switch и официальные аккаунты PlayStation, Steam, Xbox и Nintendo" width="100%"></a>
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>Русский</b>
+  <a href="../../README.md">English</a> ·
+  <b>Русский</b> ·
+  <a href="README.ja.md" lang="ja">日本語</a> ·
+  <a href="README.fr.md" lang="fr">Français</a> ·
+  <a href="README.es.md" lang="es">Español</a> ·
+  <a href="README.de.md" lang="de">Deutsch</a> ·
+  <a href="README.it.md" lang="it">Italiano</a> ·
+  <a href="README.nl.md" lang="nl">Nederlands</a> ·
+  <a href="README.pt.md" lang="pt">Português (Portugal)</a> ·
+  <a href="README.ko.md" lang="ko">한국어</a> ·
+  <a href="README.zh-Hant.md" lang="zh-Hant">繁體中文</a> ·
+  <a href="README.zh-Hans.md" lang="zh-Hans">简体中文</a> ·
+  <a href="README.fi.md" lang="fi">Suomi</a> ·
+  <a href="README.sv.md" lang="sv">Svenska</a> ·
+  <a href="README.da.md" lang="da">Dansk</a> ·
+  <a href="README.nb.md" lang="nb">Norsk</a> ·
+  <a href="README.pl.md" lang="pl">Polski</a> ·
+  <a href="README.pt-BR.md" lang="pt-BR">Português (Brasil)</a> ·
+  <a href="README.tr.md" lang="tr">Türkçe</a> ·
+  <a href="README.cs.md" lang="cs">Čeština</a> ·
+  <a href="README.hu.md" lang="hu">Magyar</a> ·
+  <a href="README.el.md" lang="el">Ελληνικά</a> ·
+  <a href="README.ro.md" lang="ro">Română</a> ·
+  <a href="README.th.md" lang="th">ไทย</a> ·
+  <a href="README.vi.md" lang="vi">Tiếng Việt</a> ·
+  <a href="README.id.md" lang="id">Bahasa Indonesia</a> ·
+  <a href="README.uk.md" lang="uk">Українська</a> ·
+  <a href="README.ar.md" lang="ar">العربية</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest"><img alt="Последний релиз" src="https://img.shields.io/github/v/release/gowithme-club/ps5-playtime-tracker?style=flat-square&labelColor=131C16&color=C7F547&label=release"></a>
   <img alt="PS5 с джейлбрейком" src="https://img.shields.io/badge/PS5-jailbroken-C7F547?style=flat-square&labelColor=131C16">
-  <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
+  <a href="../../LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
 </p>
 
 # Время в играх и трофеи на прошитой PS5
@@ -22,7 +49,7 @@
 **Проверено:** PS5 на прошивке 13.40.
 
 <p align="center">
-  <img src=".github/assets/profile.ru.png" alt="Профиль на gowithme.club с играми PS5: 208 часов и время в каждой игре" width="100%">
+  <img src="../../.github/assets/profile.ru.png" alt="Профиль на gowithme.club с играми PS5: 208 часов и время в каждой игре" width="100%">
 </p>
 
 ## Возможности
@@ -38,7 +65,7 @@
 - Уведомления и плитка на 28 языках — на языке консоли.
 
 <p align="center">
-  <img src=".github/assets/profile-stats.ru.png" alt="Статистика того же профиля по PS5: часы, игры, трофеи и платины, календарь активности, рекорды и часы по месяцам" width="100%">
+  <img src="../../.github/assets/profile-stats.ru.png" alt="Статистика того же профиля по PS5: часы, игры, трофеи и платины, календарь активности, рекорды и часы по месяцам" width="100%">
 </p>
 
 ## Установка
@@ -52,8 +79,8 @@
    Telegram или Discord; аккаунт создастся при первом входе.
 
 <p align="center">
-  <img src=".github/assets/tile-code.ru.png" alt="Плитка gowithme.club на консоли: «Привяжите эту PS5 к профилю», QR-код и шестизначный код" width="49%">
-  <img src=".github/assets/tile-linked.ru.png" alt="Плитка после привязки: имя профиля, часы, игры и трофеи, записанные с этой PS5" width="49%">
+  <img src="../../.github/assets/tile-code.ru.png" alt="Плитка gowithme.club на консоли: «Привяжите эту PS5 к профилю», QR-код и шестизначный код" width="49%">
+  <img src="../../.github/assets/tile-linked.ru.png" alt="Плитка после привязки: имя профиля, часы, игры и трофеи, записанные с этой PS5" width="49%">
 </p>
 
 Конфиг писать не нужно.
@@ -132,7 +159,7 @@ make test     # тесты на компьютере, консоль не нуж
 
 ## Лицензия
 
-[MIT](LICENSE).
+[MIT](../../LICENSE).
 
 Неофициальный homebrew, не связан с Sony Interactive Entertainment и не одобрен
 ею. PlayStation и PS5 — товарные знаки своих владельцев.
