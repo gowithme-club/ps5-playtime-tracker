@@ -8,7 +8,9 @@
  * 20 and gets the last five characters ("40082" instead of "NPXS40082").
  *
  * The game's name comes from app.db (tbl_contentinfo.titleName), written by
- * the system at install time. The server requires a title in every session.
+ * the system at install time, and for a game deleted since from the home
+ * screen's cache of tiles (tilename.h). The server requires a title in every
+ * session.
  */
 
 #ifndef GWM_GAME_H
@@ -22,6 +24,7 @@
 
 #include "db.h"
 #include "record.h"
+#include "tilename.h"
 
 #define GWM_APP_DB "/system_data/priv/mms/app.db"
 
@@ -77,7 +80,8 @@ static int gwm_game_detect(char out[GWM_TITLE_ID_LEN])
 	return found;
 }
 
-/* The name for a title id from app.db. Returns 1 if found. */
+/* The name for a title id from app.db, else from the home screen's cache.
+ * Returns 1 if found. */
 static int gwm_game_title(const char *title_id, char *out, size_t size)
 {
 	sqlite3 *db = gwm_db_open_copy(GWM_APP_DB);
@@ -85,7 +89,7 @@ static int gwm_game_title(const char *title_id, char *out, size_t size)
 	int found = 0;
 
 	out[0] = 0;
-	if(!db) return 0;
+	if(!db) return gwm_tile_name(title_id, out, size);
 
 	if(sqlite3_prepare_v2(db, "SELECT titleName FROM tbl_contentinfo WHERE titleId = ?",
 	                      -1, &st, NULL) == SQLITE_OK)
@@ -100,7 +104,7 @@ static int gwm_game_title(const char *title_id, char *out, size_t size)
 	}
 
 	sqlite3_close(db);
-	return found;
+	return found || gwm_tile_name(title_id, out, size);
 }
 
 #endif /* GWM_GAME_H */

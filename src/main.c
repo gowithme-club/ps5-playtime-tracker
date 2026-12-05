@@ -481,7 +481,7 @@ static void gwm_poll(int *heartbeat_due)
 	if(playing && !(gwm_sess.active && !strcmp(gwm_sess.title_id, title_id)))
 	{
 		if(!gwm_game_title(title_id, title, sizeof(title)))
-			gwm_log("no title for %s in app.db", title_id);
+			gwm_log("no title for %s", title_id);
 		gwm_user_account(gwm_cfg.account, played == 1 && n_users ? users[0] : gwm_user_foreground(),
 		                 account, sizeof(account));
 	}

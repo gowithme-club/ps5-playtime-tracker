@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.6.1
+
+- Sessions of a game deleted from the console keep the game's name: it is
+  taken from the home screen's list of tiles when the console no longer has
+  it elsewhere.
+
 ## 1.6.0
 
 - Hours played before the payload was installed now reach your profile, for

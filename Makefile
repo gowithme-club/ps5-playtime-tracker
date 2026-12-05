@@ -84,6 +84,9 @@ test: $(BUILD)/tests/sqlite3.o $(BUILD)/tests/qrcodegen.o
 	cc -std=gnu11 -Wall -Wextra -Werror -Wno-unused-function -DGWM_HOST_TEST -Isrc -I$(SQLITE_DIR) \
 	   -o $(BUILD)/tests/playtime tests/playtime_test.c $(BUILD)/tests/sqlite3.o
 	./$(BUILD)/tests/playtime
+	cc -std=gnu11 -Wall -Wextra -Werror -Wno-unused-function -DGWM_HOST_TEST -Isrc -I$(SQLITE_DIR) \
+	   -o $(BUILD)/tests/tilename tests/tilename_test.c $(BUILD)/tests/sqlite3.o
+	./$(BUILD)/tests/tilename
 
 $(BUILD)/tests/qrcodegen.o: $(QR_DIR)/qrcodegen.c
 	@mkdir -p $(BUILD)/tests
