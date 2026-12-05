@@ -61,6 +61,7 @@ de PS5 y PS4, y los sincroniza con tu perfil de
   consola.
 - Sesiones jugadas mientras el payload estaba detenido, recuperadas del
   registro del sistema.
+- Horas jugadas antes de instalar el payload, para los juegos que siguen en la consola.
 - Estado «jugando ahora» en directo en tu perfil mientras el payload está en
   ejecución.
 - Los datos esperan en cola en la consola mientras está sin conexión.

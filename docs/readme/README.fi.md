@@ -59,6 +59,7 @@ PSN-tiliä ei tarvita.
 - PS5-pelien trophyt luetaan konsolin trophy-tiedostoista.
 - PS4-pelien trophyt luetaan konsolin trophy-ilmoituksista.
 - Pelikerrat, joiden aikana payload ei ollut käynnissä, haetaan järjestelmälokista.
+- Ennen payloadin asennusta pelatut tunnit niistä peleistä, jotka ovat yhä konsolilla.
 - Reaaliaikainen ”pelaa nyt” -tila profiilissasi, kun payload on käynnissä.
 - Tiedot odottavat jonossa konsolilla, kun se on ilman verkkoyhteyttä.
 - Ruutu gowithme.club Media-osiossa: yhdistämiskoodi ja QR-koodi puhelinta

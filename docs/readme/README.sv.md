@@ -59,6 +59,7 @@ PSN-konto behövs.
 - Trophies i PS5-spel, lästa från konsolens trophy-filer.
 - Trophies i PS4-spel, lästa från konsolens trophy-aviseringar.
 - Spelpass från tiden då payloaden var stoppad, återställda från systemloggen.
+- Timmar spelade innan payloaden installerades, för de spel som fortfarande finns på konsolen.
 - Status ”spelar nu” i realtid på din profil medan payloaden körs.
 - Rapporter köas på konsolen när den är offline.
 - Appen gowithme.club under Media: koden för länkning med en QR-kod för

@@ -59,6 +59,7 @@ PS4-Spielen und synchronisiert sie mit Ihrem Profil auf
 - Trophäen aus PS5-Spielen, gelesen aus den Trophäendateien der Konsole.
 - Trophäen aus PS4-Spielen, gelesen aus den Trophäen-Mitteilungen der Konsole.
 - Sitzungen, in denen der Payload nicht lief, werden aus dem Systemprotokoll wiederhergestellt.
+- Stunden, die vor der Installation des Payloads gespielt wurden, für Spiele, die noch auf der Konsole sind.
 - Live-Status „spielt gerade“ in Ihrem Profil, solange der Payload läuft.
 - Ist die Konsole offline, warten die Berichte auf ihr in einer Warteschlange.
 - Eine Kachel von gowithme.club im Bereich Medien: der Verknüpfungscode samt

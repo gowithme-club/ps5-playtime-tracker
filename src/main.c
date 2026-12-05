@@ -28,6 +28,7 @@
 #include "log.h"
 #include "notif.h"
 #include "pair.h"
+#include "playtime.h"
 #include "queue.h"
 #include "session.h"
 #include "state.h"
@@ -314,6 +315,11 @@ static void gwm_update_news(void)
 }
 
 /* One network pass: a heartbeat and, if the server answered, the queues. */
+/* A game is in memory, played or not (gwm_poll), and whether this run has
+ * sent the play-time counters. */
+static int gwm_game_loaded = 0;
+static int gwm_playtimes_done = 0;
+
 static void gwm_net_pass(void)
 {
 	int was_synced = gwm_clock_synced;
@@ -379,6 +385,14 @@ static void gwm_net_pass(void)
 
 	gwm_upload_sessions(&gwm_cfg);
 	gwm_upload_trophies(&gwm_cfg);
+
+	/* The console's own counters, once per run, when the journal is read to
+	 * its end, every session it gave has gone out and no game is loaded
+	 * (playtime.h). */
+	if(!gwm_playtimes_done && !gwm_game_loaded && !gwm_sess.active && gwm_journal_seen.next_check &&
+	   !gwm_journal_seen.forced && !gwm_journal_seen.fails && gwm_file_size(GWM_SESSION_QUEUE) <= 0 &&
+	   gwm_file_size(GWM_PENDING_FILE) <= 0)
+		gwm_playtimes_done = gwm_playtime_send(&gwm_cfg);
 }
 
 /* Everyone else signed in while a game is played: co-op players, each with
@@ -445,6 +459,7 @@ static void gwm_poll(int *heartbeat_due)
 	static char left[GWM_TITLE_ID_LEN] = "";
 
 	int running = gwm_game_detect(title_id);
+	gwm_game_loaded = running;
 
 	/* The journal first: it says whether the loaded game is played, and
 	 * who started it (journal.h). */

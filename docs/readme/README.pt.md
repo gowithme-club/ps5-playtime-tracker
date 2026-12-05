@@ -59,6 +59,7 @@ troféus nos jogos de PS5 e PS4 e sincroniza-os com o teu perfil no
 - Troféus dos jogos de PS5, lidos dos ficheiros de troféus da consola.
 - Troféus dos jogos de PS4, lidos das notificações de troféus da consola.
 - Sessões jogadas com o payload parado, recuperadas do registo do sistema.
+- Horas jogadas antes de instalar o payload, para os jogos que ainda estão na consola.
 - Estado «a jogar agora» em tempo real no teu perfil enquanto o payload está em
   execução.
 - Os dados ficam em fila de espera na consola enquanto esta estiver sem ligação.

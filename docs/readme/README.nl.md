@@ -59,6 +59,7 @@ Geen PSN-account nodig.
 - Trofeeën van PS5-games, gelezen uit de trofeebestanden van de console.
 - Trofeeën van PS4-games, gelezen uit de trofeemeldingen van de console.
 - Sessies die je speelde terwijl de payload niet draaide, hersteld uit het systeemlogboek.
+- Uren die je speelde voordat de payload was geïnstalleerd, voor games die nog op de console staan.
 - Live status “speelt nu” op je profiel zolang de payload draait.
 - Zonder verbinding wachten de gegevens in een wachtrij op de console.
 - Een tegel van gowithme.club in Media: de koppelcode met een QR-code voor je

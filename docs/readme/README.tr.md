@@ -59,6 +59,7 @@ aktarır. PSN hesabı gerekmez.
 - PS5 oyunlarının kupaları, konsoldaki kupa dosyalarından okunur.
 - PS4 oyunlarının kupaları, konsolun kupa bildirimlerinden okunur.
 - Payload çalışmıyorken oynanan oturumlar sistem günlüğünden kurtarılır.
+- Payload kurulmadan önce oynanan saatler, konsolda hâlâ duran oyunlar için.
 - Payload çalışırken profilinizde canlı “şu an oynuyor” durumu.
 - Konsol çevrimdışıyken raporlar konsolda sırada bekler.
 - Medya (Media) sekmesinde gowithme.club uygulaması: telefonunuz için QR kodlu

@@ -59,6 +59,7 @@ Non serve un account PSN.
 - Trofei dei giochi PS5, letti dai file dei trofei della console.
 - Trofei dei giochi PS4, letti dalle notifiche dei trofei della console.
 - Le sessioni giocate mentre il payload era fermo, recuperate dal registro di sistema.
+- Le ore giocate prima dell'installazione del payload, per i giochi ancora presenti sulla console.
 - Stato «sta giocando» in tempo reale sul tuo profilo mentre il payload è in esecuzione.
 - I dati restano in coda sulla console finché è offline.
 - Un riquadro gowithme.club in Contenuti multimediali: il codice di

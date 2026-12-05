@@ -59,6 +59,7 @@ a PS4 a synchronizuje je do tvého profilu na [gowithme.club](https://gowithme.c
 - Trofeje z her pro PS5, načtené ze souborů trofejí na konzoli.
 - Trofeje z her pro PS4, načtené z oznámení o trofejích na konzoli.
 - Relace odehrané, když payload neběžel, dohledané v systémovém deníku.
+- Hodiny odehrané před instalací payloadu, u her, které jsou na konzoli stále nainstalované.
 - Živý stav „právě hraje“ v tvém profilu, dokud payload běží.
 - Záznamy čekají ve frontě na konzoli, dokud je offline.
 - Dlaždice gowithme.club v sekci Média (Media): kód pro propojení a QR kód

@@ -59,6 +59,7 @@ trophées des jeux PS5 et PS4, et les synchronise avec votre profil sur
 - Les trophées des jeux PS5, lus dans les fichiers de trophées de la console.
 - Les trophées des jeux PS4, lus dans les notifications de trophées de la console.
 - Les sessions jouées pendant que le payload était arrêté, récupérées dans le journal système.
+- Les heures jouées avant l'installation du payload, pour les jeux encore présents sur la console.
 - Statut « en jeu » en direct sur votre profil tant que le payload tourne.
 - Hors ligne, les envois sont mis en attente sur la console.
 - Une tuile gowithme.club dans Multimédia : le code d’association avec un code

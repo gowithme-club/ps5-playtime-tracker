@@ -59,6 +59,7 @@ bạn. Không cần tài khoản PSN.
 - Danh hiệu của game PS5, đọc từ các tệp danh hiệu trên máy.
 - Danh hiệu của game PS4, đọc từ các thông báo danh hiệu của máy.
 - Các phiên chơi trong lúc payload không chạy được khôi phục từ nhật ký hệ thống.
+- Số giờ đã chơi trước khi cài payload, với những game vẫn còn trên máy.
 - Trạng thái “đang chơi” trực tiếp trên hồ sơ của bạn khi payload đang chạy.
 - Khi máy không có mạng, dữ liệu nằm chờ trong hàng đợi ngay trên máy.
 - Ứng dụng gowithme.club trong mục Phương tiện (Media): mã liên kết kèm mã QR
