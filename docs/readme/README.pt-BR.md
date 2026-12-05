@@ -59,6 +59,7 @@ dos jogos de PS5 e PS4 e sincroniza tudo com o seu perfil no
 - Troféus dos jogos de PS5, lidos dos arquivos de troféus do console.
 - Troféus dos jogos de PS4, lidos das notificações de troféus do console.
 - Sessões jogadas com o payload parado, recuperadas do registro do sistema.
+- Horas jogadas antes de instalar o payload, para os jogos que ainda estão no console.
 - Status “jogando agora” em tempo real no seu perfil enquanto o payload está em execução.
 - Sem conexão, os dados ficam em fila no próprio console.
 - Um app do gowithme.club em Mídia (Media): o código de vinculação com um código

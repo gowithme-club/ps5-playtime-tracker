@@ -59,6 +59,7 @@ profiloddal. Nem kell hozzá PSN-fiók.
 - PS5-játékok trófeái, a konzol trófeafájljaiból.
 - PS4-játékok trófeái, a konzol trófeaértesítéseiből.
 - A payload leállása alatt játszott játékmenetek, a rendszernaplóból visszanyerve.
+- A payload telepítése előtt játszott órák, a konzolon még meglévő játékoknál.
 - Élő „most játszik” állapot a profilodon, amíg a payload fut.
 - Offline állapotban a jelentések a konzolon várnak sorban.
 - gowithme.club alkalmazás a Média lapon: csatolási kód QR-kóddal a

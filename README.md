@@ -59,6 +59,7 @@ needed.
 - Trophies for PS5 games, read from the console's trophy files.
 - Trophies for PS4 games, read from the console's trophy notifications.
 - Sessions played while the payload was stopped, recovered from the system journal.
+- Hours played before the payload was installed, for the games still on the console.
 - Live “playing now” status on your profile while the payload runs.
 - Reports queue on the console while it is offline.
 - A gowithme.club tile in Media: the pairing code with a QR code for your

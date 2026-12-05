@@ -59,6 +59,7 @@ og trofæer i PS5- og PS4-spil og synkroniserer dem med din profil på
 - Trofæer i PS5-spil, læst fra konsollens trofæfiler.
 - Trofæer i PS4-spil, læst fra konsollens trofæmeddelelser.
 - Sessioner, du har spillet, mens payloaden var stoppet, hentet fra systemloggen.
+- Timer spillet, før payloaden blev installeret, for de spil, der stadig ligger på konsollen.
 - Live-status »spiller nu« på din profil, mens payloaden kører.
 - Rapporter venter i kø på konsollen, mens den er offline.
 - Appen gowithme.club i Medier: koden til tilknytning med en QR-kode til din

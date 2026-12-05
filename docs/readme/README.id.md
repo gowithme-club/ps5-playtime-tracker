@@ -59,6 +59,7 @@ PS5 dan PS4, lalu menyinkronkannya ke profil Anda di
 - Trofi game PS5, dibaca dari file trofi di konsol.
 - Trofi game PS4, dibaca dari notifikasi trofi di konsol.
 - Sesi yang dimainkan saat payload tidak berjalan dipulihkan dari jurnal sistem.
+- Jam bermain sebelum payload dipasang, untuk game yang masih ada di konsol.
 - Status “sedang bermain” secara real-time di profil Anda selama payload berjalan.
 - Saat konsol offline, laporan disimpan dalam antrean di konsol.
 - Aplikasi gowithme.club di Media: kode penautan beserta kode QR untuk ponsel

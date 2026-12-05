@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0
+
+- Hours played before the payload was installed now reach your profile, for
+  the games still installed: the console keeps its own total per game, and
+  the payload sends it once the session history has been uploaded. The total
+  restarts when a game is reinstalled and is gone when a game is deleted, so
+  it counts only where it is more than the sessions already recorded.
+
 ## 1.5.0
 
 - Support for 28 languages: notifications and the tile follow the console's

@@ -60,6 +60,7 @@ jocurile PS5 și PS4 și le sincronizează cu profilul tău de pe
 - Trofeele jocurilor PS4, citite din notificările de trofee ale consolei.
 - Sesiunile jucate cât timp payloadul era oprit, recuperate din jurnalul
   sistemului.
+- Orele jucate înainte de instalarea payloadului, pentru jocurile aflate încă pe consolă.
 - Starea „joacă acum” în timp real pe profilul tău, cât timp rulează payloadul.
 - Rapoartele așteaptă la coadă pe consolă cât timp aceasta e offline.
 - Aplicația gowithme.club în Media: codul de legare cu un cod QR pentru

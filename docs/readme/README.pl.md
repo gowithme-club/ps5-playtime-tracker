@@ -59,6 +59,7 @@ Konto PSN nie jest potrzebne.
 - Trofea w grach na PS5, odczytywane z plików trofeów na konsoli.
 - Trofea w grach na PS4, odczytywane z powiadomień o trofeach na konsoli.
 - Sesje rozegrane, gdy payload był zatrzymany, odzyskiwane z dziennika systemu.
+- Godziny rozegrane przed instalacją payloadu, dla gier, które nadal są na konsoli.
 - Status „gra teraz” na żywo w profilu, dopóki działa payload.
 - Raporty czekają w kolejce na konsoli, gdy jest offline.
 - Kafelek gowithme.club w zakładce Media: kod do połączenia konsoli i kod QR
