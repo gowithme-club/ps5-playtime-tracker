@@ -56,16 +56,11 @@ PS5 dan PS4, lalu menyinkronkannya ke profil Anda di
 ## Fitur
 
 - Setiap sesi bermain dengan waktu mulai, waktu selesai, dan durasinya.
-- Trofi game PS5, dibaca dari file trofi di konsol.
-- Trofi game PS4, dibaca dari notifikasi trofi di konsol.
+- Trofi game PS5 dan PS4.
 - Sesi yang dimainkan saat payload tidak berjalan dipulihkan dari jurnal sistem.
 - Jam bermain sebelum payload dipasang, untuk game yang masih ada di konsol.
 - Status “sedang bermain” secara real-time di profil Anda selama payload berjalan.
-- Saat konsol offline, laporan disimpan dalam antrean di konsol.
-- Aplikasi gowithme.club di Media: kode penautan beserta kode QR untuk ponsel
-  Anda, dan setelah konsol tertaut, waktu sinkronisasi terakhir serta profil
-  Anda.
-- Notifikasi dan aplikasi dalam 28 bahasa, mengikuti bahasa konsol.
+- Berfungsi saat offline: sesi dikirim begitu konsol kembali online.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Statistik PS5 dari profil yang sama: jam, game, trofi dan platinum, kalender aktivitas, rekor, serta jam per bulan" width="100%">

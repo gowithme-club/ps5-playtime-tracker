@@ -56,15 +56,11 @@ PSN-konto behövs.
 ## Funktioner
 
 - Varje spelpass med start, slut och längd.
-- Trophies i PS5-spel, lästa från konsolens trophy-filer.
-- Trophies i PS4-spel, lästa från konsolens trophy-aviseringar.
+- Trophies i PS5- och PS4-spel.
 - Spelpass från tiden då payloaden var stoppad, återställda från systemloggen.
 - Timmar spelade innan payloaden installerades, för de spel som fortfarande finns på konsolen.
 - Status ”spelar nu” i realtid på din profil medan payloaden körs.
-- Rapporter köas på konsolen när den är offline.
-- Appen gowithme.club under Media: koden för länkning med en QR-kod för
-  mobilen och, när konsolen är länkad, den senaste rapporten och din profil.
-- Aviseringar och appen på 28 språk, enligt konsolens språk.
+- Fungerar offline: spelpassen skickas när konsolen är online igen.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Samma profils statistik för PS5: timmar, spel, trophies och platinum, en aktivitetskalender, rekord och timmar per månad" width="100%">

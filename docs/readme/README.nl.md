@@ -56,15 +56,11 @@ Geen PSN-account nodig.
 ## Functies
 
 - Elke speelsessie met begin, einde en duur.
-- Trofeeën van PS5-games, gelezen uit de trofeebestanden van de console.
-- Trofeeën van PS4-games, gelezen uit de trofeemeldingen van de console.
+- Trofeeën van PS5- en PS4-games.
 - Sessies die je speelde terwijl de payload niet draaide, hersteld uit het systeemlogboek.
 - Uren die je speelde voordat de payload was geïnstalleerd, voor games die nog op de console staan.
 - Live status “speelt nu” op je profiel zolang de payload draait.
-- Zonder verbinding wachten de gegevens in een wachtrij op de console.
-- Een tegel van gowithme.club in Media: de koppelcode met een QR-code voor je
-  telefoon en, na het koppelen, de laatste synchronisatie en je profiel.
-- Meldingen en de tegel in 28 talen, in de taal van de console.
+- Werkt offline: sessies worden verstuurd zodra de console weer online is.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="De statistieken van hetzelfde profiel voor PS5: uren, games, trofeeën en platina's, een activiteitenkalender, records en uren per maand" width="100%">

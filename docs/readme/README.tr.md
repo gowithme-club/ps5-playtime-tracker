@@ -56,16 +56,11 @@ aktarır. PSN hesabı gerekmez.
 ## Özellikler
 
 - Her oyun oturumunun başlangıcı, bitişi ve süresi.
-- PS5 oyunlarının kupaları, konsoldaki kupa dosyalarından okunur.
-- PS4 oyunlarının kupaları, konsolun kupa bildirimlerinden okunur.
+- PS5 ve PS4 oyunlarının kupaları.
 - Payload çalışmıyorken oynanan oturumlar sistem günlüğünden kurtarılır.
 - Payload kurulmadan önce oynanan saatler, konsolda hâlâ duran oyunlar için.
 - Payload çalışırken profilinizde canlı “şu an oynuyor” durumu.
-- Konsol çevrimdışıyken raporlar konsolda sırada bekler.
-- Medya (Media) sekmesinde gowithme.club uygulaması: telefonunuz için QR kodlu
-  ilişkilendirme kodu, ilişkilendirmeden sonra ise son senkronizasyon ve
-  profiliniz.
-- Bildirimler ve uygulama 28 dilde, konsolun diline göre.
+- Çevrimdışı çalışır: oturumlar, konsol yeniden çevrimiçi olduğunda gönderilir.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Aynı profilin PS5 istatistikleri: saatler, oyunlar, kupalar ve platinler, etkinlik takvimi, rekorlar ve aylara göre saatler" width="100%">

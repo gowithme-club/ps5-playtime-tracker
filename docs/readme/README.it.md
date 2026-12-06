@@ -56,16 +56,11 @@ Non serve un account PSN.
 ## Funzionalità
 
 - Ogni sessione di gioco con inizio, fine e durata.
-- Trofei dei giochi PS5, letti dai file dei trofei della console.
-- Trofei dei giochi PS4, letti dalle notifiche dei trofei della console.
+- Trofei dei giochi PS5 e PS4.
 - Le sessioni giocate mentre il payload era fermo, recuperate dal registro di sistema.
 - Le ore giocate prima dell'installazione del payload, per i giochi ancora presenti sulla console.
 - Stato «sta giocando» in tempo reale sul tuo profilo mentre il payload è in esecuzione.
-- I dati restano in coda sulla console finché è offline.
-- Un riquadro gowithme.club in Contenuti multimediali: il codice di
-  collegamento con un codice QR per il telefono e, dopo il collegamento,
-  l’ultima sincronizzazione e il tuo profilo.
-- Notifiche e riquadro in 28 lingue, nella lingua della console.
+- Funziona offline: le sessioni vengono inviate quando la console torna online.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Le statistiche PS5 dello stesso profilo: ore, giochi, trofei e platini, un calendario delle attività, record e ore per mese" width="100%">

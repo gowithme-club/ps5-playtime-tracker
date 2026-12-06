@@ -56,15 +56,11 @@ needed.
 ## Features
 
 - Every play session with its start, end and length.
-- Trophies for PS5 games, read from the console's trophy files.
-- Trophies for PS4 games, read from the console's trophy notifications.
+- Trophies for PS5 and PS4 games.
 - Sessions played while the payload was stopped, recovered from the system journal.
 - Hours played before the payload was installed, for the games still on the console.
 - Live “playing now” status on your profile while the payload runs.
-- Reports queue on the console while it is offline.
-- A gowithme.club tile in Media: the pairing code with a QR code for your
-  phone, and once linked, the last report and your profile.
-- Notifications and the tile in 28 languages, following the console's.
+- Works offline: sessions are sent once the console is back online.
 
 <p align="center">
   <img src=".github/assets/profile-stats.png" alt="The same profile's statistics for PS5: hours, games, trophies and platinums, an activity calendar, records and hours by month" width="100%">

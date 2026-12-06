@@ -56,15 +56,11 @@ a PS4 a synchronizuje je do tvého profilu na [gowithme.club](https://gowithme.c
 ## Funkce
 
 - Každá herní relace se začátkem, koncem a délkou.
-- Trofeje z her pro PS5, načtené ze souborů trofejí na konzoli.
-- Trofeje z her pro PS4, načtené z oznámení o trofejích na konzoli.
+- Trofeje z her pro PS5 a PS4.
 - Relace odehrané, když payload neběžel, dohledané v systémovém deníku.
 - Hodiny odehrané před instalací payloadu, u her, které jsou na konzoli stále nainstalované.
 - Živý stav „právě hraje“ v tvém profilu, dokud payload běží.
-- Záznamy čekají ve frontě na konzoli, dokud je offline.
-- Dlaždice gowithme.club v sekci Média (Media): kód pro propojení a QR kód
-  pro telefon, po propojení pak poslední synchronizace a tvůj profil.
-- Oznámení a dlaždice ve 28 jazycích, podle jazyka konzole.
+- Funguje i offline: relace se odešlou, jakmile je konzole znovu online.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Statistiky stejného profilu pro PS5: hodiny, hry, trofeje a platiny, kalendář aktivity, rekordy a hodiny po měsících" width="100%">

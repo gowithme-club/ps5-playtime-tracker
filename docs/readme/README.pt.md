@@ -56,17 +56,12 @@ troféus nos jogos de PS5 e PS4 e sincroniza-os com o teu perfil no
 ## Funcionalidades
 
 - Cada sessão de jogo com o início, o fim e a duração.
-- Troféus dos jogos de PS5, lidos dos ficheiros de troféus da consola.
-- Troféus dos jogos de PS4, lidos das notificações de troféus da consola.
+- Troféus dos jogos de PS5 e PS4.
 - Sessões jogadas com o payload parado, recuperadas do registo do sistema.
 - Horas jogadas antes de instalar o payload, para os jogos que ainda estão na consola.
 - Estado «a jogar agora» em tempo real no teu perfil enquanto o payload está em
   execução.
-- Os dados ficam em fila de espera na consola enquanto esta estiver sem ligação.
-- Uma aplicação gowithme.club em Multimédia (Media): o código de vinculação com
-  um código QR para o telemóvel e, depois de vinculada a consola, a última
-  sincronização e o teu perfil.
-- Notificações e aplicação em 28 idiomas, no idioma da consola.
+- Funciona sem ligação: as sessões são enviadas quando a consola volta a estar online.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Estatísticas de PS5 do mesmo perfil: horas, jogos, troféus e platinas, um calendário de atividade, recordes e horas por mês" width="100%">

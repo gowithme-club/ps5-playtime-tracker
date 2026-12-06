@@ -56,16 +56,11 @@ og trofæer i PS5- og PS4-spil og synkroniserer dem med din profil på
 ## Funktioner
 
 - Hver spilsession med start, slut og varighed.
-- Trofæer i PS5-spil, læst fra konsollens trofæfiler.
-- Trofæer i PS4-spil, læst fra konsollens trofæmeddelelser.
+- Trofæer i PS5- og PS4-spil.
 - Sessioner, du har spillet, mens payloaden var stoppet, hentet fra systemloggen.
 - Timer spillet, før payloaden blev installeret, for de spil, der stadig ligger på konsollen.
 - Live-status »spiller nu« på din profil, mens payloaden kører.
-- Rapporter venter i kø på konsollen, mens den er offline.
-- Appen gowithme.club i Medier: koden til tilknytning med en QR-kode til din
-  telefon og, når konsollen er tilknyttet, den seneste synkronisering og din
-  profil.
-- Meddelelser og appen på 28 sprog, der følger konsollens sprog.
+- Virker offline: sessionerne sendes, når konsollen er online igen.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Samme profils statistik for PS5: timer, spil, trofæer og platintrofæer, en aktivitetskalender, rekorder og timer pr. måned" width="100%">
