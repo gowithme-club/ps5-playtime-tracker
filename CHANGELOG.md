@@ -1,21 +1,5 @@
 # Changelog
 
-## 1.7.0
-
-- Under Payload Manager the tracker starts with the console by itself: the
-  first time it runs it adds itself to the end of Payload Manager's autoload
-  list, when autoload is on there, and says so in a notification, shown even
-  with notifications off. It does this once; taking it off the list holds.
-- The tile has a Settings screen, opened from its footer, with the
-  Notifications switch and a new Autoload switch. Autoload puts the tracker
-  on Payload Manager's autoload list, turning autoload on, or takes it off.
-
-## 1.6.1
-
-- Sessions of a game deleted from the console keep the game's name: it is
-  taken from the home screen's list of tiles when the console no longer has
-  it elsewhere.
-
 ## 1.6.0
 
 - Hours played before the payload was installed now reach your profile, for
@@ -23,6 +7,16 @@
   the payload sends it once the session history has been uploaded. The total
   restarts when a game is reinstalled and is gone when a game is deleted, so
   it counts only where it is more than the sessions already recorded.
+- Sessions of a game deleted from the console keep the game's name: it is
+  taken from the home screen's list of tiles when the console no longer has
+  it elsewhere.
+- Under Payload Manager the tracker starts with the console by itself: the
+  first time it runs it adds itself to the end of Payload Manager's autoload
+  list, when autoload is on there, and says so in a notification, shown even
+  with notifications off. It does this once; taking it off the list holds.
+- The tile has a Settings screen, opened from its footer, with the
+  Notifications switch and a new Autoload switch. Autoload puts the tracker
+  on Payload Manager's autoload list, turning autoload on, or takes it off.
 
 ## 1.5.0
 
