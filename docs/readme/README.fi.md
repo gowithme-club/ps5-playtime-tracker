@@ -47,7 +47,7 @@ trophyt ja siirtää ne profiiliisi palvelussa [gowithme.club](https://gowithme.
 PSN-tiliä ei tarvita.
 
 **Vaatimukset:** jailbreakattu PS5, jossa on ELF-lataaja (Payload Manager tai elfldr), ja ilmainen tili palvelussa gowithme.club.<br>
-**Testattu:** PS5:n järjestelmäohjelmisto 13.40.
+**Testattu:** PS5:n järjestelmäohjelmisto 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Profiili palvelussa gowithme.club ja sen PS5-pelit: 208 tuntia peliaikaa ja kussakin pelissä pelatut tunnit" width="100%">

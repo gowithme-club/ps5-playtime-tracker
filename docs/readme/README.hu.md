@@ -47,7 +47,7 @@ PS4-játékokban, majd szinkronizálja őket a [gowithme.club](https://gowithme.
 profiloddal. Nem kell hozzá PSN-fiók.
 
 **Szükséges:** jailbreakelt PS5 ELF-betöltővel (Payload Manager vagy elfldr), valamint egy ingyenes gowithme.club fiók.<br>
-**Tesztelve:** PS5, 13.40-es firmware.
+**Tesztelve:** PS5, firmware: 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Egy gowithme.club profil a PS5-játékaival: 208 óra játékidő és az egyes játékokban játszott órák" width="100%">

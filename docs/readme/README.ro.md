@@ -47,7 +47,7 @@ jocurile PS5 și PS4 și le sincronizează cu profilul tău de pe
 [gowithme.club](https://gowithme.club). Nu ai nevoie de cont PSN.
 
 **Cerințe:** un PS5 cu jailbreak, cu un loader ELF (Payload Manager sau elfldr), și un cont gratuit pe gowithme.club.<br>
-**Testat pe:** PS5 cu firmware 13.40.
+**Testat pe:** PS5 cu firmware 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Un profil pe gowithme.club cu jocurile sale de PS5: 208 ore de joc și orele jucate în fiecare joc" width="100%">
