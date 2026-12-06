@@ -117,8 +117,8 @@ tililleen. Paikallisessa yhteispelissä peli kirjataan jokaiselle konsoliin
 kirjautuneelle profiilille.
 
 **Voinko poistaa ilmoitukset käytöstä?**
-Voit, ruudun alareunan Ilmoitukset-kytkimellä. Yhdistämiskoodi sekä ilmoitukset
-siitä, ettei konsolia tai profiilia ole yhdistetty, näkyvät silti.
+Voit, ruudun Asetukset-näkymän Ilmoitukset-kytkimellä. Yhdistämiskoodi sekä
+ilmoitukset siitä, ettei konsolia tai profiilia ole yhdistetty, näkyvät silti.
 
 **Toimiiko se elfldr-lataajalla?**
 Toimii, lähetä tiedosto porttiin 9021. Kun käytössä on elfldr, konsoli ei
@@ -126,8 +126,11 @@ välttämättä anna payloadille profiilien nimiä, ja sivusto näyttää profii
 silloin niiden tunnisteilla.
 
 **Säilyykö se uudelleenkäynnistyksen yli?**
-Ei. Lataa se uudelleen jokaisen jailbreakin jälkeen tai lisää se lataajasi
-autoload-listaan.
+Payload Managerilla kyllä: ensimmäisellä käynnistyskerralla payload lisää
+itsensä Payload Managerin autoload-listaan ja käynnistyy jokaisen jailbreakin
+jälkeen. Ruudun Asetukset-näkymän Automaattikäynnistys-kytkin poistaa sen
+käytöstä. Muulla lataajalla lataa se uudelleen jokaisen jailbreakin jälkeen tai
+lisää se lataajan autoload-listaan.
 
 **Tarvitseeko se internetyhteyden?**
 Konsolin yhdistämiseen kyllä: konsolin täytyy saada HTTP-yhteys palveluun

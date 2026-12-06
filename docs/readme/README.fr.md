@@ -114,9 +114,9 @@ qu’elle affiche et se connectent à leur propre compte. En coop locale, le jeu
 est ajouté à chaque profil connecté sur la console.
 
 **Puis-je désactiver les notifications ?**
-Oui, avec l’interrupteur Notifications en bas de la tuile. Le code d’association
-et les messages indiquant que la console ou un profil n’est pas associé
-s’affichent toujours.
+Oui, avec l’interrupteur Notifications dans les Paramètres de la tuile. Le code
+d’association et les messages indiquant que la console ou un profil n’est pas
+associé s’affichent toujours.
 
 **Puis-je utiliser elfldr ?**
 Oui, envoyez le fichier sur le port 9021. Avec elfldr, la console peut ne pas
@@ -124,8 +124,11 @@ transmettre les noms des profils au payload ; le site affiche alors les profils
 par leur identifiant.
 
 **Reste-t-il actif après un redémarrage ?**
-Non. Rechargez-le après chaque jailbreak, ou ajoutez-le au chargement
-automatique de votre chargeur.
+Avec Payload Manager, oui : au premier lancement, le payload s’ajoute lui-même
+au lancement auto de Payload Manager et démarre après chaque jailbreak.
+L’interrupteur Lancement auto dans les Paramètres de la tuile le désactive.
+Avec un autre chargeur, rechargez-le après chaque jailbreak, ou ajoutez-le à
+son chargement automatique.
 
 **Faut-il une connexion Internet ?**
 Pour associer la console, oui : elle doit pouvoir joindre gowithme.club en HTTP.

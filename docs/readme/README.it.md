@@ -115,7 +115,7 @@ codice che compare e accedono al proprio account. In co-op locale il gioco va a
 ogni profilo che ha effettuato l’accesso sulla console.
 
 **Posso disattivare le notifiche?**
-Sì, con l’interruttore Notifiche in fondo al riquadro. Il codice di
+Sì, con l’interruttore Notifiche nelle Impostazioni del riquadro. Il codice di
 collegamento e gli avvisi che la console o un profilo non sono collegati
 compaiono comunque.
 
@@ -125,8 +125,11 @@ al payload i nomi dei profili; in quel caso il sito mostra i profili con il
 loro ID.
 
 **Resta attivo dopo un riavvio?**
-No. Caricalo di nuovo dopo ogni jailbreak, oppure aggiungilo al caricamento
-automatico del tuo loader.
+Con Payload Manager, sì: al primo avvio il payload si aggiunge da solo al
+caricamento automatico di Payload Manager e parte dopo ogni jailbreak.
+L’interruttore Avvio automatico nelle Impostazioni del riquadro lo disattiva.
+Con un altro loader, caricalo di nuovo dopo ogni jailbreak, oppure aggiungilo
+al suo caricamento automatico.
 
 **Serve Internet?**
 Per collegare la console sì: deve raggiungere gowithme.club via HTTP. Se

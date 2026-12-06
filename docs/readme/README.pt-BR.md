@@ -113,8 +113,9 @@ na própria conta. No cooperativo local, o jogo vai para todos os perfis
 conectados no console.
 
 **Posso desativar as notificações?**
-Sim, com a opção Notificações na parte inferior do app. O código de vinculação e
-os avisos de que o console ou um perfil não está vinculado continuam aparecendo.
+Sim, com a opção Notificações nas Configurações do app. O código de vinculação
+e os avisos de que o console ou um perfil não está vinculado continuam
+aparecendo.
 
 **Posso usar o elfldr?**
 Sim, envie o arquivo para a porta 9021. Com o elfldr, o console pode não passar
@@ -122,8 +123,11 @@ os nomes dos perfis para o payload, e, nesse caso, o site mostra os perfis pelo
 id.
 
 **Ele continua funcionando depois de reiniciar?**
-Não. Carregue-o de novo depois de cada jailbreak ou coloque-o no autoload do seu
-carregador.
+Com o Payload Manager, sim: na primeira vez em que é executado, o payload se
+adiciona ao carregamento automático do Payload Manager e inicia depois de cada
+jailbreak. A opção Início automático nas Configurações do app desativa isso.
+Com outro carregador, carregue-o de novo depois de cada jailbreak ou coloque-o
+no autoload dele.
 
 **Precisa de internet?**
 Para vincular o console, sim: ele precisa acessar o gowithme.club por HTTP. Se

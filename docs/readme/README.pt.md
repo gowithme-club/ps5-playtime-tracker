@@ -117,7 +117,7 @@ No modo cooperativo local, o jogo conta para todos os perfis com sessão
 iniciada na consola.
 
 **Posso desativar as notificações?**
-Sim, com o interruptor Notificações na parte inferior da aplicação. O código de
+Sim, com o interruptor Notificações nas Definições da aplicação. O código de
 vinculação e os avisos de que a consola ou um perfil não estão vinculados
 continuam a aparecer.
 
@@ -126,8 +126,11 @@ Sim, envia o ficheiro para a porta 9021. Com o elfldr, a consola pode não dar a
 payload os nomes dos perfis e, nesse caso, o site mostra os perfis pelo ID.
 
 **Continua a funcionar depois de reiniciar?**
-Não. Volta a carregá-lo depois de cada jailbreak ou adiciona-o ao carregamento
-automático (autoload) do teu carregador.
+Com o Payload Manager, sim: da primeira vez que é executado, o payload
+adiciona-se ao carregamento automático do Payload Manager e inicia depois de
+cada jailbreak. O interruptor Início automático nas Definições da aplicação
+desativa isso. Com outro carregador, volta a carregá-lo depois de cada
+jailbreak ou adiciona-o ao carregamento automático (autoload) desse carregador.
 
 **Precisa de internet?**
 Para vincular a consola, sim: tem de conseguir aceder ao gowithme.club por HTTP.

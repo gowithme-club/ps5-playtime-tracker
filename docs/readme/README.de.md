@@ -120,9 +120,9 @@ Konto an. Im lokalen Koop bekommt jedes an der Konsole angemeldete Profil das
 Spiel.
 
 **Kann ich die Mitteilungen ausschalten?**
-Ja, mit dem Schalter „Mitteilungen“ unten in der Kachel. Der Verknüpfungscode
-und die Hinweise, dass die Konsole oder ein Profil nicht verknüpft ist,
-erscheinen weiterhin.
+Ja, mit dem Schalter „Mitteilungen“ in den Einstellungen der Kachel. Der
+Verknüpfungscode und die Hinweise, dass die Konsole oder ein Profil nicht
+verknüpft ist, erscheinen weiterhin.
 
 **Kann ich elfldr verwenden?**
 Ja, senden Sie die Datei an Port 9021. Unter elfldr gibt die Konsole dem
@@ -130,8 +130,11 @@ Payload möglicherweise keine Profilnamen weiter; die Website zeigt die Profile
 dann mit ihrer ID an.
 
 **Übersteht der Tracker einen Neustart?**
-Nein. Starten Sie den Payload nach jedem Jailbreak erneut, oder nehmen Sie ihn
-in den Autoload Ihres Loaders auf.
+Mit Payload Manager ja: Beim ersten Start trägt sich der Payload selbst in den
+Autoload von Payload Manager ein und startet nach jedem Jailbreak. Der Schalter
+„Autoload“ in den Einstellungen der Kachel schaltet das ab. Mit einem anderen
+Loader starten Sie den Payload nach jedem Jailbreak erneut, oder nehmen Sie ihn
+in dessen Autoload auf.
 
 **Braucht der Tracker Internet?**
 Zum Verknüpfen der Konsole ja: Die Konsole muss gowithme.club über HTTP

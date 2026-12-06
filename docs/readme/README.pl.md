@@ -112,16 +112,19 @@ profilu konsoli, skanują kod, który się pojawi, i logują się na własne kon
 W lokalnej kooperacji grę dostaje każdy profil zalogowany na konsoli.
 
 **Czy można wyłączyć powiadomienia?**
-Tak, przełącznikiem Powiadomienia na dole kafelka. Kod do połączenia i komunikaty
-o tym, że konsola lub profil nie są połączone, nadal się wyświetlają.
+Tak, przełącznikiem Powiadomienia w Ustawieniach kafelka. Kod do połączenia i
+komunikaty o tym, że konsola lub profil nie są połączone, nadal się
+wyświetlają.
 
 **Czy mogę używać elfldr?**
 Tak, wyślij plik na port 9021. Przy elfldr konsola może nie przekazać payloadowi
 nazw profili i wtedy serwis pokazuje profile według ich identyfikatorów.
 
 **Czy działa po restarcie?**
-Nie. Uruchom go ponownie po każdym jailbreaku albo dodaj do autoloadu w swoim
-loaderze.
+Z Payload Managerem tak: przy pierwszym uruchomieniu payload sam dodaje się do
+autostartu Payload Managera i uruchamia się po każdym jailbreaku. Wyłączysz to
+przełącznikiem Autostart w Ustawieniach kafelka. Z innym loaderem uruchom go
+ponownie po każdym jailbreaku albo dodaj do autoloadu tego loadera.
 
 **Czy potrzebuje internetu?**
 Do połączenia konsoli tak: musi mieć dostęp do gowithme.club przez HTTP. Jeśli

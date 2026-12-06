@@ -115,17 +115,20 @@ uygulamayı açar, gösterdiği kodu tarar ve kendi hesaplarıyla giriş yapar.
 Yerel co-op'ta oyun, konsolda oturum açmış her profile yazılır.
 
 **Bildirimleri kapatabilir miyim?**
-Evet, uygulamanın altındaki Bildirimler anahtarıyla. İlişkilendirme kodu ve
-konsolun ya da bir profilin ilişkilendirilmediğine dair uyarılar yine de
-gösterilir.
+Evet, uygulamanın Ayarlar ekranındaki Bildirimler anahtarıyla. İlişkilendirme
+kodu ve konsolun ya da bir profilin ilişkilendirilmediğine dair uyarılar yine
+de gösterilir.
 
 **elfldr kullanabilir miyim?**
 Evet, dosyayı 9021 numaralı porta gönderin. elfldr ile konsol, payload'a profil
 adlarını vermeyebilir; bu durumda site profilleri kimlikleriyle (id) gösterir.
 
 **Yeniden başlatmadan sonra çalışmaya devam eder mi?**
-Hayır. Her jailbreak'ten sonra yeniden yükleyin ya da yükleyicinizin otomatik
-yükleme (autoload) listesine ekleyin.
+Payload Manager ile evet: ilk çalıştırıldığında payload kendini Payload
+Manager'ın otomatik yükleme listesine ekler ve her jailbreak'ten sonra başlar.
+Uygulamanın Ayarlar ekranındaki Otomatik başlatma anahtarı bunu kapatır. Başka
+bir yükleyiciyle her jailbreak'ten sonra yeniden yükleyin ya da o yükleyicinin
+otomatik yükleme (autoload) listesine ekleyin.
 
 **İnternet gerekir mi?**
 Konsolu ilişkilendirmek için evet: konsolun HTTP üzerinden gowithme.club

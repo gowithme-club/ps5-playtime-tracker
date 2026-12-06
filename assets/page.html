@@ -62,7 +62,7 @@ body {
 /* One centred column for every state: the text, the gap, the QR code. The
    header and the footer keep its edges. */
 :root { --col: 34rem; --gap: clamp(3rem, 7vw, 7rem); }
-header, .stage, .hello, .foot { width: 100%; max-width: calc(var(--col) + var(--gap) + var(--qr-col)); margin-left: auto; margin-right: auto; }
+header, .stage, .hello, .settings, .foot { width: 100%; max-width: calc(var(--col) + var(--gap) + var(--qr-col)); margin-left: auto; margin-right: auto; }
 .copy { flex: 0 1 auto; max-width: var(--col); margin-right: var(--gap); }
 
 h1 {
@@ -176,12 +176,12 @@ h1 {
 .marks svg:last-child { margin-right: 0; }
 .marks svg, .marks svg path { fill: currentColor; }
 
-/* The right group: the notifications switch while linked, then the build. */
+/* The right group: the way to the settings while linked, then the build. */
 .end { display: flex; align-items: center; flex: none; }
 
-/* Routine notifications on or off (web.h /popups). As quiet as the build
-   beside it and as big a target. */
-.switch {
+/* The footer's way to the settings. As quiet as the build beside it and as
+   big a target. */
+.quiet {
   display: inline-flex;
   align-items: center;
   min-height: 2.4rem;
@@ -195,15 +195,40 @@ h1 {
   cursor: pointer;
   transition: color var(--dur-1) var(--ease-out);
 }
-.switch:hover { color: var(--text); }
+.quiet:hover { color: var(--text); }
+.quiet:focus { outline: none; }
+.quiet:hover, .quiet:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+/* The settings: every switch in one column, each a row as wide as the
+   column and as tall as a button, for the stick cursor (web.h /popups,
+   /autoload). */
+.settings { flex: 1 1 auto; display: flex; align-items: center; min-height: 0; }
+.settings .copy { width: 100%; }
+.rows { margin-top: 1.6rem; border-top: 1px solid var(--line); }
+.switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 3.5rem;
+  margin: 0;
+  padding: 0 0.9rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: var(--text);
+  font: 400 1.2rem/1 var(--font-main);
+  text-align: start;
+  cursor: pointer;
+}
 .switch:focus { outline: none; }
-.switch:hover, .switch:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.switch:hover, .switch:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; border-radius: var(--radius-control); }
 .track {
   position: relative;
   flex: none;
   width: 2.2rem;
   height: 1.25rem;
-  margin-left: 0.7em;
+  margin-left: 1.5rem;
   border-radius: 0.625rem;
   background: #3a3d42;
   transition: background-color var(--dur-1) var(--ease-out);
@@ -277,7 +302,7 @@ h1 {
 [dir="rtl"] .slogan { margin: 0 0 0 1.6rem; }
 [dir="rtl"] .marks svg { margin-right: 0; margin-left: 1rem; }
 [dir="rtl"] .marks svg:last-child { margin-left: 0; }
-[dir="rtl"] .track { margin-left: 0; margin-right: 0.7em; }
+[dir="rtl"] .track { margin-left: 0; margin-right: 1.5rem; }
 [dir="rtl"] .track::after { left: auto; right: 0.15rem; }
 [dir="rtl"] .switch[aria-checked="true"] .track::after { transform: translateX(-0.95rem); }
 [dir="rtl"] .source { margin: 0 1.6rem 0 -0.5rem; }
@@ -334,13 +359,23 @@ h1 {
   </section>
   <div class="flow" id="flow" aria-hidden="true"><iframe id="flowFrame" title="" tabindex="-1" scrolling="no"></iframe></div>
 </main>
+<main class="settings" id="settingsView" hidden>
+  <section class="copy">
+    <h1 id="settingsTitle"></h1>
+    <div class="rows">
+      <button class="switch" id="popups" type="button" role="switch" aria-checked="true" hidden><span id="popupsLabel"></span><span class="track" aria-hidden="true"></span></button>
+      <button class="switch" id="autoload" type="button" role="switch" aria-checked="false" hidden><span id="autoloadLabel"></span><span class="track" aria-hidden="true"></span></button>
+    </div>
+    <div class="actions"><button class="button" id="settingsBack" type="button"></button></div>
+  </section>
+</main>
 <footer class="foot">
   <div class="about">
     <p class="slogan" id="slogan"></p>
     <div class="marks" id="marks"><svg viewBox="0 0 180 137" fill="#fff" role="img" aria-label="PlayStation"><path d="m104.65 11.789c24.13 8.33 32.309 18.699 32.309 42.066 0 22.766-13.982 31.399-31.741 22.779v-42.458c0-4.976-.909-9.561-5.557-10.862-3.562-1.149-5.773 2.179-5.773 7.155v106.255l-28.494-9.094v-126.685c12.119 2.261 29.77 7.579 39.256 10.819z"/><path d="m99.288 118.245 45.83-16.356c5.204-1.895 5.999-4.509 1.774-5.892-4.224-1.384-11.86-.992-17.051.884l-30.54 10.773v-17.171l1.768-.6c6.9-2.232 14.013-3.741 21.225-4.502 12.41-1.371 27.605.189 39.528 4.711 13.445 4.256 14.961 10.527 11.544 14.847s-11.791 7.395-11.791 7.395l-62.274 22.413z"/><path d="m13.123 116.515c-13.761-3.935-16.098-12.056-9.808-16.736 5.816-4.338 15.706-7.578 15.706-7.578l40.841-14.588v16.622l-29.391 10.565c-5.198 1.895-5.994 4.522-1.769 5.905s11.86.991 17.051-.878l14.096-5.141v14.873c-.89.164-1.894.322-2.81.473-14.707 2.399-29.779 1.192-43.916-3.517z"/></svg><svg viewBox="0 0 183 183" fill="#fff" role="img" aria-label="Xbox"><path d="m81.46 181.877c-13.929-1.329-28.038-6.341-40.175-14.271-10.164-6.642-12.459-9.359-12.459-14.814 0-10.929 12.016-30.09 32.546-51.909 11.674-12.398 27.917-26.93 29.668-26.548 3.422.765 30.735 27.454 40.96 39.994 16.182 19.886 23.63 36.149 19.846 43.395-2.879 5.514-20.692 16.283-33.774 20.409-10.789 3.422-24.959 4.871-36.612 3.744zm-66.341-40.437c-8.433-12.962-12.7-25.743-14.773-44.2-.685-6.098-.443-9.58 1.549-22.1 2.476-15.599 11.332-33.633 22-44.743 4.549-4.73 4.951-4.851 10.486-2.979 6.723 2.274 13.888 7.226 25.019 17.309l6.501 5.878-3.542 4.367c-16.485 20.249-33.855 48.951-40.396 66.703-3.563 9.641-4.992 19.343-3.462 23.368 1.026 2.717.08 1.711-3.382-3.603zm148.139 2.194c.825-4.065-.222-11.553-2.697-19.101-5.334-16.343-23.227-46.776-39.651-67.447l-5.173-6.501 5.595-5.153c7.307-6.723 12.379-10.748 17.853-14.15 4.328-2.697 10.487-5.072 13.144-5.072 1.63 0 7.386 5.978 12.036 12.519 7.206 10.105 12.499 22.382 15.176 35.143 1.731 8.252 1.872 25.904.282 34.116-1.308 6.743-4.086 15.499-6.783 21.456-2.033 4.449-7.065 13.083-9.279 15.901-1.127 1.409-1.127 1.409-.503-1.711zm-80.309-120.523c-7.588-3.865-19.282-7.991-25.743-9.118-2.275-.383-6.119-.604-8.595-.483-5.333.261-5.092 0 3.462-4.046 7.105-3.361 13.043-5.334 21.094-7.024 9.057-1.913 26.065-1.933 34.982-.041 9.621 2.033 20.952 6.26 27.333 10.185l1.892 1.167-4.348-.221c-8.655-.443-21.254 3.059-34.8 9.661-4.086 1.993-7.629 3.583-7.89 3.522-.242-.04-3.583-1.67-7.387-3.602z"/></svg><svg viewBox="0 0 191 191" fill="#fff" role="img" aria-label="Steam"><path d="m94.478.439c-49.802 0-90.601 38.401-94.478 87.202l50.813 21.009c4.306-2.945 9.507-4.67 15.103-4.67.502 0 1.001.017 1.496.045l22.597-32.753c0-.157-.002-.309-.002-.463 0-19.715 16.037-35.754 35.754-35.754 19.714 0 35.751 16.039 35.751 35.754s-16.037 35.756-35.751 35.756c-.272 0-.542-.007-.813-.013l-32.228 22.996c.017.418.032.844.032 1.268 0 14.801-12.038 26.837-26.836 26.837-12.989 0-23.851-9.271-26.311-21.549l-36.339-15.024c11.252 39.794 47.811 68.968 91.212 68.968 52.36 0 94.805-42.447 94.805-94.801 0-52.363-42.447-94.808-94.805-94.808"/><path d="m59.41 144.29-11.646-4.811c2.064 4.297 5.634 7.895 10.375 9.871 10.248 4.269 22.063-.593 26.334-10.85 2.069-4.96 2.081-10.435.03-15.407-2.046-4.975-5.908-8.854-10.874-10.924-4.927-2.051-10.205-1.976-14.843-.225l12.029 4.974c7.559 3.151 11.134 11.83 7.983 19.389-3.144 7.561-11.83 11.136-19.388 7.983"/><path d="m149.582 70.809c0-13.135-10.686-23.823-23.823-23.823-13.136 0-23.823 10.688-23.823 23.823 0 13.137 10.687 23.821 23.823 23.821 13.137-.002 23.823-10.686 23.823-23.821m-41.68-.041c0-9.884 8.013-17.895 17.897-17.895s17.898 8.011 17.898 17.895-8.014 17.895-17.898 17.895-17.897-8.013-17.897-17.895"/></svg><svg viewBox="0 0 148 148" fill="#fff" role="img" aria-label="Nintendo Switch"><path d="m69.637.493h-32.051c-20.753 0-37.586 16.833-37.586 37.586v71.482c0 20.752 16.833 37.585 37.586 37.585h32.051c.577 0 1.038-.461 1.038-1.037v-144.578c0-.577-.461-1.038-1.038-1.038zm-10.722 134.893h-21.329c-6.918 0-13.374-2.651-18.217-7.609-4.842-4.842-7.609-11.299-7.609-18.216v-71.482c0-6.918 2.652-13.374 7.609-18.217 4.843-4.842 11.299-7.609 18.217-7.609h21.329z"/><path d="m86.47 147.146h22.598c20.752 0 37.585-16.833 37.585-37.585v-71.482c0-20.753-16.833-37.586-37.585-37.586h-22.713c-.577 0-.923.461-.923.922v144.694c0 .576.462 1.037 1.038 1.037zm27.901-80.82c8.186 0 14.873 6.687 14.873 14.872 0 8.186-6.687 14.873-14.873 14.873s-14.873-6.687-14.873-14.873c.116-8.185 6.687-14.872 14.873-14.872z"/><path d="m22.828 44.535c0 7.609 6.226 13.835 13.835 13.835 7.61 0 13.836-6.226 13.836-13.835s-6.226-13.835-13.836-13.835c-7.724 0-13.835 6.11-13.835 13.835z"/></svg><svg viewBox="0 0 24 24" role="img" aria-label="Telegram"><path fill="#fff" fill-rule="evenodd" d="M12 0a12 12 0 1 1 0 24a12 12 0 1 1 0-24ZM16.906 7.224c.1-.002.32.023.464.14a.506.506 0 0 1 .172.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.5 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.35-.374-1.298-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.477-1.635z"/></svg><svg viewBox="0 0 24 24" fill="#fff" role="img" aria-label="Discord"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></div>
   </div>
   <div class="end">
-    <button class="switch" id="popups" type="button" role="switch" aria-checked="true" hidden><span id="popupsLabel"></span><span class="track" aria-hidden="true"></span></button>
+    <button class="quiet" id="settings" type="button" hidden></button>
     <a class="source" id="source" aria-label="GitHub"><span id="version"></span><span class="update" id="update" hidden></span></a>
   </div>
 </footer>
@@ -377,6 +412,9 @@ var STRINGS = {
     onPhone: "Open on your phone",
     profile: "Open profile",
     popups: "Notifications",
+    autoload: "Autoload",
+    settings: "Settings",
+    back: "Back",
     site: "Open gowithme.club",
     down: "The tracker isn't running",
     downText: "Start gowithme.club in Payload Manager.",
@@ -412,6 +450,9 @@ var STRINGS = {
     onPhone: "Откройте на\u00a0телефоне",
     profile: "Открыть профиль",
     popups: "Уведомления",
+    autoload: "Автозагрузка",
+    settings: "Настройки",
+    back: "Назад",
     site: "Открыть gowithme.club",
     down: "Трекер не запущен",
     downText: "Запустите gowithme.club в\u00a0Payload Manager.",
@@ -447,6 +488,9 @@ var STRINGS = {
     onPhone: "スマートフォンで開く",
     profile: "プロフィールを開く",
     popups: "お知らせ",
+    autoload: "自動実行",
+    settings: "設定",
+    back: "戻る",
     site: "gowithme.clubを開く",
     down: "トラッカーが\u200b起動していません",
     downText: "Payload Managerでgowithme.clubを起動してください。",
@@ -482,6 +526,9 @@ var STRINGS = {
     onPhone: "Ouvrir sur votre téléphone",
     profile: "Ouvrir le profil",
     popups: "Notifications",
+    autoload: "Lancement auto",
+    settings: "Paramètres",
+    back: "Retour",
     site: "Ouvrir gowithme.club",
     down: "Le suivi n’est pas actif",
     downText: "Lancez gowithme.club dans Payload Manager.",
@@ -517,6 +564,9 @@ var STRINGS = {
     onPhone: "Ábrelo en tu teléfono",
     profile: "Abrir perfil",
     popups: "Notificaciones",
+    autoload: "Inicio automático",
+    settings: "Ajustes",
+    back: "Atrás",
     site: "Abrir gowithme.club",
     down: "El tracker no está en ejecución",
     downText: "Inicia gowithme.club en Payload Manager.",
@@ -552,6 +602,9 @@ var STRINGS = {
     onPhone: "Auf dem Smartphone öffnen",
     profile: "Profil öffnen",
     popups: "Mitteilungen",
+    autoload: "Autoload",
+    settings: "Einstellungen",
+    back: "Zurück",
     site: "gowithme.club öffnen",
     down: "Der Tracker läuft nicht",
     downText: "Starte gowithme.club im\u00a0Payload Manager.",
@@ -587,6 +640,9 @@ var STRINGS = {
     onPhone: "Apri sul telefono",
     profile: "Apri profilo",
     popups: "Notifiche",
+    autoload: "Avvio automatico",
+    settings: "Impostazioni",
+    back: "Indietro",
     site: "Apri gowithme.club",
     down: "Il tracker non è in esecuzione",
     downText: "Avvia gowithme.club da Payload Manager.",
@@ -622,6 +678,9 @@ var STRINGS = {
     onPhone: "Open op je telefoon",
     profile: "Profiel openen",
     popups: "Meldingen",
+    autoload: "Autostart",
+    settings: "Instellingen",
+    back: "Terug",
     site: "gowithme.club openen",
     down: "De tracker is niet actief",
     downText: "Start gowithme.club in Payload Manager.",
@@ -657,6 +716,9 @@ var STRINGS = {
     onPhone: "Abre no\u00a0telemóvel",
     profile: "Abrir perfil",
     popups: "Notificações",
+    autoload: "Início automático",
+    settings: "Definições",
+    back: "Voltar",
     site: "Abrir gowithme.club",
     down: "O rastreador não está em execução",
     downText: "Inicia o gowithme.club no\u00a0Payload Manager.",
@@ -692,6 +754,9 @@ var STRINGS = {
     onPhone: "스마트폰에서 열기",
     profile: "프로필 열기",
     popups: "알림",
+    autoload: "자동 실행",
+    settings: "설정",
+    back: "뒤로",
     site: "gowithme.club 열기",
     down: "트래커가 실행 중이 아닙니다",
     downText: "Payload Manager에서 gowithme.club을 실행하세요.",
@@ -727,6 +792,9 @@ var STRINGS = {
     onPhone: "在手機上開啟",
     profile: "開啟個人檔案",
     popups: "通知",
+    autoload: "自動載入",
+    settings: "設定",
+    back: "返回",
     site: "開啟gowithme.club",
     down: "追蹤器\u200b未執行",
     downText: "請在Payload Manager中啟動gowithme.club。",
@@ -762,6 +830,9 @@ var STRINGS = {
     onPhone: "在手机上打开",
     profile: "打开个人资料",
     popups: "通知",
+    autoload: "自动加载",
+    settings: "设置",
+    back: "返回",
     site: "打开gowithme.club",
     down: "追踪器\u200b未运行",
     downText: "请在Payload Manager中启动gowithme.club。",
@@ -797,6 +868,9 @@ var STRINGS = {
     onPhone: "Avaa puhelimessasi",
     profile: "Avaa profiili",
     popups: "Ilmoitukset",
+    autoload: "Automaattikäynnistys",
+    settings: "Asetukset",
+    back: "Takaisin",
     site: "Avaa gowithme.club",
     down: "Seuranta ei ole käynnissä",
     downText: "Käynnistä gowithme.club Payload Manager -sovelluksessa.",
@@ -832,6 +906,9 @@ var STRINGS = {
     onPhone: "Öppna i mobilen",
     profile: "Öppna profilen",
     popups: "Aviseringar",
+    autoload: "Autostart",
+    settings: "Inställningar",
+    back: "Tillbaka",
     site: "Öppna gowithme.club",
     down: "Spårningen körs inte",
     downText: "Starta gowithme.club i\u00a0Payload Manager.",
@@ -867,6 +944,9 @@ var STRINGS = {
     onPhone: "Åbn på telefonen",
     profile: "Åbn profil",
     popups: "Meddelelser",
+    autoload: "Autostart",
+    settings: "Indstillinger",
+    back: "Tilbage",
     site: "Åbn gowithme.club",
     down: "Sporingen kører ikke",
     downText: "Start gowithme.club i\u00a0Payload Manager.",
@@ -902,6 +982,9 @@ var STRINGS = {
     onPhone: "Åpne på telefonen",
     profile: "Åpne profilen",
     popups: "Varsler",
+    autoload: "Autostart",
+    settings: "Innstillinger",
+    back: "Tilbake",
     site: "Åpne gowithme.club",
     down: "Sporingen kjører ikke",
     downText: "Start gowithme.club i\u00a0Payload Manager.",
@@ -937,6 +1020,9 @@ var STRINGS = {
     onPhone: "Otwórz na\u00a0telefonie",
     profile: "Otwórz profil",
     popups: "Powiadomienia",
+    autoload: "Autostart",
+    settings: "Ustawienia",
+    back: "Wstecz",
     site: "Otwórz gowithme.club",
     down: "Tracker nie jest uruchomiony",
     downText: "Uruchom gowithme.club w\u00a0aplikacji Payload Manager.",
@@ -972,6 +1058,9 @@ var STRINGS = {
     onPhone: "Abra no\u00a0celular",
     profile: "Abrir perfil",
     popups: "Notificações",
+    autoload: "Início automático",
+    settings: "Configurações",
+    back: "Voltar",
     site: "Abrir gowithme.club",
     down: "O rastreador não está em execução",
     downText: "Inicie o gowithme.club no\u00a0Payload Manager.",
@@ -1007,6 +1096,9 @@ var STRINGS = {
     onPhone: "Telefonunuzda açın",
     profile: "Profili aç",
     popups: "Bildirimler",
+    autoload: "Otomatik başlatma",
+    settings: "Ayarlar",
+    back: "Geri",
     site: "gowithme.club sitesini aç",
     down: "Takip çalışmıyor",
     downText: "gowithme.club payload'unu Payload Manager üzerinden başlatın.",
@@ -1042,6 +1134,9 @@ var STRINGS = {
     onPhone: "Otevři v\u00a0telefonu",
     profile: "Otevřít profil",
     popups: "Oznámení",
+    autoload: "Autostart",
+    settings: "Nastavení",
+    back: "Zpět",
     site: "Otevřít gowithme.club",
     down: "Tracker neběží",
     downText: "Spusť gowithme.club v\u00a0aplikaci Payload Manager.",
@@ -1077,6 +1172,9 @@ var STRINGS = {
     onPhone: "Nyisd meg a\u00a0telefonodon",
     profile: "Profil megnyitása",
     popups: "Értesítések",
+    autoload: "Autoload",
+    settings: "Beállítások",
+    back: "Vissza",
     site: "gowithme.club megnyitása",
     down: "A\u00a0követés nem fut",
     downText: "Indítsd el a\u00a0gowithme.club payloadot a\u00a0Payload Manager alkalmazásban.",
@@ -1112,6 +1210,9 @@ var STRINGS = {
     onPhone: "Ανοίξτε στο τηλέφωνό σας",
     profile: "Άνοιγμα προφίλ",
     popups: "Ειδοποιήσεις",
+    autoload: "Αυτόματη εκκίνηση",
+    settings: "Ρυθμίσεις",
+    back: "Πίσω",
     site: "Άνοιγμα του gowithme.club",
     down: "Η καταγραφή δεν είναι ενεργή",
     downText: "Ξεκινήστε το gowithme.club στο\u00a0Payload Manager.",
@@ -1147,6 +1248,9 @@ var STRINGS = {
     onPhone: "Deschide pe\u00a0telefon",
     profile: "Deschidere profil",
     popups: "Notificări",
+    autoload: "Pornire automată",
+    settings: "Setări",
+    back: "Înapoi",
     site: "Deschidere gowithme.club",
     down: "Trackerul nu rulează",
     downText: "Pornește gowithme.club din\u00a0Payload Manager.",
@@ -1182,6 +1286,9 @@ var STRINGS = {
     onPhone: "เปิดบนโทรศัพท์",
     profile: "เปิดโปรไฟล์",
     popups: "การแจ้ง",
+    autoload: "เริ่มอัตโนมัติ",
+    settings: "การตั้งค่า",
+    back: "กลับ",
     site: "เปิด gowithme.club",
     down: "ตัวติดตามไม่ได้ทำงาน",
     downText: "เรียกใช้ gowithme.club ใน\u00a0Payload Manager",
@@ -1217,6 +1324,9 @@ var STRINGS = {
     onPhone: "Mở trên điện\u00a0thoại",
     profile: "Mở hồ\u00a0sơ",
     popups: "Thông báo",
+    autoload: "Tự khởi chạy",
+    settings: "Cài đặt",
+    back: "Quay lại",
     site: "Mở gowithme.club",
     down: "Trình theo dõi chưa chạy",
     downText: "Hãy khởi chạy gowithme.club trong Payload Manager.",
@@ -1252,6 +1362,9 @@ var STRINGS = {
     onPhone: "Buka di\u00a0ponsel",
     profile: "Buka profil",
     popups: "Notifikasi",
+    autoload: "Mulai otomatis",
+    settings: "Pengaturan",
+    back: "Kembali",
     site: "Buka gowithme.club",
     down: "Pelacak tidak berjalan",
     downText: "Jalankan gowithme.club di\u00a0Payload Manager.",
@@ -1287,6 +1400,9 @@ var STRINGS = {
     onPhone: "Відкрийте на\u00a0телефоні",
     profile: "Відкрити профіль",
     popups: "Сповіщення",
+    autoload: "Автозавантаження",
+    settings: "Налаштування",
+    back: "Назад",
     site: "Відкрити gowithme.club",
     down: "Трекер не запущено",
     downText: "Запустіть gowithme.club у\u00a0Payload Manager.",
@@ -1322,6 +1438,9 @@ var STRINGS = {
     onPhone: "افتحه على هاتفك",
     profile: "فتح ملف التعريف",
     popups: "التنبيهات",
+    autoload: "التحميل التلقائي",
+    settings: "الإعدادات",
+    back: "رجوع",
     site: "فتح gowithme.club",
     down: "المتتبع لا يعمل",
     downText: "شغّل gowithme.club من Payload Manager.",
@@ -1517,11 +1636,22 @@ function render(s) {
   // The welcome stays until its button, even while the state changes under it.
   var welcome = !!s.welcome && !welcomed;
 
-  // The notifications switch belongs to a linked console.
-  $("popups").hidden = welcome || state !== "linked" || typeof s.popups !== "boolean";
+  // The settings belong to a linked console: the footer leads to them, and
+  // they close by themselves when the console is no longer linked.
+  var canSet = !welcome && state === "linked" && typeof s.popups === "boolean";
+  if (!canSet) inSettings = false;
+  $("settings").hidden = !canSet || inSettings;
+  $("popups").hidden = typeof s.popups !== "boolean";
   if (typeof s.popups === "boolean") setPopups(s.popups);
+  // Starting with the console is offered only under Payload Manager.
+  $("autoload").hidden = typeof s.autoload !== "boolean";
+  if (typeof s.autoload === "boolean") setSwitch("autoload", s.autoload);
+  $("settingsView").hidden = !inSettings;
+  // A newer release beside the way to the settings leaves no room for the
+  // platforms' marks.
+  $("marks").hidden = canSet && !!s.latest;
   $("hello").hidden = !welcome;
-  $("stage").hidden = welcome;
+  $("stage").hidden = welcome || inSettings;
   if (welcome) {
     document.body.className = "intro";
     fitFlow();
@@ -1604,10 +1734,12 @@ function render(s) {
   $("actions").hidden = open.hidden && pair.hidden;
 }
 
-var first = true, misses = 0, asked = false, flips = 0;
+var first = true, misses = 0, asked = false, flips = 0, inSettings = false;
 
-function setPopups(on) { $("popups").setAttribute("aria-checked", on ? "true" : "false"); }
-function popupsOn() { return $("popups").getAttribute("aria-checked") === "true"; }
+function setSwitch(id, on) { $(id).setAttribute("aria-checked", on ? "true" : "false"); }
+function switchOn(id) { return $(id).getAttribute("aria-checked") === "true"; }
+function setPopups(on) { setSwitch("popups", on); }
+function popupsOn() { return switchOn("popups"); }
 
 function load() {
   var url = "/state?lang=" + (ru ? "ru" : "en");
@@ -1620,6 +1752,7 @@ function load() {
     .then(function (s) {
       // An answer that left before the switch was pressed keeps the press.
       if (asOf !== flips && typeof s.popups === "boolean") s.popups = popupsOn();
+      if (asOf !== flips && typeof s.autoload === "boolean") s.autoload = switchOn("autoload");
       misses = 0; last = s; render(s);
     }, function () {
       // A new copy takes over the port within seconds: one miss is that,
@@ -1647,6 +1780,21 @@ $("popups").addEventListener("click", function () {
   if (last && typeof last.popups === "boolean") last.popups = on;
   fetch("/popups?on=" + (on ? 1 : 0), { method: "POST" }).catch(function () {});
 });
+
+$("autoloadLabel").textContent = T.autoload;
+$("autoload").addEventListener("click", function () {
+  var on = !switchOn("autoload");
+  flips++;
+  setSwitch("autoload", on);
+  if (last && typeof last.autoload === "boolean") last.autoload = on;
+  fetch("/autoload?on=" + (on ? 1 : 0), { method: "POST" }).catch(function () {});
+});
+
+$("settings").textContent = T.settings;
+$("settingsTitle").textContent = T.settings;
+$("settingsBack").textContent = T.back;
+$("settings").addEventListener("click", function () { inSettings = true; if (last) render(last); });
+$("settingsBack").addEventListener("click", function () { inSettings = false; if (last) render(last); });
 
 $("helloTitle").textContent = T.helloTitle;
 $("helloGo").textContent = T.helloGo;

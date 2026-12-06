@@ -114,16 +114,19 @@ koden som vises, og logger inn på sin egen konto. I lokal co-op får hver profi
 som er logget inn på konsollen, spillet.
 
 **Kan jeg slå av varslene?**
-Ja, med bryteren Varsler nederst på flisen. Tilkoblingskoden og meldingene om
-at konsollen eller en profil ikke er koblet til, vises fortsatt.
+Ja, med bryteren Varsler under Innstillinger på flisen. Tilkoblingskoden og
+meldingene om at konsollen eller en profil ikke er koblet til, vises fortsatt.
 
 **Kan jeg bruke elfldr?**
 Ja, send filen til port 9021. Med elfldr gir konsollen kanskje ikke payloaden
 profilnavnene, og da viser nettstedet profilene med ID-ene deres.
 
 **Overlever den en omstart?**
-Nei. Last den inn igjen etter hver jailbreak, eller legg den til i autoload i
-lasteren din.
+Med Payload Manager, ja: første gang den kjører, legger payloaden seg selv til
+i autoload i Payload Manager og starter etter hver jailbreak. Bryteren
+Autostart under Innstillinger på flisen slår det av. Med en annen laster må du
+laste den inn igjen etter hver jailbreak, eller legge den til i lasterens
+autoload.
 
 **Trenger den internett?**
 For å koble til konsollen, ja: den må nå gowithme.club over HTTP. Hvis du

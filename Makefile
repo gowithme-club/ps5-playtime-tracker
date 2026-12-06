@@ -69,7 +69,7 @@ deploy: $(ELF)
 
 # Pure-logic tests, built with the host cc. Run from the repository root:
 # some tests read tests/fixtures/.
-TESTS := json time http_config queue session trophy pair reply lang journal trophy2 web
+TESTS := json time http_config queue session trophy pair reply lang journal trophy2 web autoload
 
 test: $(BUILD)/tests/sqlite3.o $(BUILD)/tests/qrcodegen.o
 	@mkdir -p $(BUILD)/tests

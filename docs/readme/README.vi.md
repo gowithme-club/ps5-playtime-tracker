@@ -113,16 +113,19 @@ và đăng nhập vào tài khoản của mình. Khi chơi co-op tại chỗ, m�
 đăng nhập trên máy đều được ghi game đó.
 
 **Có tắt thông báo được không?**
-Có, bằng công tắc Thông báo ở cuối màn hình ứng dụng. Mã liên kết và các thông
-báo cho biết máy hoặc một hồ sơ chưa được liên kết vẫn hiện.
+Có, bằng công tắc Thông báo trong phần Cài đặt của ứng dụng. Mã liên kết và các
+thông báo cho biết máy hoặc một hồ sơ chưa được liên kết vẫn hiện.
 
 **Dùng elfldr được không?**
 Được, hãy gửi tệp tới cổng 9021. Khi chạy qua elfldr, máy có thể không cung cấp
 tên hồ sơ cho payload, lúc đó trang web hiển thị hồ sơ theo id.
 
 **Nó có còn chạy sau khi khởi động lại máy không?**
-Không. Hãy chạy lại sau mỗi lần jailbreak, hoặc thêm nó vào danh sách tự chạy
-(autoload) của trình nạp.
+Với Payload Manager thì có: lần đầu chạy, payload tự thêm mình vào danh sách tự
+khởi chạy của Payload Manager và chạy sau mỗi lần jailbreak. Công tắc Tự khởi
+chạy trong phần Cài đặt của ứng dụng sẽ tắt việc đó. Với trình nạp khác, hãy
+chạy lại sau mỗi lần jailbreak, hoặc thêm nó vào danh sách tự chạy (autoload)
+của trình nạp đó.
 
 **Có cần Internet không?**
 Để liên kết máy thì có: máy phải kết nối được tới gowithme.club qua HTTP. Nếu
