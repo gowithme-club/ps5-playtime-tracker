@@ -115,17 +115,19 @@ scanner den kode, appen viser, og logger ind på deres egen konto. I lokal co-op
 får alle profiler, der er logget ind på konsollen, spillet.
 
 **Kan jeg slå meddelelserne fra?**
-Ja, med kontakten Meddelelser nederst i appen. Koden til tilknytning og
-meddelelserne om, at konsollen eller en profil ikke er tilknyttet, vises dog
-stadig.
+Ja, med kontakten Meddelelser under Indstillinger i appen. Koden til
+tilknytning og meddelelserne om, at konsollen eller en profil ikke er
+tilknyttet, vises dog stadig.
 
 **Kan jeg bruge elfldr?**
 Ja, send filen til port 9021. Med elfldr får payloaden muligvis ikke
 profilnavnene fra konsollen, og så viser siden profilerne med deres id.
 
 **Overlever den en genstart?**
-Nej. Indlæs den igen efter hvert jailbreak, eller føj den til autoload i din
-loader.
+Med Payload Manager, ja: første gang den kører, føjer payloaden sig selv til
+autoload i Payload Manager og starter efter hvert jailbreak. Kontakten
+Autostart under Indstillinger i appen slår det fra. Med en anden loader skal du
+indlæse den igen efter hvert jailbreak eller føje den til loaderens autoload.
 
 **Kræver den internet?**
 For at tilknytte konsollen, ja: den skal kunne nå gowithme.club via HTTP. Hvis

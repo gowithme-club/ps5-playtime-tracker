@@ -112,16 +112,19 @@ kód, který ukáže, a přihlásí se ke svému účtu. V lokálním co-opu se 
 každému profilu, který je na konzoli přihlášený.
 
 **Dají se oznámení vypnout?**
-Ano, přepínačem Oznámení dole na dlaždici. Kód pro propojení a upozornění, že
-konzole nebo profil nejsou propojené, se zobrazují dál.
+Ano, přepínačem Oznámení v Nastavení na dlaždici. Kód pro propojení a
+upozornění, že konzole nebo profil nejsou propojené, se zobrazují dál.
 
 **Můžu použít elfldr?**
 Ano, pošli soubor na port 9021. Pod elfldr konzole nemusí payloadu předat jména
 profilů a web pak profily zobrazí podle jejich ID.
 
 **Přežije restart?**
-Ne. Po každém jailbreaku ho načti znovu, nebo ho přidej do automatického
-spouštění (autoload) svého loaderu.
+S Payload Managerem ano: při prvním spuštění se payload sám přidá do
+automatického spouštění (autoload) Payload Manageru a spustí se po každém
+jailbreaku. Vypneš to přepínačem Autostart v Nastavení na dlaždici. S jiným
+loaderem ho po každém jailbreaku načti znovu, nebo ho přidej do jeho
+automatického spouštění.
 
 **Potřebuje internet?**
 K propojení konzole ano: musí se přes HTTP spojit s gowithme.club. Pokud

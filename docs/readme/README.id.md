@@ -115,7 +115,7 @@ yang ditampilkan, lalu masuk ke akunnya sendiri. Dalam co-op lokal, game
 tercatat untuk setiap profil yang sedang masuk di konsol.
 
 **Bisakah saya mematikan notifikasi?**
-Bisa, dengan sakelar Notifikasi di bagian bawah aplikasi. Kode penautan dan
+Bisa, dengan sakelar Notifikasi di Pengaturan aplikasi. Kode penautan dan
 pemberitahuan bahwa konsol atau profil belum tertaut tetap ditampilkan.
 
 **Bisakah saya memakai elfldr?**
@@ -124,8 +124,11 @@ tidak memberikan nama profil ke payload, sehingga situs menampilkan profil
 berdasarkan ID-nya.
 
 **Apakah payload tetap berjalan setelah konsol di-restart?**
-Tidak. Jalankan lagi setiap kali selesai jailbreak, atau tambahkan ke daftar
-autoload loader Anda.
+Dengan Payload Manager, ya: saat pertama kali dijalankan, payload menambahkan
+dirinya ke daftar autoload Payload Manager dan berjalan setiap kali selesai
+jailbreak. Sakelar Mulai otomatis di Pengaturan aplikasi mematikannya. Dengan
+loader lain, jalankan lagi setiap kali selesai jailbreak, atau tambahkan ke
+daftar autoload loader tersebut.
 
 **Apakah perlu internet?**
 Untuk menautkan konsol, ya: konsol harus bisa terhubung ke gowithme.club lewat

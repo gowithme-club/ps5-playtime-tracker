@@ -28,6 +28,7 @@
 #include "log.h"
 #include "notif.h"
 #include "pair.h"
+#include "autoload.h"
 #include "playtime.h"
 #include "queue.h"
 #include "session.h"
@@ -74,6 +75,11 @@ static char gwm_profile_for[GWM_ACCOUNT_LEN] = "";
 #define GWM_REMINDED_MAX 8
 static char gwm_reminded[GWM_REMINDED_MAX][GWM_ACCOUNT_LEN];
 static int  gwm_reminded_n = 0;
+
+/* Where the tracker stands in Payload Manager's autoload (autoload.h), and
+ * whether it has just put itself there and not said so yet. */
+static int gwm_autoload = -1;
+static int gwm_autoload_news = 0;
 
 static void gwm_welcome_mark(void)
 {
@@ -176,6 +182,8 @@ static void gwm_web_refresh(void)
 	v.welcome = !gwm_cfg.valid && !gwm_welcome_seen;
 	if(gwm_version_newer(gwm_latest, GWM_VERSION)) snprintf(v.latest, sizeof(v.latest), "%s", gwm_latest);
 	v.popups = gwm_cfg.popups;
+	v.autoload_known = gwm_autoload >= 0;
+	v.autoload = gwm_autoload == 1;
 	gwm_web_publish(&v);
 }
 
@@ -193,6 +201,17 @@ static void gwm_popups_set(int on)
 			gwm_cfg.popups = gwm_popups = on;
 		}
 	}
+	gwm_web_refresh();
+}
+
+/* The page's switch for starting with the console. The choice is the
+ * person's from here on: the tracker no longer adds itself. */
+static void gwm_autoload_switch(int on)
+{
+	gwm_log("page: autoload %s", on ? "on" : "off");
+	gwm_autoload = gwm_autoload_set(on);
+	if(gwm_autoload >= 0) gwm_autoload_mark();
+	gwm_autoload_news = 0;
 	gwm_web_refresh();
 }
 
@@ -377,6 +396,13 @@ static void gwm_net_pass(void)
 	/* After "started" or "connected", which say the tracker is there at all. */
 	gwm_profile_news(&before, same_profile);
 	gwm_update_news();
+	if(gwm_autoload_news)
+	{
+		/* Shown whatever the notifications switch says: it tells of a
+		 * change to how the console starts, once. */
+		gwm_autoload_news = 0;
+		gwm_alert("%s", GWM_TR(AUTOLOAD_ADDED));
+	}
 
 	/* Queues go out only once the clock offset is known: otherwise
 	 * timestamps would leave raw, and a resend with different ones is a
@@ -535,6 +561,9 @@ int main(void)
 	struct stat welcome;
 	if(stat(GWM_WELCOME_FILE, &welcome) == 0) gwm_welcome_seen = 1;
 
+	gwm_autoload_news = gwm_autoload_first_run(&gwm_autoload);
+	if(gwm_autoload >= 0) gwm_log("autoload: %s", gwm_autoload ? "on" : "off");
+
 	gwm_icon_write();
 	/* The page's first answer already knows whether to welcome. */
 	gwm_web_refresh();
@@ -581,14 +610,23 @@ int main(void)
 
 			/* The page was just opened: ask the server now who is signed
 			 * in, rather than show the last answer for up to a minute. */
-			if(gwm_web_opened() && gwm_cfg.valid)
+			if(gwm_web_opened())
 			{
-				heartbeat_due = 1;
-				break;
+				/* The list may have been changed in Payload Manager. */
+				gwm_autoload = gwm_autoload_state();
+				gwm_web_refresh();
+				if(gwm_cfg.valid)
+				{
+					heartbeat_due = 1;
+					break;
+				}
 			}
 
 			int popups = gwm_web_popups_wanted();
 			if(popups >= 0) gwm_popups_set(popups);
+
+			int autoload = gwm_web_autoload_wanted();
+			if(autoload >= 0) gwm_autoload_switch(autoload);
 
 			if(gwm_web_welcome_read() && !gwm_welcome_seen)
 			{

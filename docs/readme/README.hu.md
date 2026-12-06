@@ -117,9 +117,9 @@ Helyi kooperatív játéknál a játék minden olyan profilhoz bekerül, amely b
 jelentkezve a konzolon.
 
 **Kikapcsolhatom az értesítéseket?**
-Igen, az alkalmazás alján lévő Értesítések kapcsolóval. A csatolási kód és az
-arról szóló értesítések, hogy a konzol vagy egy profil nincs csatolva,
-továbbra is megjelennek.
+Igen, az alkalmazás Beállítások képernyőjén lévő Értesítések kapcsolóval. A
+csatolási kód és az arról szóló értesítések, hogy a konzol vagy egy profil
+nincs csatolva, továbbra is megjelennek.
 
 **Használhatom az elfldr-t?**
 Igen, küldd a fájlt a 9021-es portra. Ilyenkor előfordulhat, hogy a konzol nem
@@ -127,8 +127,11 @@ adja át a payloadnak a profilneveket, és az oldal azonosító (id) alapján
 mutatja a profilokat.
 
 **Megmarad újraindítás után?**
-Nem. Minden jailbreak után töltsd be újra, vagy vedd fel a betöltőd autoload
-listájába.
+Payload Managerrel igen: az első futáskor a payload magától felkerül a Payload
+Manager autoload listájára, és minden jailbreak után elindul. Az alkalmazás
+Beállítások képernyőjén lévő Autoload kapcsolóval kikapcsolhatod. Más
+betöltővel minden jailbreak után töltsd be újra, vagy vedd fel a betöltő
+autoload listájába.
 
 **Kell hozzá internet?**
 A konzol csatolásához igen: el kell érnie a gowithme.club oldalt HTTP-n

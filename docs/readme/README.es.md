@@ -121,7 +121,7 @@ cooperativo local, el juego se suma a todos los perfiles con la sesión iniciada
 en la consola.
 
 **¿Puedo desactivar las notificaciones?**
-Sí, con el interruptor Notificaciones de la parte inferior de la aplicación. El
+Sí, con el interruptor Notificaciones de los Ajustes de la aplicación. El
 código de vinculación y los avisos de que la consola o un perfil no están
 vinculados se siguen mostrando.
 
@@ -131,8 +131,11 @@ al payload los nombres de los perfiles, y entonces el sitio muestra cada perfil
 por su ID.
 
 **¿Sigue funcionando después de reiniciar?**
-No. Vuelve a cargarlo después de cada jailbreak o añádelo a la carga automática
-de tu cargador.
+Con Payload Manager, sí: la primera vez que se ejecuta, el payload se añade
+solo a la carga automática de Payload Manager y se inicia después de cada
+jailbreak. El interruptor Inicio automático de los Ajustes de la aplicación lo
+desactiva. Con otro cargador, vuelve a cargarlo después de cada jailbreak o
+añádelo a su carga automática.
 
 **¿Necesita internet?**
 Para vincular la consola, sí: tiene que poder conectarse a gowithme.club por

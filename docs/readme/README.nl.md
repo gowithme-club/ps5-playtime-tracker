@@ -115,16 +115,20 @@ account. Bij lokale co-op krijgt elk profiel dat op de console is aangemeld de
 game.
 
 **Kan ik de meldingen uitzetten?**
-Ja, met de schakelaar Meldingen onderaan de tegel. De koppelcode en de meldingen
-dat de console of een profiel niet gekoppeld is, verschijnen nog wel.
+Ja, met de schakelaar Meldingen in de Instellingen van de tegel. De koppelcode
+en de meldingen dat de console of een profiel niet gekoppeld is, verschijnen
+nog wel.
 
 **Kan ik elfldr gebruiken?**
 Ja, stuur het bestand naar poort 9021. Onder elfldr geeft de console de payload
 soms geen profielnamen door; de site toont profielen dan met hun id.
 
 **Blijft hij werken na een herstart?**
-Nee. Laad hem opnieuw na elke jailbreak, of zet hem in de autoload van je
-loader.
+Met Payload Manager wel: de eerste keer dat hij draait, zet de payload zichzelf
+in de autoload van Payload Manager en start hij na elke jailbreak. Met de
+schakelaar Autostart in de Instellingen van de tegel zet je dat uit. Met een
+andere loader laad je hem opnieuw na elke jailbreak, of zet je hem in de
+autoload van die loader.
 
 **Is internet nodig?**
 Om de console te koppelen wel: hij moet gowithme.club via HTTP kunnen bereiken.

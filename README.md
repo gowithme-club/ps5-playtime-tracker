@@ -112,15 +112,18 @@ in to their own account. In local co-op every profile signed in on the
 console gets the game.
 
 **Can I turn off the notifications?**
-Yes, with the Notifications switch at the bottom of the tile. The pairing code
-and the notices that the console or a profile isn't linked still show.
+Yes, with the Notifications switch in the tile's Settings. The pairing code and
+the notices that the console or a profile isn't linked still show.
 
 **Can I use elfldr?**
 Yes, send the file to port 9021. Under elfldr the console may not give the
 payload profile names, and the site then shows profiles by their id.
 
 **Does it survive a reboot?**
-No. Load it again after each jailbreak, or add it to your loader's autoload.
+With Payload Manager, yes: the first time it runs, the payload adds itself to
+Payload Manager's autoload and starts after every jailbreak. The Autoload
+switch in the tile's Settings turns that off. With another loader, load it
+again after each jailbreak or add it to the loader's autoload.
 
 **Does it need internet?**
 To link the console, yes: it has to reach gowithme.club over HTTP. If you

@@ -113,16 +113,18 @@ loggar in på sitt eget konto. Vid lokal co-op får varje profil som är
 inloggad på konsolen spelet.
 
 **Kan jag stänga av aviseringarna?**
-Ja, med reglaget Aviseringar längst ned i appen. Koden för länkning och
-meddelandena om att konsolen eller en profil inte är länkad visas ändå.
+Ja, med reglaget Aviseringar under Inställningar i appen. Koden för länkning
+och meddelandena om att konsolen eller en profil inte är länkad visas ändå.
 
 **Kan jag använda elfldr?**
 Ja, skicka filen till port 9021. Med elfldr kan det hända att konsolen inte
 ger payloaden profilnamnen, och då visar webbplatsen profilerna med deras id.
 
 **Överlever den en omstart?**
-Nej. Kör den igen efter varje jailbreak eller lägg till den i laddarens
-autoload.
+Med Payload Manager, ja: första gången den körs lägger payloaden till sig själv
+i autostart i Payload Manager och startar efter varje jailbreak. Reglaget
+Autostart under Inställningar i appen stänger av det. Med en annan laddare kör
+du den igen efter varje jailbreak eller lägger till den i laddarens autoload.
 
 **Behöver den internet?**
 För att länka konsolen, ja: den måste nå gowithme.club över HTTP. Om du

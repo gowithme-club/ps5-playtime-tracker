@@ -15,7 +15,9 @@
  *                          newer payload is out (the footer says so)
  *   POST /pair             a new pairing window once the old one ran out (pair.h)
  *   POST /welcome          the welcome screen was read; it is not shown again
- *   POST /popups?on=1|0    the footer's switch for routine notifications (log.h)
+ *   POST /popups?on=1|0    the settings' switch for routine notifications (log.h)
+ *   POST /autoload?on=1|0  the settings' switch for starting with the console
+ *                          (autoload.h)
  *
  * Until the console is linked, the page opens on a welcome screen that says
  * what the service does, once: its button sends /welcome, and the main loop
@@ -34,7 +36,7 @@
  * It runs in its own thread with one connection at a time. The main loop
  * publishes a copy of what the page shows (gwm_web_publish) and reads the
  * page's requests (gwm_web_pair_wanted, gwm_web_welcome_read,
- * gwm_web_popups_wanted) and whether it is open (gwm_web_opened,
+ * gwm_web_popups_wanted, gwm_web_autoload_wanted) and whether it is open (gwm_web_opened,
  * gwm_web_open: the page asks for /state every 3 s); the thread copies that
  * view under a lock and builds the JSON from the copy, so the loop stays the
  * single owner of everything else, the config included. A switch the loop
@@ -167,6 +169,9 @@ typedef struct
 	int     welcome;        /* open on the welcome screen */
 	char    latest[16];     /* a newer payload release, "" if none */
 	int     popups;         /* routine notifications on (config.h) */
+	/* Whether Payload Manager's autoload is there to switch, and whether
+	 * the tracker is on its list (autoload.h). */
+	int     autoload_known, autoload;
 } gwm_web_view_t;
 
 /* The QR code for text as rows of 0 and 1, the way the page draws it. */
@@ -240,6 +245,7 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 		p = gwm_json_kv(p, end, "latest", v->latest);
 	}
 	p = gwm_lit(p, end, v->popups ? ",\"popups\":true" : ",\"popups\":false");
+	if(v->autoload_known) p = gwm_lit(p, end, v->autoload ? ",\"autoload\":true" : ",\"autoload\":false");
 	p = gwm_lit(p, end, "}");
 	return (size_t)(p - out) < size - 1 ? (size_t)(p - out) : 0;
 }
@@ -257,11 +263,12 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 #include "log.h"
 
 static pthread_mutex_t gwm_web_lock = PTHREAD_MUTEX_INITIALIZER;
-static gwm_web_view_t gwm_web_view = { "connecting", "", "", -1, 0, "", -1, -1, -1, 0, "", 1 };
+static gwm_web_view_t gwm_web_view = { "connecting", "", "", -1, 0, "", -1, -1, -1, 0, "", 1, 0, 0 };
 static int gwm_web_pair_flag = 0;
 static int gwm_web_welcome_flag = 0;
 /* The switch's last press, 1 or 0, until the loop takes it; -1 none. */
 static int gwm_web_popups_req = -1;
+static int gwm_web_autoload_req = -1;
 static int gwm_web_opened_flag = 0;
 /* Raw time of the page's last /state request. */
 static int64_t gwm_web_seen_at = 0;
@@ -284,6 +291,8 @@ static void gwm_web_publish(const gwm_web_view_t *v)
 	gwm_web_view = *v;
 	int want = __atomic_load_n(&gwm_web_popups_req, __ATOMIC_ACQUIRE);
 	if(want >= 0) gwm_web_view.popups = want;
+	want = __atomic_load_n(&gwm_web_autoload_req, __ATOMIC_ACQUIRE);
+	if(want >= 0) gwm_web_view.autoload = want;
 	pthread_mutex_unlock(&gwm_web_lock);
 }
 
@@ -297,6 +306,12 @@ static int gwm_web_pair_wanted(void)
 static int gwm_web_popups_wanted(void)
 {
 	return __atomic_exchange_n(&gwm_web_popups_req, -1, __ATOMIC_ACQ_REL);
+}
+
+/* The same for the autoload switch. */
+static int gwm_web_autoload_wanted(void)
+{
+	return __atomic_exchange_n(&gwm_web_autoload_req, -1, __ATOMIC_ACQ_REL);
 }
 
 /* 1 once the welcome screen's button was pressed. */
@@ -395,6 +410,20 @@ static void gwm_web_serve(int s)
 		pthread_mutex_lock(&gwm_web_lock);
 		gwm_web_view.popups = on;
 		__atomic_store_n(&gwm_web_popups_req, on, __ATOMIC_RELEASE);
+		pthread_mutex_unlock(&gwm_web_lock);
+		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
+	}
+	else if(!strcmp(method, "POST") && !strcmp(path, "/autoload"))
+	{
+		int on = gwm_web_on(query);
+		if(on < 0)
+		{
+			gwm_web_send(s, "400 Bad Request", "text/plain", "", 0);
+			return;
+		}
+		pthread_mutex_lock(&gwm_web_lock);
+		gwm_web_view.autoload = on;
+		__atomic_store_n(&gwm_web_autoload_req, on, __ATOMIC_RELEASE);
 		pthread_mutex_unlock(&gwm_web_lock);
 		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
 	}

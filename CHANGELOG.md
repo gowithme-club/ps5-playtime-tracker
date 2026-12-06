@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.7.0
+
+- Under Payload Manager the tracker starts with the console by itself: the
+  first time it runs it adds itself to the end of Payload Manager's autoload
+  list, when autoload is on there, and says so in a notification, shown even
+  with notifications off. It does this once; taking it off the list holds.
+- The tile has a Settings screen, opened from its footer, with the
+  Notifications switch and a new Autoload switch. Autoload puts the tracker
+  on Payload Manager's autoload list, turning autoload on, or takes it off.
+
 ## 1.6.1
 
 - Sessions of a game deleted from the console keep the game's name: it is

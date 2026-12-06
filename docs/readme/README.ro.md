@@ -114,8 +114,8 @@ codul afișat și se conectează la contul lor. În co-op local, jocul ajunge la
 toate profilurile conectate pe consolă.
 
 **Pot dezactiva notificările?**
-Da, din comutatorul Notificări din partea de jos a aplicației. Codul de legare
-și mesajele care anunță că consola sau un profil nu e legat apar în continuare.
+Da, din comutatorul Notificări din Setările aplicației. Codul de legare și
+mesajele care anunță că consola sau un profil nu e legat apar în continuare.
 
 **Pot folosi elfldr?**
 Da, trimite fișierul pe portul 9021. Cu elfldr, se poate întâmpla ca consola
@@ -123,8 +123,11 @@ să nu-i dea payloadului numele profilurilor, iar atunci site-ul afișează
 profilurile după ID.
 
 **Rămâne activ după repornire?**
-Nu. Lansează-l din nou după fiecare jailbreak sau adaugă-l la pornirea automată
-(autoload) a loaderului tău.
+Cu Payload Manager, da: la prima rulare, payloadul se adaugă singur la rularea
+automată din Payload Manager și pornește după fiecare jailbreak. Comutatorul
+Pornire automată din Setările aplicației oprește asta. Cu alt loader,
+lansează-l din nou după fiecare jailbreak sau adaugă-l la pornirea automată
+(autoload) a acelui loader.
 
 **Are nevoie de internet?**
 Pentru legarea consolei, da: trebuie să poată accesa gowithme.club prin HTTP.
