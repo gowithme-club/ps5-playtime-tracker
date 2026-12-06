@@ -47,7 +47,7 @@ og trofæer i PS5- og PS4-spil og synkroniserer dem med din profil på
 [gowithme.club](https://gowithme.club). Det kræver ingen PSN-konto.
 
 **Kræver:** en jailbreaket PS5 med en ELF-loader (Payload Manager eller elfldr) og en gratis konto på gowithme.club.<br>
-**Testet på:** PS5-firmware 13.40.
+**Testet på:** PS5-firmware 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="En profil på gowithme.club med sine PS5-spil: 208 timers spilletid og antal spillede timer i hvert spil" width="100%">

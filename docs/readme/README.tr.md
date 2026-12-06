@@ -47,7 +47,7 @@ ve kupaları kaydeder ve [gowithme.club](https://gowithme.club) profilinize
 aktarır. PSN hesabı gerekmez.
 
 **Gerekenler:** ELF yükleyicisi (Payload Manager veya elfldr) olan jailbreak yapılmış bir PS5 ve ücretsiz bir gowithme.club hesabı.<br>
-**Test edilen sürüm:** PS5 sistem yazılımı 13.40.
+**Test edilen sürüm:** PS5 sistem yazılımı 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="PS5 oyunlarını gösteren bir gowithme.club profili: 208 saat oynama süresi ve her oyunda oynanan saatler" width="100%">

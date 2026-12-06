@@ -47,7 +47,7 @@ trophées des jeux PS5 et PS4, et les synchronise avec votre profil sur
 [gowithme.club](https://gowithme.club). Aucun compte PSN requis.
 
 **Prérequis :** une PS5 jailbreakée avec un chargeur ELF (Payload Manager ou elfldr) et un compte gowithme.club gratuit.<br>
-**Testé sur :** PS5 en firmware 13.40.
+**Testé sur :** PS5 en firmware 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Un profil gowithme.club avec ses jeux PS5 : 208 heures de jeu et les heures jouées dans chaque jeu" width="100%">

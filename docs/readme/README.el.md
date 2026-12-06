@@ -47,7 +47,7 @@ Homebrew ανοιχτού κώδικα για PS5 με jailbreak που μετρ
 [gowithme.club](https://gowithme.club). Δεν χρειάζεται λογαριασμός PSN.
 
 **Απαιτούνται:** PS5 με jailbreak και ELF loader (Payload Manager ή elfldr), καθώς και δωρεάν λογαριασμός gowithme.club.<br>
-**Δοκιμάστηκε σε:** PS5 με firmware 13.40.
+**Δοκιμάστηκε σε:** PS5 με firmware 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Προφίλ στο gowithme.club με τα παιχνίδια PS5: 208 ώρες παιχνιδιού και οι ώρες σε κάθε παιχνίδι" width="100%">

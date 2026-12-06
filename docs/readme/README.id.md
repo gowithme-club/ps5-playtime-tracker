@@ -47,7 +47,7 @@ PS5 dan PS4, lalu menyinkronkannya ke profil Anda di
 [gowithme.club](https://gowithme.club). Tidak perlu akun PSN.
 
 **Persyaratan:** PS5 yang sudah di-jailbreak dengan ELF loader (Payload Manager atau elfldr) dan akun gowithme.club gratis.<br>
-**Diuji pada:** firmware PS5 13.40.
+**Diuji pada:** firmware PS5 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Profil gowithme.club yang menampilkan game PS5: 208 jam waktu bermain dan jam bermain di setiap game" width="100%">

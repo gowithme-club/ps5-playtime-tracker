@@ -44,7 +44,7 @@
 開源的自製遊玩時間追蹤器，適用於已越獄的PS5。它會記錄PS5和PS4遊戲的遊玩時間、每次遊玩紀錄、遊玩時數和獎盃，並同步至你在[gowithme.club](https://gowithme.club)的個人檔案。不需要PSN帳號。
 
 **需求**：已越獄並可使用ELF載入器（Payload Manager或elfldr）的PS5，以及免費的gowithme.club帳號。<br>
-**測試環境**：PS5韌體13.40。
+**測試環境**：PS5韌體8.40、9.60、11.60、13.40、13.60。
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="顯示PS5遊戲的gowithme.club個人檔案：總遊玩時間208小時，以及每款遊戲的遊玩時數" width="100%">

@@ -47,7 +47,7 @@ them to your [gowithme.club](https://gowithme.club) profile. No PSN account
 needed.
 
 **Requires:** a jailbroken PS5 with an ELF loader (Payload Manager or elfldr) and a free gowithme.club account.<br>
-**Tested on:** PS5 firmware 13.40.
+**Tested on:** PS5 firmware 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src=".github/assets/profile.png" alt="A gowithme.club profile showing its PS5 games: 208 hours of playtime and the hours played in each game" width="100%">

@@ -46,7 +46,7 @@
 на [gowithme.club](https://gowithme.club). Аккаунт PSN не нужен.
 
 **Нужно:** PS5 с джейлбрейком и загрузчиком ELF (Payload Manager или elfldr) и бесплатный аккаунт gowithme.club.<br>
-**Проверено:** PS5 на прошивке 13.40.
+**Проверено:** PS5 на прошивках 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.ru.png" alt="Профиль на gowithme.club с играми PS5: 208 часов и время в каждой игре" width="100%">

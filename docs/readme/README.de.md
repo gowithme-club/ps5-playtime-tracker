@@ -47,7 +47,7 @@ PS4-Spielen und synchronisiert sie mit Ihrem Profil auf
 [gowithme.club](https://gowithme.club). Ein PSN-Konto ist nicht nötig.
 
 **Voraussetzungen:** eine PS5 mit Jailbreak und ELF-Loader (Payload Manager oder elfldr) sowie ein kostenloses Konto bei gowithme.club.<br>
-**Getestet auf:** PS5-Firmware 13.40.
+**Getestet auf:** PS5-Firmware 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Ein Profil auf gowithme.club mit seinen PS5-Spielen: 208 Stunden Spielzeit und die gespielten Stunden pro Spiel" width="100%">

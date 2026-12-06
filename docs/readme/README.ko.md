@@ -44,7 +44,7 @@
 탈옥한 PS5용 오픈 소스 홈브류 플레이 시간 트래커입니다. PS5와 PS4 게임의 플레이 시간, 플레이 기록, 누적 플레이 시간, 트로피를 기록해 [gowithme.club](https://gowithme.club) 프로필에 동기화합니다. PSN 계정은 필요 없습니다.
 
 **필요 사항:** ELF 로더(Payload Manager 또는 elfldr)를 쓸 수 있는 탈옥한 PS5, 무료 gowithme.club 계정.<br>
-**테스트 환경:** PS5 펌웨어 13.40.
+**테스트 환경:** PS5 펌웨어 8.40, 9.60, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="PS5 게임이 표시된 gowithme.club 프로필: 총 플레이 시간 208시간과 게임별 플레이 시간" width="100%">
