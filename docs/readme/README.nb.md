@@ -56,15 +56,11 @@ Ingen PSN-konto nødvendig.
 ## Funksjoner
 
 - Hver spilløkt med start, slutt og varighet.
-- Trofeer i PS5-spill, lest fra trofefilene på konsollen.
-- Trofeer i PS4-spill, lest fra trofevarslene på konsollen.
+- Trofeer i PS5- og PS4-spill.
 - Økter spilt mens payloaden var stoppet, hentet inn fra systemloggen.
 - Timer spilt før payloaden ble installert, for spillene som fortsatt ligger på konsollen.
 - Sanntidsstatus «spiller nå» på profilen din mens payloaden kjører.
-- Rapporter venter i kø på konsollen mens den er uten nett.
-- En flis for gowithme.club i Medier (Media): tilkoblingskoden med en QR-kode
-  for telefonen, og etter tilkobling siste synkronisering og profilen din.
-- Varslene og flisen finnes på 28 språk og følger språket på konsollen.
+- Fungerer uten nett: øktene sendes når konsollen er på nett igjen.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Statistikken for PS5 i samme profil: timer, spill, trofeer og platinatrofeer, en aktivitetskalender, rekorder og timer per måned" width="100%">

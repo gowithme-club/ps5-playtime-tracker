@@ -56,16 +56,11 @@ PS4-Spielen und synchronisiert sie mit Ihrem Profil auf
 ## Funktionen
 
 - Jede Spielsitzung mit Beginn, Ende und Dauer.
-- Trophäen aus PS5-Spielen, gelesen aus den Trophäendateien der Konsole.
-- Trophäen aus PS4-Spielen, gelesen aus den Trophäen-Mitteilungen der Konsole.
+- Trophäen aus PS5- und PS4-Spielen.
 - Sitzungen, in denen der Payload nicht lief, werden aus dem Systemprotokoll wiederhergestellt.
 - Stunden, die vor der Installation des Payloads gespielt wurden, für Spiele, die noch auf der Konsole sind.
 - Live-Status „spielt gerade“ in Ihrem Profil, solange der Payload läuft.
-- Ist die Konsole offline, warten die Berichte auf ihr in einer Warteschlange.
-- Eine Kachel von gowithme.club im Bereich Medien: der Verknüpfungscode samt
-  QR-Code für Ihr Smartphone und nach dem Verknüpfen die letzte
-  Synchronisierung und Ihr Profil.
-- Mitteilungen und Kachel in 28 Sprachen, passend zur Sprache der Konsole.
+- Funktioniert offline: Sitzungen werden gesendet, sobald die Konsole wieder online ist.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Die Statistik desselben Profils für PS5: Stunden, Spiele, Trophäen und Platin-Trophäen, ein Aktivitätskalender, Rekorde und Stunden pro Monat" width="100%">

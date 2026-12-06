@@ -56,16 +56,11 @@ trophées des jeux PS5 et PS4, et les synchronise avec votre profil sur
 ## Fonctionnalités
 
 - Chaque session de jeu avec son début, sa fin et sa durée.
-- Les trophées des jeux PS5, lus dans les fichiers de trophées de la console.
-- Les trophées des jeux PS4, lus dans les notifications de trophées de la console.
+- Les trophées des jeux PS5 et PS4.
 - Les sessions jouées pendant que le payload était arrêté, récupérées dans le journal système.
 - Les heures jouées avant l'installation du payload, pour les jeux encore présents sur la console.
 - Statut « en jeu » en direct sur votre profil tant que le payload tourne.
-- Hors ligne, les envois sont mis en attente sur la console.
-- Une tuile gowithme.club dans Multimédia : le code d’association avec un code
-  QR pour votre téléphone, puis, une fois la console associée, la dernière
-  synchronisation et votre profil.
-- Notifications et tuile en 28 langues, dans la langue de la console.
+- Fonctionne hors ligne : les sessions sont envoyées dès que la console est de nouveau en ligne.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Les statistiques PS5 du même profil : heures, jeux, trophées et platines, calendrier d’activité, records et heures par mois" width="100%">

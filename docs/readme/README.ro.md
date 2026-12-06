@@ -56,16 +56,12 @@ jocurile PS5 și PS4 și le sincronizează cu profilul tău de pe
 ## Funcții
 
 - Fiecare sesiune de joc, cu începutul, sfârșitul și durata ei.
-- Trofeele jocurilor PS5, citite din fișierele de trofee ale consolei.
-- Trofeele jocurilor PS4, citite din notificările de trofee ale consolei.
+- Trofeele jocurilor PS5 și PS4.
 - Sesiunile jucate cât timp payloadul era oprit, recuperate din jurnalul
   sistemului.
 - Orele jucate înainte de instalarea payloadului, pentru jocurile aflate încă pe consolă.
 - Starea „joacă acum” în timp real pe profilul tău, cât timp rulează payloadul.
-- Rapoartele așteaptă la coadă pe consolă cât timp aceasta e offline.
-- Aplicația gowithme.club în Media: codul de legare cu un cod QR pentru
-  telefon, iar după legare, ultimul raport și profilul tău.
-- Notificările și aplicația în 28 de limbi, în limba consolei.
+- Funcționează offline: sesiunile sunt trimise când consola revine online.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Statisticile aceluiași profil pentru PS5: ore, jocuri, trofee și platine, un calendar de activitate, recorduri și ore pe luni" width="100%">

@@ -56,15 +56,11 @@ profiloddal. Nem kell hozzá PSN-fiók.
 ## Funkciók
 
 - Minden játékmenet a kezdetével, a végével és a hosszával.
-- PS5-játékok trófeái, a konzol trófeafájljaiból.
-- PS4-játékok trófeái, a konzol trófeaértesítéseiből.
+- PS5- és PS4-játékok trófeái.
 - A payload leállása alatt játszott játékmenetek, a rendszernaplóból visszanyerve.
 - A payload telepítése előtt játszott órák, a konzolon még meglévő játékoknál.
 - Élő „most játszik” állapot a profilodon, amíg a payload fut.
-- Offline állapotban a jelentések a konzolon várnak sorban.
-- gowithme.club alkalmazás a Média lapon: csatolási kód QR-kóddal a
-  telefonodhoz, csatolás után pedig a legutóbbi szinkronizálás és a profilod.
-- Értesítések és alkalmazás 28 nyelven, a konzol nyelvét követve.
+- Offline is működik: a játékmeneteket elküldi, amint a konzol újra online.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Ugyanennek a profilnak a PS5-statisztikái: órák, játékok, trófeák és platinák, aktivitási naptár, rekordok és havi órák" width="100%">

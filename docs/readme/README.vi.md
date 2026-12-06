@@ -56,16 +56,11 @@ bạn. Không cần tài khoản PSN.
 ## Tính năng
 
 - Mọi phiên chơi, kèm thời điểm bắt đầu, kết thúc và thời lượng.
-- Danh hiệu của game PS5, đọc từ các tệp danh hiệu trên máy.
-- Danh hiệu của game PS4, đọc từ các thông báo danh hiệu của máy.
+- Danh hiệu của game PS5 và PS4.
 - Các phiên chơi trong lúc payload không chạy được khôi phục từ nhật ký hệ thống.
 - Số giờ đã chơi trước khi cài payload, với những game vẫn còn trên máy.
 - Trạng thái “đang chơi” trực tiếp trên hồ sơ của bạn khi payload đang chạy.
-- Khi máy không có mạng, dữ liệu nằm chờ trong hàng đợi ngay trên máy.
-- Ứng dụng gowithme.club trong mục Phương tiện (Media): mã liên kết kèm mã QR
-  để quét bằng điện thoại, sau khi liên kết thì hiện lần đồng bộ gần nhất và
-  hồ sơ của bạn.
-- Thông báo và ứng dụng có 28 ngôn ngữ, theo ngôn ngữ của máy.
+- Hoạt động cả khi không có mạng: các phiên chơi được gửi khi máy có mạng trở lại.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Thống kê PS5 của cùng hồ sơ đó: số giờ, game, danh hiệu và danh hiệu bạch kim, lịch hoạt động, kỷ lục và số giờ theo tháng" width="100%">

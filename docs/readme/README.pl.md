@@ -56,15 +56,11 @@ Konto PSN nie jest potrzebne.
 ## Funkcje
 
 - Każda sesja gry z godziną rozpoczęcia, zakończenia i czasem trwania.
-- Trofea w grach na PS5, odczytywane z plików trofeów na konsoli.
-- Trofea w grach na PS4, odczytywane z powiadomień o trofeach na konsoli.
+- Trofea w grach na PS5 i PS4.
 - Sesje rozegrane, gdy payload był zatrzymany, odzyskiwane z dziennika systemu.
 - Godziny rozegrane przed instalacją payloadu, dla gier, które nadal są na konsoli.
 - Status „gra teraz” na żywo w profilu, dopóki działa payload.
-- Raporty czekają w kolejce na konsoli, gdy jest offline.
-- Kafelek gowithme.club w zakładce Media: kod do połączenia konsoli i kod QR
-  dla telefonu, a po połączeniu ostatnia synchronizacja i profil.
-- Powiadomienia i kafelek w 28 językach, zgodnie z językiem konsoli.
+- Działa offline: sesje zostaną wysłane, gdy konsola znów będzie online.
 
 <p align="center">
   <img src="../../.github/assets/profile-stats.png" alt="Statystyki tego samego profilu dla PS5: godziny, gry, trofea i platyny, kalendarz aktywności, rekordy i godziny w poszczególnych miesiącach" width="100%">
