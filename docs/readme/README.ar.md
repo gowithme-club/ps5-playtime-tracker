@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 playtime tracker. gowithme.club: تاريخك الكامل في الألعاب ضمن ملف تعريف واحد، من أجهزة PS5 وPS3 وSwitch المعدّلة ومن حسابات PlayStation وSteam وXbox وNintendo الرسمية" width="100%"></a>
+  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 Playtime Tracker. gowithme.club: تاريخك الكامل في الألعاب ضمن ملف تعريف واحد، من أجهزة PS5 وPS3 وSwitch المعدّلة ومن حسابات PlayStation وSteam وXbox وNintendo الرسمية" width="100%"></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
   <a href="../../LICENSE"><img alt="ترخيص MIT" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
 </p>
 
-# PS5 playtime tracker
+# PS5 Playtime Tracker
 
 متتبع homebrew مفتوح المصدر لوقت اللعب على جهاز PS5 مكسور الحماية. يسجل وقت
 اللعب وجلسات اللعب وساعات اللعب والكؤوس في ألعاب PS5 وPS4، ويزامنها مع ملف
@@ -146,7 +146,7 @@ make test     # اختبارات على الحاسوب، دون الحاجة إ�
 
 ## منصات أخرى
 
-- **أجهزة معدّلة:** [PS3 playtime tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch playtime tracker](https://github.com/gowithme-club/switch-playtime-tracker)
+- **أجهزة معدّلة:** [PS3 Playtime Tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch Playtime Tracker](https://github.com/gowithme-club/switch-playtime-tracker)
 - **حسابات رسمية:** PlayStation · Steam · Xbox · Nintendo · Discord، على [gowithme.club](https://gowithme.club)
 
 ## الدعم

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 playtime tracker · gowithme.club: ประวัติการเล่นเกมทั้งหมดในโปรไฟล์เดียว จาก PS5, PS3 และ Switch ที่เจลเบรกหรือลง CFW แล้ว รวมถึงบัญชีทางการของ PlayStation, Steam, Xbox และ Nintendo" width="100%"></a>
+  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 Playtime Tracker · gowithme.club: ประวัติการเล่นเกมทั้งหมดในโปรไฟล์เดียว จาก PS5, PS3 และ Switch ที่เจลเบรกหรือลง CFW แล้ว รวมถึงบัญชีทางการของ PlayStation, Steam, Xbox และ Nintendo" width="100%"></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
   <a href="../../LICENSE"><img alt="สัญญาอนุญาต MIT" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
 </p>
 
-# PS5 playtime tracker
+# PS5 Playtime Tracker
 
 ตัวติดตามเวลาเล่นเกมแบบ homebrew โอเพนซอร์สสำหรับ PS5 ที่เจลเบรกแล้ว บันทึกเวลาเล่น เซสชันการเล่น ชั่วโมงที่เล่น และถ้วยรางวัลในเกม PS5 และ PS4 แล้วซิงค์ไปยังโปรไฟล์ [gowithme.club](https://gowithme.club) ของคุณ ไม่ต้องใช้บัญชี PSN
 
@@ -123,7 +123,7 @@ make test     # เทสต์บนโฮสต์ ไม่ต้องใช
 
 ## แพลตฟอร์มอื่น
 
-- **คอนโซลที่เจลเบรกหรือลง CFW แล้ว:** [PS3 playtime tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch playtime tracker](https://github.com/gowithme-club/switch-playtime-tracker)
+- **คอนโซลที่เจลเบรกหรือลง CFW แล้ว:** [PS3 Playtime Tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch Playtime Tracker](https://github.com/gowithme-club/switch-playtime-tracker)
 - **บัญชีทางการ:** PlayStation · Steam · Xbox · Nintendo · Discord บน [gowithme.club](https://gowithme.club)
 
 ## ความช่วยเหลือ

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 playtime tracker. gowithme.club: koko pelihistoriasi yhdessä profiilissa, modatuilta PS5-, PS3- ja Switch-konsoleilta sekä virallisilta PlayStation-, Steam-, Xbox- ja Nintendo-tileiltä" width="100%"></a>
+  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 Playtime Tracker. gowithme.club: koko pelihistoriasi yhdessä profiilissa, modatuilta PS5-, PS3- ja Switch-konsoleilta sekä virallisilta PlayStation-, Steam-, Xbox- ja Nintendo-tileiltä" width="100%"></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
   <a href="../../LICENSE"><img alt="MIT-lisenssi" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
 </p>
 
-# PS5 playtime tracker
+# PS5 Playtime Tracker
 
 Avoimen lähdekoodin homebrew-sovellus peliajan seurantaan jailbreakatulla
 PS5:llä. Se kirjaa PS5- ja PS4-pelien peliajan, pelikerrat, pelatut tunnit ja
@@ -156,7 +156,7 @@ make test     # testit tietokoneella, konsolia ei tarvita
 
 ## Muut alustat
 
-- **Modatut konsolit:** [PS3 playtime tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch playtime tracker](https://github.com/gowithme-club/switch-playtime-tracker)
+- **Modatut konsolit:** [PS3 Playtime Tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch Playtime Tracker](https://github.com/gowithme-club/switch-playtime-tracker)
 - **Viralliset tilit:** PlayStation · Steam · Xbox · Nintendo · Discord palvelussa [gowithme.club](https://gowithme.club)
 
 ## Tuki

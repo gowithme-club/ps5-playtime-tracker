@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 playtime tracker. gowithme.club: hele din spilhistorik i én profil, fra moddede PS5-, PS3- og Switch-konsoller og officielle PlayStation-, Steam-, Xbox- og Nintendo-konti" width="100%"></a>
+  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 Playtime Tracker. gowithme.club: hele din spilhistorik i én profil, fra moddede PS5-, PS3- og Switch-konsoller og officielle PlayStation-, Steam-, Xbox- og Nintendo-konti" width="100%"></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
   <a href="../../LICENSE"><img alt="MIT-licens" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
 </p>
 
-# PS5 playtime tracker
+# PS5 Playtime Tracker
 
 En homebrew-tracker med åben kildekode, der holder styr på spilletiden på en
 jailbreaket PS5. Den registrerer spilletid, spilsessioner, antal spillede timer
@@ -153,7 +153,7 @@ make test     # test på computeren, ingen konsol nødvendig
 
 ## Andre platforme
 
-- **Moddede konsoller:** [PS3 playtime tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch playtime tracker](https://github.com/gowithme-club/switch-playtime-tracker)
+- **Moddede konsoller:** [PS3 Playtime Tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch Playtime Tracker](https://github.com/gowithme-club/switch-playtime-tracker)
 - **Officielle konti:** PlayStation · Steam · Xbox · Nintendo · Discord, på [gowithme.club](https://gowithme.club)
 
 ## Support

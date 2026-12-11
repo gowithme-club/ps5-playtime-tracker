@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 playtime tracker. gowithme.club: teljes játékos múltad egyetlen profilban, a moddolt PS5, PS3 és Switch konzoloktól a hivatalos PlayStation-, Steam-, Xbox- és Nintendo-fiókokig" width="100%"></a>
+  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 Playtime Tracker. gowithme.club: teljes játékos múltad egyetlen profilban, a moddolt PS5, PS3 és Switch konzoloktól a hivatalos PlayStation-, Steam-, Xbox- és Nintendo-fiókokig" width="100%"></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
   <a href="../../LICENSE"><img alt="MIT licenc" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
 </p>
 
-# PS5 playtime tracker
+# PS5 Playtime Tracker
 
 Nyílt forráskódú homebrew játékidő-követő jailbreakelt PS5-höz. Rögzíti a
 játékidőt, a játékmeneteket, a játszott órákat és a trófeákat a PS5- és
@@ -159,7 +159,7 @@ make test     # tesztek a számítógépen, konzol nélkül
 
 ## Más platformok
 
-- **Moddolt konzolok:** [PS3 playtime tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch playtime tracker](https://github.com/gowithme-club/switch-playtime-tracker)
+- **Moddolt konzolok:** [PS3 Playtime Tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch Playtime Tracker](https://github.com/gowithme-club/switch-playtime-tracker)
 - **Hivatalos fiókok:** PlayStation · Steam · Xbox · Nintendo · Discord, a [gowithme.club](https://gowithme.club) oldalon
 
 ## Támogatás
