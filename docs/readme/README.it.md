@@ -47,7 +47,7 @@ e PS4 e li sincronizza con il tuo profilo su [gowithme.club](https://gowithme.cl
 Non serve un account PSN.
 
 **Requisiti:** una PS5 con jailbreak e ELF loader (Payload Manager o elfldr), e un account gowithme.club gratuito.<br>
-**Testato su:** firmware PS5 8.40, 9.60, 11.60, 13.40, 13.60.
+**Testato su:** firmware PS5 8.40, 9.60, 10.01, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Un profilo gowithme.club con i suoi giochi PS5: 208 ore di gioco e le ore giocate in ciascun gioco" width="100%">

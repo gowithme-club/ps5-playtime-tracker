@@ -47,7 +47,7 @@ PS5 và PS4, rồi đồng bộ lên hồ sơ [gowithme.club](https://gowithme.c
 bạn. Không cần tài khoản PSN.
 
 **Yêu cầu:** PS5 đã jailbreak có trình nạp ELF (Payload Manager hoặc elfldr) và một tài khoản gowithme.club miễn phí.<br>
-**Đã thử trên:** firmware PS5 8.40, 9.60, 11.60, 13.40, 13.60.
+**Đã thử trên:** firmware PS5 8.40, 9.60, 10.01, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Một hồ sơ gowithme.club hiển thị các game PS5: 208 giờ chơi và số giờ đã chơi ở từng game" width="100%">

@@ -44,7 +44,7 @@
 一款开源的自制游戏时长追踪器，适用于已越狱的PS5。它会记录PS5和PS4游戏的游戏时长、游玩记录、游玩小时数和奖杯，并同步到你在[gowithme.club](https://gowithme.club)上的个人资料。无需PSN账号。
 
 **运行要求**：已越狱并装有ELF加载器（Payload Manager或elfldr）的PS5，以及一个免费的gowithme.club账号。<br>
-**测试环境**：PS5固件8.40、9.60、11.60、13.40、13.60。
+**测试环境**：PS5固件8.40、9.60、10.01、11.60、13.40、13.60。
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="gowithme.club个人资料中的PS5游戏：共208小时游戏时长，以及每款游戏的游玩时长" width="100%">

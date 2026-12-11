@@ -47,7 +47,7 @@ en synchroniseert ze met je profiel op [gowithme.club](https://gowithme.club).
 Geen PSN-account nodig.
 
 **Vereist:** een gejailbreakte PS5 met een ELF-loader (Payload Manager of elfldr) en een gratis account op gowithme.club.<br>
-**Getest op:** PS5-firmware 8.40, 9.60, 11.60, 13.40, 13.60.
+**Getest op:** PS5-firmware 8.40, 9.60, 10.01, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Een profiel op gowithme.club met PS5-games: 208 uur speeltijd en de gespeelde uren per game" width="100%">
