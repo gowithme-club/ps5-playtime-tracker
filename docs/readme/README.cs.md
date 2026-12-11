@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 playtime tracker. gowithme.club: celá herní historie v jednom profilu, z upravených konzolí PS5, PS3 a Switch i z oficiálních účtů PlayStation, Steam, Xbox a Nintendo" width="100%"></a>
+  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 Playtime Tracker. gowithme.club: celá herní historie v jednom profilu, z upravených konzolí PS5, PS3 a Switch i z oficiálních účtů PlayStation, Steam, Xbox a Nintendo" width="100%"></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
   <a href="../../LICENSE"><img alt="Licence MIT" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
 </p>
 
-# PS5 playtime tracker
+# PS5 Playtime Tracker
 
 Open-source homebrew tracker herního času pro konzoli PS5 s jailbreakem.
 Zaznamenává herní čas, herní relace, odehrané hodiny a trofeje ve hrách pro PS5
@@ -150,7 +150,7 @@ make test     # testy na počítači, bez konzole
 
 ## Další platformy
 
-- **Upravené konzole:** [PS3 playtime tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch playtime tracker](https://github.com/gowithme-club/switch-playtime-tracker)
+- **Upravené konzole:** [PS3 Playtime Tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch Playtime Tracker](https://github.com/gowithme-club/switch-playtime-tracker)
 - **Oficiální účty:** PlayStation · Steam · Xbox · Nintendo · Discord, na [gowithme.club](https://gowithme.club)
 
 ## Podpora

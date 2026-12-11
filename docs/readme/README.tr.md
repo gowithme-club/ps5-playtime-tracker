@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 playtime tracker. gowithme.club: tüm oyun geçmişiniz tek profilde, modlu PS5, PS3 ve Switch konsollarından ve resmî PlayStation, Steam, Xbox ve Nintendo hesaplarından" width="100%"></a>
+  <a href="https://gowithme.club"><img src="../../.github/assets/banner.png" alt="PS5 Playtime Tracker. gowithme.club: tüm oyun geçmişiniz tek profilde, modlu PS5, PS3 ve Switch konsollarından ve resmî PlayStation, Steam, Xbox ve Nintendo hesaplarından" width="100%"></a>
 </p>
 
 <p align="center">
@@ -39,7 +39,7 @@
   <a href="../../LICENSE"><img alt="MIT lisansı" src="https://img.shields.io/badge/license-MIT-C7F547?style=flat-square&labelColor=131C16"></a>
 </p>
 
-# PS5 playtime tracker
+# PS5 Playtime Tracker
 
 Jailbreak yapılmış PS5 için açık kaynaklı homebrew oynama süresi takip aracı.
 PS5 ve PS4 oyunlarındaki oynama süresini, oyun oturumlarını, oynanan saatleri
@@ -154,7 +154,7 @@ make test     # bilgisayarda çalışan testler, konsol gerekmez
 
 ## Diğer platformlar
 
-- **Modlu konsollar:** [PS3 playtime tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch playtime tracker](https://github.com/gowithme-club/switch-playtime-tracker)
+- **Modlu konsollar:** [PS3 Playtime Tracker](https://github.com/gowithme-club/ps3-playtime-tracker) · [Switch Playtime Tracker](https://github.com/gowithme-club/switch-playtime-tracker)
 - **Resmî hesaplar:** PlayStation · Steam · Xbox · Nintendo · Discord, [gowithme.club](https://gowithme.club) sitesinde
 
 ## Destek
