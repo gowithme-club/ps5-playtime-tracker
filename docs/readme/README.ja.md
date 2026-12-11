@@ -44,7 +44,7 @@
 脱獄済みのPS5向けの、オープンソースのhomebrewプレイ時間トラッカーです。PS5とPS4のゲームのプレイ時間、プレイ履歴、総プレイ時間、トロフィーを記録し、[gowithme.club](https://gowithme.club)のプロフィールに同期します。PSNアカウントは不要です。
 
 **必要なもの**：ELFローダー（Payload Managerまたはelfldr）が使える脱獄済みのPS5と、gowithme.clubの無料アカウント。<br>
-**動作確認環境**：PS5ファームウェア8.40、9.60、11.60、13.40、13.60。
+**動作確認環境**：PS5ファームウェア8.40、9.60、10.01、11.60、13.40、13.60。
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="PS5のゲームを表示したgowithme.clubのプロフィール：総プレイ時間208時間と、ゲームごとのプレイ時間" width="100%">

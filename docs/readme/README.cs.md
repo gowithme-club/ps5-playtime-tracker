@@ -47,7 +47,7 @@ a PS4 a synchronizuje je do tvého profilu na [gowithme.club](https://gowithme.c
 Účet PSN není potřeba.
 
 **Požadavky:** konzole PS5 s jailbreakem a ELF loaderem (Payload Manager nebo elfldr) a bezplatný účet na gowithme.club.<br>
-**Testováno na:** firmware PS5 8.40, 9.60, 11.60, 13.40, 13.60.
+**Testováno na:** firmware PS5 8.40, 9.60, 10.01, 11.60, 13.40, 13.60.
 
 <p align="center">
   <img src="../../.github/assets/profile.png" alt="Profil na gowithme.club s hrami pro PS5: 208 hodin herního času a odehrané hodiny v každé hře" width="100%">
