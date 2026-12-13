@@ -11,7 +11,9 @@ it). /page is the page alone. The QR codes are stand-ins: they only fill the
 space. The page asks /state without its query, so the state is read from
 Referer."""
 
+import calendar
 import json
+import time
 import os
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -46,9 +48,11 @@ def state_for(q):
     s = q.get("state", ["code"])[0]
     nick = q.get("nick", ["Example"])[0]
     v = {"version": "1.6.0", "popups": POPUPS, "autoload": AUTOLOAD}
-    recent = [{"name": "ASTRO BOT", "seconds": 3540, "ago": 1200},
-              {"name": "Ghost of Tsushima DIRECTOR'S CUT", "seconds": 1920, "ago": 90000},
-              {"name": "Hades", "seconds": 4800, "ago": 6 * 86400}]
+    # The sample profile of the README's screenshots: its totals and its
+    # three latest games, on the days its page shows.
+    recent = [{"name": name, "seconds": seconds, "ago": int(time.time() - calendar.timegm(day + (20, 30, 0)))}
+              for name, seconds, day in (("Dave the Diver", 6720, (2026, 12, 4)), ("It Takes Two", 5640, (2026, 11, 21)),
+                                         ("Lies of P", 7800, (2026, 11, 6)))]
     if s in ("code", "welcome"):
         v.update(state="code", code="217301", qr=fake_qr(), codeLeft=581)
         if s == "welcome":
@@ -56,13 +60,13 @@ def state_for(q):
     elif s in ("linked", "late"):
         v.update(state="linked", syncAgo=40 if s == "linked" else 900, queued=0 if s == "linked" else 12,
                  profileUrl="https://gowithme.club/" + nick, profileQr=fake_qr(33),
-                 recorded={"seconds": 261240, "games": 42, "trophies": 318}, recent=recent)
+                 recorded={"seconds": 748800, "games": 5, "trophies": 121}, recent=recent)
     elif s == "bare":
         v.update(state="linked", syncAgo=-1, queued=0)
     elif s == "update":
         v.update(state="linked", syncAgo=40, queued=0, latest="1.3.1",
                  profileUrl="https://gowithme.club/" + nick, profileQr=fake_qr(33),
-                 recorded={"seconds": 261240, "games": 42, "trophies": 318}, recent=recent)
+                 recorded={"seconds": 748800, "games": 5, "trophies": 121}, recent=recent)
     elif s in ("claim", "claiming"):
         v.update(state="claim", profile=q.get("profile", ["Mira"])[0], syncAgo=20, queued=0,
                  recorded={"seconds": 0, "games": 0, "trophies": 0})
