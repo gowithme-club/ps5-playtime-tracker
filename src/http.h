@@ -101,11 +101,14 @@ static int gwm_parse_status(const char *resp, size_t len)
 #include "clock.h"
 #include "config.h"
 
-static int gwm_send_all(int s, const char *buf, size_t len)
+/* `until` is the raw time the whole request must be over by; 0 for none. */
+static int gwm_send_all(int s, const char *buf, size_t len, int64_t until)
 {
 	while(len)
 	{
-		ssize_t n = send(s, buf, len, 0);
+		if(until && gwm_now_raw() > until) return -1;
+		/* In pieces, so a slow link is noticed between them. */
+		ssize_t n = send(s, buf, len > 16384 ? 16384 : len, 0);
 		if(n <= 0) return -1;
 		buf += n;
 		len -= (size_t)n;
@@ -115,12 +118,14 @@ static int gwm_send_all(int s, const char *buf, size_t len)
 
 /* Sends the body and returns the HTTP status or GWM_HTTP_ERR_*. If out is
  * given, the response body goes there (cut to the buffer size). Headers are
- * always read in full, since Date comes from them. */
+ * always read in full, since Date comes from them. timeout_sec is for one
+ * socket call, total_sec for the whole request (0: no such limit). */
 static int gwm_http_request_in(const gwm_config_t *cfg, const char *path,
                                const char *body, size_t body_len,
-                               const char *token, char *out, size_t out_size, int timeout_sec)
+                               const char *token, char *out, size_t out_size, int timeout_sec, int total_sec)
 {
 	struct addrinfo hints, *res = NULL;
+	int64_t until = total_sec ? gwm_now_raw() + total_sec : 0;
 	char port[8];
 	char head[GWM_HTTP_HEAD_MAX];
 	char resp[8192];
@@ -147,8 +152,8 @@ static int gwm_http_request_in(const gwm_config_t *cfg, const char *path,
 	size_t head_len = gwm_build_request(head, sizeof(head), path, cfg->host,
 	                                    cfg->port, token, body_len);
 
-	if(!head_len || gwm_send_all(s, head, head_len) < 0 ||
-	   (body_len && gwm_send_all(s, body, body_len) < 0))
+	if(!head_len || gwm_send_all(s, head, head_len, until) < 0 ||
+	   (body_len && gwm_send_all(s, body, body_len, until) < 0))
 	{
 		close(s);
 		return GWM_HTTP_ERR_SEND;
@@ -163,6 +168,7 @@ static int gwm_http_request_in(const gwm_config_t *cfg, const char *path,
 		if(n <= 0) break;
 		got += (size_t)n;
 		resp[got] = 0;
+		if(until && gwm_now_raw() > until) break;
 		if(!out && strstr(resp, "\r\n\r\n")) break;
 	}
 	close(s);
@@ -184,7 +190,7 @@ static int gwm_http_request(const gwm_config_t *cfg, const char *path,
                             const char *body, size_t body_len,
                             const char *token, char *out, size_t out_size)
 {
-	return gwm_http_request_in(cfg, path, body, body_len, token, out, out_size, GWM_HTTP_TIMEOUT_SEC);
+	return gwm_http_request_in(cfg, path, body, body_len, token, out, out_size, GWM_HTTP_TIMEOUT_SEC, 0);
 }
 
 static int gwm_http_post(const gwm_config_t *cfg, const char *path,

@@ -7,7 +7,10 @@
  * ended, its length and the game's name, tab-separated.
  *
  * The list belongs to the profile the console reports to: it is dropped when
- * the console is unlinked.
+ * the console is unlinked, and the file's first line carries a mark of the
+ * key it was made under (never the key), so a list left by another link is
+ * not shown. The answer does not say whose a session is; in local co-op
+ * every player's row ends within seconds of the others, and one is listed.
  *
  * Everything but the file is pure and covered by a host test.
  */
@@ -25,8 +28,10 @@
 
 #define GWM_RECENT_MAX  3
 #define GWM_RECENT_FILE GWM_DATA_DIR "/recent.txt"
-/* Rows of one answer looked at: a batch is 25 sessions at most. */
+/* Rows of one answer looked at: more than a batch holds (upload.h). */
 #define GWM_RECENT_ROWS 32
+/* Rows of one game ending this close are one evening of several players. */
+#define GWM_RECENT_SAME_SEC 120
 
 typedef struct
 {
@@ -39,7 +44,17 @@ typedef struct
 {
 	gwm_recent_row_t rows[GWM_RECENT_MAX];
 	int              count;
+	uint32_t         key;   /* gwm_recent_mark of the device key */
 } gwm_recent_t;
+
+/* A mark of the device key: FNV-1a, enough to tell two links apart. */
+static uint32_t gwm_recent_mark(const char *token)
+{
+	uint32_t h = 2166136261u;
+
+	for(; *token; token++) h = (h ^ (unsigned char)*token) * 16777619u;
+	return h;
+}
 
 /* Puts a session in its place, newest first. Returns 1 if the list changed. */
 static int gwm_recent_add(gwm_recent_t *r, const char *title, int64_t seconds, int64_t ended)
@@ -48,7 +63,15 @@ static int gwm_recent_add(gwm_recent_t *r, const char *title, int64_t seconds, i
 
 	if(!title[0] || seconds <= 0 || ended <= 0) return 0;
 	for(int i = 0; i < r->count; i++)
-		if(r->rows[i].ended == ended && !strcmp(r->rows[i].title, title)) return 0;
+	{
+		int64_t apart = r->rows[i].ended - ended;
+
+		if(strcmp(r->rows[i].title, title) || apart > GWM_RECENT_SAME_SEC || apart < -GWM_RECENT_SAME_SEC) continue;
+		/* The same evening again: the longer of the two stays. */
+		if(r->rows[i].seconds >= seconds) return 0;
+		r->rows[i].seconds = seconds;
+		return 1;
+	}
 	while(at < r->count && r->rows[at].ended >= ended) at++;
 	if(at >= GWM_RECENT_MAX) return 0;
 
@@ -114,7 +137,10 @@ static void gwm_recent_load(void)
 	memset(&gwm_recent, 0, sizeof(gwm_recent));
 	if(!f) return;
 	while(fgets(line, sizeof(line), f))
-		if(gwm_recent_parse_line(line, &row)) gwm_recent_add(&gwm_recent, row.title, row.seconds, row.ended);
+	{
+		if(!strncmp(line, "key\t", 4)) gwm_recent.key = (uint32_t)strtoul(line + 4, NULL, 16);
+		else if(gwm_recent_parse_line(line, &row)) gwm_recent_add(&gwm_recent, row.title, row.seconds, row.ended);
+	}
 	fclose(f);
 }
 
@@ -125,6 +151,7 @@ static void gwm_recent_save(void)
 	FILE *f = fopen(tmp, "w");
 
 	if(!f) return;
+	fprintf(f, "key\t%08x\n", (unsigned)gwm_recent.key);
 	for(int i = 0; i < gwm_recent.count; i++)
 	{
 		gwm_recent_line(&gwm_recent.rows[i], line, sizeof(line));
@@ -144,6 +171,16 @@ static void gwm_recent_forget(void)
 {
 	memset(&gwm_recent, 0, sizeof(gwm_recent));
 	remove(GWM_RECENT_FILE);
+}
+
+/* The key the console reports with now: a list made under another is dropped. */
+static void gwm_recent_owner(const char *token)
+{
+	uint32_t key = gwm_recent_mark(token);
+
+	if(gwm_recent.key == key) return;
+	if(gwm_recent.count) gwm_recent_forget();
+	gwm_recent.key = key;
 }
 
 #endif /* GWM_HOST_TEST */

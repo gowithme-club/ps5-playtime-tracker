@@ -363,6 +363,7 @@ static int gwm_jfg_playing(const gwm_jfg_t *t, const char *title_id, int *users,
 
 #include <sys/stat.h>
 
+#include "clock.h"
 #include "db.h"
 #include "game.h"
 #include "log.h"
@@ -378,10 +379,19 @@ static int gwm_jfg_playing(const gwm_jfg_t *t, const char *title_id, int *users,
 
 /* The journal is read in place while the system writes to it several times
  * a second. A pass that overlaps a write is thrown away whole, so it must be
- * short: at most GWM_JOURNAL_BATCH End rows and GWM_JOURNAL_WINDOW rowids at
- * a time, the rest on later polls. */
+ * short: at most GWM_JOURNAL_BATCH End rows out of the next
+ * GWM_JOURNAL_WINDOW rows at a time, the rest on later passes. The window
+ * counts rows, not rowids: the system deletes old telemetry, and a journal
+ * of months holds a few tens of thousands of rows under rowids in the
+ * millions. */
 #define GWM_JOURNAL_BATCH  50
-#define GWM_JOURNAL_WINDOW 4000
+#define GWM_JOURNAL_WINDOW 1000
+/* A journal read for the first time holds months of rows, nearly all of them
+ * telemetry: while a pass finds more to read, the poll goes on to the next
+ * one, for at most this long and this many passes. Each pass is still short
+ * and checked on its own. */
+#define GWM_JOURNAL_CATCHUP_SEC    5
+#define GWM_JOURNAL_CATCHUP_PASSES 100
 /* Attempts per poll if the journal changes mid-read. */
 #define GWM_JOURNAL_TRIES 3
 /* The clock offset comes from the latest rows, not the whole table: a full
@@ -409,6 +419,9 @@ static gwm_spans_t gwm_journal_spans;  /* queued from the journal */
 static gwm_spans_t gwm_live_spans;     /* queued from the poll, copied to polled.txt */
 
 static struct { int64_t next_check; int forced; int fails; int missing_logged; } gwm_journal_seen = { 0, 1, 0, 0 };
+/* After the last pass that worked: whether more is left to read, and the
+ * journal's last row then. */
+static struct { int more; int64_t max_row; } gwm_journal_behind = { 0, 0 };
 
 /* What one pass read. It reaches the queue and state only if the journal
  * did not change during the pass. */
@@ -589,8 +602,18 @@ static int gwm_journal_scan_ends(sqlite3 *db, gwm_jread_t *r)
 	/* Deleting the last rows does not move the saved mark back. */
 	if(r->max_row <= r->from) return 1;
 
-	int64_t upper = r->from + GWM_JOURNAL_WINDOW;
-	if(upper > r->max_row) upper = r->max_row;
+	/* Where the window ends: the rowid of its last row, found on the table's
+	 * own tree without reading any row. */
+	int64_t upper = r->max_row;
+	if(sqlite3_prepare_v2(db, "SELECT rowid FROM tbl_log WHERE rowid > ? ORDER BY rowid LIMIT 1 OFFSET ?",
+	                      -1, &q, NULL) != SQLITE_OK)
+		return 0;
+	sqlite3_bind_int64(q, 1, r->from);
+	sqlite3_bind_int(q, 2, GWM_JOURNAL_WINDOW - 1);
+	rc = sqlite3_step(q);
+	if(rc == SQLITE_ROW) upper = sqlite3_column_int64(q, 0);
+	sqlite3_finalize(q);
+	if(rc != SQLITE_ROW && rc != SQLITE_DONE) return 0;
 
 	if(sqlite3_prepare_v2(db,
 	       "SELECT rowid, event_id, created_date, log, user_id0, user_id1, user_id2, user_id3, log_header "
@@ -767,8 +790,11 @@ static int gwm_journal_pending_covered(sqlite3 *db, gwm_jread_t *r)
 }
 
 /* One pass over the journal. Returns 1 if it was read and did not change
- * meanwhile; otherwise *why says why not. */
-static int gwm_journal_read(gwm_state_t *state, gwm_jread_t *r, const char *running, char *why, size_t why_size)
+ * meanwhile; otherwise *why says why not. A quick pass only reads on from
+ * the mark: the clock, the loaded game and the waiting sessions keep what
+ * the poll's first pass said of them. */
+static int gwm_journal_read(gwm_state_t *state, gwm_jread_t *r, const char *running, int quick, char *why,
+                            size_t why_size)
 {
 	gwm_db_stamp_t before, after;
 
@@ -809,7 +835,8 @@ static int gwm_journal_read(gwm_state_t *state, gwm_jread_t *r, const char *runn
 		r->offset_known = 0;
 	}
 
-	int ok = gwm_journal_calibrate(db, before.mtime, r) &&
+	int ok = quick ? gwm_journal_scan_ends(db, r)
+	       : gwm_journal_calibrate(db, before.mtime, r) &&
 	         (!r->offset_known || gwm_journal_scan_ends(db, r)) &&
 	         (!r->running[0] || gwm_jfg_index(&r->jfg, r->running) >= 0 || gwm_journal_look_back(db, r, r->running)) &&
 	         gwm_journal_pending_covered(db, r);
@@ -1008,7 +1035,7 @@ static int gwm_journal_poll(gwm_state_t *state, const char *cfg_account, int64_t
 	else
 	{
 		gwm_journal_seen.missing_logged = 0;
-		for(int i = 0; i < GWM_JOURNAL_TRIES && !ok; i++) ok = gwm_journal_read(state, &gwm_jread, running, why, sizeof(why));
+		for(int i = 0; i < GWM_JOURNAL_TRIES && !ok; i++) ok = gwm_journal_read(state, &gwm_jread, running, 0, why, sizeof(why));
 	}
 
 	if(ok)
@@ -1017,6 +1044,32 @@ static int gwm_journal_poll(gwm_state_t *state, const char *cfg_account, int64_t
 			gwm_log("journal: readable again after %d failed polls", gwm_journal_seen.fails);
 		gwm_journal_seen.fails = 0;
 		queued += gwm_journal_commit(state, cfg_account, &gwm_jread);
+
+		/* Far behind: on through the journal without waiting for the next
+		 * poll. A pass that fails here is simply the next poll's. */
+		int passes = 0, misses = 0;
+		int64_t from = state->journal_last_row, until = gwm_now_raw() + GWM_JOURNAL_CATCHUP_SEC;
+		while(gwm_jread.more && passes < GWM_JOURNAL_CATCHUP_PASSES && gwm_now_raw() < until)
+		{
+			static gwm_jread_t next;
+			char skip[128];
+
+			if(!gwm_journal_read(state, &next, running, 1, skip, sizeof(skip)))
+			{
+				misses++;
+				continue;
+			}
+			/* What the first pass said of the waiting sessions stands. */
+			memcpy(next.covered, gwm_jread.covered, sizeof(next.covered));
+			gwm_jread = next;
+			queued += gwm_journal_commit(state, cfg_account, &gwm_jread);
+			passes++;
+		}
+		gwm_journal_behind.more = gwm_jread.more;
+		gwm_journal_behind.max_row = gwm_jread.max_row;
+		if(passes)
+			gwm_log("journal: catching up, rows %lld to %lld of %lld in %d passes (%d thrown away)", (long long)from,
+			        (long long)state->journal_last_row, (long long)gwm_jread.max_row, passes, misses);
 	}
 	else if(exists)
 	{
@@ -1034,6 +1087,16 @@ static int gwm_journal_poll(gwm_state_t *state, const char *cfg_account, int64_t
 	gwm_journal_seen.forced = exists && (!ok || gwm_jread.more);
 
 	return queued;
+}
+
+/* How far the journal is read, in percent, while there is more of it to
+ * read; -1 once the tracker has caught up (or has not looked yet). */
+static int gwm_journal_progress(const gwm_state_t *state)
+{
+	if(!gwm_journal_behind.more || gwm_journal_behind.max_row <= 0) return -1;
+
+	int64_t pct = state->journal_last_row * 100 / gwm_journal_behind.max_row;
+	return pct < 0 ? 0 : pct > 99 ? 99 : (int)pct;
 }
 
 #endif /* GWM_HOST_TEST */

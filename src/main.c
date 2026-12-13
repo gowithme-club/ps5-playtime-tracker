@@ -46,6 +46,10 @@
 
 #define GWM_POLL_SEC         10
 #define GWM_HEARTBEAT_SEC    60
+/* With a backlog on its way: session batches in one pass, and how soon the
+ * next pass follows. */
+#define GWM_BACKLOG_BATCHES  25
+#define GWM_BACKLOG_SEC      5
 /* The config is reread when the file changes, at most this often. */
 #define GWM_CONFIG_CHECK_SEC 30
 
@@ -112,6 +116,7 @@ static void gwm_config_refresh(int announce)
 	gwm_config_load(&gwm_cfg, GWM_CONFIG_FILE);
 	gwm_popups = gwm_cfg.popups;
 	if(gwm_cfg.valid && !gwm_welcome_seen) gwm_welcome_mark();
+	if(gwm_cfg.valid) gwm_recent_owner(gwm_cfg.token);
 
 	gwm_log("config: %s, host=%s:%u, account=%s", gwm_cfg.valid ? "token set" : "no token, pairing by code",
 	        gwm_cfg.host, (unsigned)gwm_cfg.port, gwm_cfg.account[0] ? gwm_cfg.account : "(profile)");
@@ -185,6 +190,7 @@ static void gwm_web_refresh(void)
 		v.rec_seconds = gwm_recorded.seconds;
 		v.rec_games = gwm_recorded.games;
 		v.rec_trophies = gwm_recorded.trophies;
+		_Static_assert(GWM_RECENT_MAX <= GWM_WEB_RECENT_MAX, "the page's view holds every listed session");
 		for(int i = 0; i < gwm_recent.count; i++)
 		{
 			int64_t ago = gwm_now() - gwm_recent.rows[i].ended;
@@ -195,6 +201,10 @@ static void gwm_web_refresh(void)
 		}
 		v.recent_count = gwm_recent.count;
 	}
+	/* A journal read for the first time, then its sessions on their way to
+	 * the site: more than one batch of them still counts as loading. */
+	v.history = gwm_journal_progress(&gwm_state);
+	if(v.history < 0 && gwm_cfg.valid && gwm_file_size(GWM_SESSION_QUEUE) > GWM_BATCH_READ) v.history = 99;
 	v.welcome = !gwm_cfg.valid && !gwm_welcome_seen;
 	if(gwm_version_newer(gwm_latest, GWM_VERSION)) snprintf(v.latest, sizeof(v.latest), "%s", gwm_latest);
 	v.popups = gwm_cfg.popups;
@@ -355,6 +365,10 @@ static void gwm_update_news(void)
 static int gwm_game_loaded = 0;
 static int gwm_playtimes_done = 0;
 
+/* Set by a pass that left more to send, or sent sessions the server has
+ * yet to count. */
+static int gwm_pass_again = 0;
+
 static void gwm_net_pass(void)
 {
 	int was_synced = gwm_clock_synced;
@@ -426,8 +440,14 @@ static void gwm_net_pass(void)
 	 * duplicate. */
 	if(!gwm_clock_synced) return;
 
-	gwm_upload_sessions(&gwm_cfg);
+	/* A backlog (a first run, or weeks without the tracker) goes out batch
+	 * after batch, and the next pass comes soon: it brings what the server
+	 * now counts, and takes the trophies still waiting. */
+	int batches = 0, sent;
+	while((sent = gwm_upload_sessions(&gwm_cfg)) == 200 && gwm_file_size(GWM_SESSION_QUEUE) > 0 &&
+	      ++batches < GWM_BACKLOG_BATCHES);
 	gwm_upload_trophies(&gwm_cfg);
+	gwm_pass_again = sent == 200 || gwm_file_size(GWM_TROPHY_QUEUE) > 0;
 
 	/* The console's own counters, once per run, when the journal is read to
 	 * its end, every session it gave has gone out and no game is loaded
@@ -569,9 +589,9 @@ int main(void)
 		return 1;
 	}
 
+	gwm_recent_load();
 	gwm_config_refresh(1);
 	gwm_state_load(&gwm_state);
-	gwm_recent_load();
 	gwm_session_init(&gwm_sess);
 	for(int i = 0; i < GWM_COOP_MAX; i++) gwm_session_init(&gwm_coop[i]);
 
@@ -609,9 +629,10 @@ int main(void)
 
 		if(gwm_cfg.valid && (heartbeat_due || now >= next_heartbeat || now < next_heartbeat - GWM_HEARTBEAT_SEC))
 		{
+			gwm_pass_again = 0;
 			gwm_net_pass();
 			heartbeat_due = 0;
-			next_heartbeat = gwm_now_raw() + GWM_HEARTBEAT_SEC;
+			next_heartbeat = gwm_now_raw() + (gwm_pass_again ? GWM_BACKLOG_SEC : GWM_HEARTBEAT_SEC);
 		}
 
 		gwm_write_status();

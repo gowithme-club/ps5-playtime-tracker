@@ -30,6 +30,20 @@ int main(void)
 	CHECK(!gwm_recent_add(&r, "Zero", 0, 9000));
 	CHECK(!gwm_recent_add(&r, "Undated", 600, 0));
 
+	/* Local co-op: every player's row of one game, seconds apart, is one
+	 * line, the longest; the same game an hour later is another. */
+	memset(&r, 0, sizeof(r));
+	CHECK(gwm_recent_add(&r, "It Takes Two", 3600, 5000));
+	CHECK(!gwm_recent_add(&r, "It Takes Two", 3590, 5001));
+	CHECK(gwm_recent_add(&r, "It Takes Two", 3650, 4990));
+	CHECK(r.count == 1 && r.rows[0].seconds == 3650);
+	CHECK(gwm_recent_add(&r, "It Takes Two", 600, 9000));
+	CHECK(r.count == 2);
+
+	/* The key's mark tells two links apart and is not the key. */
+	CHECK(gwm_recent_mark("abc") != gwm_recent_mark("abd"));
+	CHECK(gwm_recent_mark("abc") == gwm_recent_mark("abc"));
+
 	/* From the server's answer. */
 	memset(&r, 0, sizeof(r));
 	CHECK(gwm_recent_take(&r, "{\"accepted\":2,\"sessions\":["

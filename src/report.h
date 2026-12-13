@@ -22,23 +22,27 @@
 #include "json.h"
 
 /* The newest of a file, at most this much. */
-#define GWM_REPORT_FILE_MAX (256 * 1024)
+#define GWM_REPORT_FILE_MAX (128 * 1024)
 #define GWM_REPORT_CODE_MAX 12
-/* The server stores the report and raises its alert before it answers. */
-#define GWM_REPORT_TIMEOUT_SEC 60
+/* The server stores the report and raises its alert before it answers. The
+ * poll loop waits meanwhile, so the whole request has its own limit. */
+#define GWM_REPORT_TIMEOUT_SEC 15
+#define GWM_REPORT_TOTAL_SEC   45
 
-/* `text` as a JSON string. Stops early rather than overrun: what is written
- * is always a whole string. */
+/* `text` as a JSON string. Stops early rather than overrun, between
+ * characters: what is written is always a whole string. */
 static char *gwm_report_text(char *dst, const char *end, const char *text, size_t len)
 {
 	static const char hex[] = "0123456789abcdef";
 
 	if(end - dst < 2) return dst;
 	*dst++ = '"';
-	for(size_t i = 0; i < len && end - dst > 8; i++)
+	for(size_t i = 0; i < len; i++)
 	{
 		unsigned char c = (unsigned char)text[i];
 
+		/* Room is checked where a character starts; its other bytes follow. */
+		if((c & 0xC0) != 0x80 && end - dst <= 12) break;
 		if(c == '"' || c == '\\') { *dst++ = '\\'; *dst++ = (char)c; }
 		else if(c == '\n')        { *dst++ = '\\'; *dst++ = 'n'; }
 		else if(c == '\t')        { *dst++ = '\\'; *dst++ = 't'; }
@@ -54,10 +58,11 @@ static char *gwm_report_text(char *dst, const char *end, const char *text, size_
 	return dst;
 }
 
-/* One entry of "files"; `first` drops to 0 after the first one. */
+/* One entry of "files"; `first` drops to 0 after the first one. An entry
+ * with no room for its name and some text is left out whole. */
 static char *gwm_report_file(char *dst, const char *end, int *first, const char *name, const char *text, size_t len)
 {
-	if(!len) return dst;
+	if(!len || end - dst < (ptrdiff_t)strlen(name) + 64) return dst;
 	if(!*first) dst = gwm_lit(dst, end, ",");
 	*first = 0;
 	dst = gwm_lit(dst, end, "{");
@@ -214,8 +219,8 @@ static int gwm_report_send(const gwm_config_t *cfg, const char *facts, char *cod
 	p = gwm_lit(p, end, ",\"files\":[");
 	for(size_t i = 0; i < GWM_REPORT_FILES; i++)
 	{
-		/* Room for the files still to come is kept by the estimate above;
-		 * one that would not fit is cut, never the JSON around it. */
+		/* The estimate above leaves room for every file; one that still
+		 * does not fit is cut or left out, never the JSON around it. */
 		size_t n = gwm_report_read(gwm_report_files[i].path, file, GWM_REPORT_FILE_MAX, &text);
 		p = gwm_report_file(p, end - 1024, &first, gwm_report_files[i].name, text, n);
 	}
@@ -233,7 +238,7 @@ static int gwm_report_send(const gwm_config_t *cfg, const char *facts, char *cod
 	int status = GWM_HTTP_ERR_SEND;
 	if(p < end)
 		status = gwm_http_request_in(cfg, "/ingest/v1/report", body, (size_t)(p - body), cfg->valid ? cfg->token : NULL,
-		                             reply, sizeof(reply), GWM_REPORT_TIMEOUT_SEC);
+		                             reply, sizeof(reply), GWM_REPORT_TIMEOUT_SEC, GWM_REPORT_TOTAL_SEC);
 	free(body);
 
 	if(status == 200 && !gwm_report_code(reply, code, code_size)) status = GWM_HTTP_ERR_PARSE;

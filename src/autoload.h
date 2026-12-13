@@ -176,7 +176,7 @@ static int gwm_pldmgr_request(const char *path, const char *body, char *out, siz
 	                 "Content-Type: application/json\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n",
 	                 body ? "POST" : "GET", path, GWM_PLDMGR_PORT, body_len);
 
-	if(gwm_send_all(s, head, (size_t)n) < 0 || (body_len && gwm_send_all(s, body, body_len) < 0))
+	if(gwm_send_all(s, head, (size_t)n, 0) < 0 || (body_len && gwm_send_all(s, body, body_len, 0) < 0))
 	{
 		close(s);
 		return GWM_HTTP_ERR_SEND;

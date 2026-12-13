@@ -98,6 +98,10 @@ def state_for(q):
                  recorded={"seconds": 748800, "games": 5, "trophies": 121}, recent=recent)
     elif s == "bare":
         v.update(state="linked", syncAgo=-1, queued=0)
+    elif s == "history":
+        # A first run: linked a moment ago, the console's past play still on its way.
+        v.update(state="linked", syncAgo=5, queued=0, history=40,
+                 profileUrl="https://gowithme.club/" + nick, profileQr=real_qr("https://gowithme.club/" + nick))
     elif s == "update":
         v.update(state="linked", syncAgo=40, queued=0, latest="1.3.1",
                  profileUrl="https://gowithme.club/" + nick, profileQr=real_qr("https://gowithme.club/" + nick),
@@ -116,7 +120,7 @@ def state_for(q):
     return v
 
 
-STATES = ["welcome", "code", "stopped", "connecting", "linked", "late", "bare", "update", "claim", "claiming", "offline", "down"]
+STATES = ["welcome", "code", "stopped", "connecting", "linked", "late", "bare", "history", "update", "claim", "claiming", "offline", "down"]
 
 
 def frame(query):

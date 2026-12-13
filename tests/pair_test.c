@@ -10,6 +10,7 @@ int main(void)
 
 	memset(&p, 0, sizeof(p));
 	CHECK(gwm_pair_parse_start("{\"code\":\"042917\",\"secret\":\"s3cr3t-_x\",\"expiresAt\":\"2026-10-07T18:10:00.000Z\",\"interval\":5}", &p));
+	CHECK(p.code_until == 1791396600); /* 2026-10-07T18:10:00Z */
 	CHECK_STR(p.code, "042917");
 	CHECK_STR(p.secret, "s3cr3t-_x");
 	CHECK(p.interval == 5);

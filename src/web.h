@@ -12,7 +12,8 @@
  *   GET  /                 assets/page.html, which draws everything from /state
  *   GET  /icon.png         the tile icon, for the page header
  *   GET  /state            the current state as JSON, with "latest" when a
- *                          newer payload is out (the header says so)
+ *                          newer payload is out (the header says so) and
+ *                          "history" while the play history is being read
  *   GET  /help             the Help screen's QR codes
  *   POST /pair             a new pairing window once the old one ran out (pair.h)
  *   POST /report           the Help screen's "Send a report" (report.h); /state
@@ -164,6 +165,7 @@ typedef struct
 		int64_t seconds, ago;
 	} recent[GWM_WEB_RECENT_MAX];
 	int     recent_count;
+	int     history;        /* percent of the play history read so far, -1 when all of it is */
 	int     welcome;        /* open on the welcome screen */
 	char    latest[16];     /* a newer payload release, "" if none */
 	int     popups;         /* routine notifications on (config.h) */
@@ -259,6 +261,11 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 		}
 		p = gwm_lit(p, end, "]");
 	}
+	if(v->history >= 0)
+	{
+		p = gwm_lit(p, end, ",\"history\":");
+		p = gwm_i64(p, end, v->history);
+	}
 	if(v->welcome) p = gwm_lit(p, end, ",\"welcome\":true");
 	if(v->latest[0])
 	{
@@ -311,7 +318,7 @@ static size_t gwm_web_help_json(char *out, size_t size)
 
 static pthread_mutex_t gwm_web_lock = PTHREAD_MUTEX_INITIALIZER;
 static gwm_web_view_t gwm_web_view = { .state = "connecting", .code_left = -1, .sync_ago = -1, .rec_seconds = -1,
-                                       .rec_games = -1, .rec_trophies = -1, .popups = 1 };
+                                       .rec_games = -1, .rec_trophies = -1, .history = -1, .popups = 1 };
 static int gwm_web_pair_flag = 0;
 static int gwm_web_welcome_flag = 0;
 /* The switch's last press, 1 or 0, until the loop takes it; -1 none. */

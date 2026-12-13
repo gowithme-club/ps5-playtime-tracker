@@ -39,8 +39,11 @@
 
 #define GWM_SESSION_QUEUE  GWM_DATA_DIR "/sessions.jsonl"
 
-/* A session batch. The server's limits (500 rows, 1 MB) are far higher. */
+/* A session batch. The server's limits (500 rows, 1 MB) are far higher, but
+ * its answer names every row it took and has to fit gwm_batch_reply whole:
+ * the notifications and the page's list are read from it. */
 #define GWM_BATCH_READ (32 * 1024)
+#define GWM_BATCH_ROWS 20
 
 /* Trophies per pass: the first run may find dozens, and the poll loop is
  * single-threaded. The rest go in later passes. */
@@ -138,6 +141,16 @@ static int gwm_upload_sessions(const gwm_config_t *cfg)
 {
 	size_t len = gwm_queue_read(GWM_SESSION_QUEUE, gwm_batch_lines, sizeof(gwm_batch_lines));
 	if(!len) return 0;
+
+	/* The first GWM_BATCH_ROWS lines; the rest stay queued. */
+	int lines = 0;
+	for(size_t i = 0; i < len; i++)
+		if(gwm_batch_lines[i] == '\n' && ++lines == GWM_BATCH_ROWS)
+		{
+			len = i + 1;
+			gwm_batch_lines[len] = 0;
+			break;
+		}
 
 	gwm_batch_fix_times(gwm_batch_lines, len);
 

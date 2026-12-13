@@ -28,6 +28,18 @@ int main(void)
 	*p = 0;
 	CHECK_STR(out, "{\"name\":\"log.txt\",\"text\":\"one\\n\"},{\"name\":\"state.txt\",\"text\":\"x\"}");
 
+	/* No room: an entry is left out whole, and a text is cut between
+	 * characters with its quote in place. */
+	char tight[96];
+	first = 1;
+	p = gwm_report_file(tight, tight + 40, &first, "log.txt", "one\n", 4);
+	CHECK(p == tight && first == 1);
+	p = gwm_report_text(tight, tight + 24, "\xd0\xb8\xd0\xb3\xd1\x80\xd0\xb0 \xd0\xb8\xd0\xb3\xd1\x80\xd0\xb0 \xd0\xb8\xd0\xb3\xd1\x80\xd0\xb0", 26);
+	*p = 0;
+	CHECK(p <= tight + 24 && tight[0] == '"' && p[-1] == '"');
+	for(char *c = tight + 1; c < p - 1; c++)
+		if(((unsigned char)*c & 0xE0) == 0xC0) { CHECK(c + 1 < p - 1 && ((unsigned char)c[1] & 0xC0) == 0x80); c++; }
+
 	/* A file cut at its head starts at a whole line. */
 	CHECK(gwm_report_line_start("tail of a line\nnext\n", 20) == 15);
 	CHECK(gwm_report_line_start("no break", 8) == 0);

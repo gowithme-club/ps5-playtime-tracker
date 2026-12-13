@@ -35,6 +35,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "isotime.h"
 #include "json.h"
 #include "record.h"
 
@@ -50,7 +51,7 @@
 #define GWM_PAIR_NUDGE_AFTER_SEC 120
 #define GWM_PAIR_RETRY_SEC       60
 #define GWM_PAIR_WINDOW_SEC      (20 * 60)
-/* How long the server keeps a code. */
+/* How long the server keeps a code, when its answer does not say. */
 #define GWM_PAIR_CODE_SEC        (10 * 60)
 
 typedef struct
@@ -62,8 +63,10 @@ typedef struct
 	int64_t next_poll;
 	int64_t next_toast;
 	int64_t next_start;
-	/* When the code on show runs out. */
+	/* When the code on show runs out: in raw time, and as the server said
+	 * it (0 if it did not). */
 	int64_t code_end;
+	int64_t code_until;
 	/* No new codes after this; 0 until the first code arrives. */
 	int64_t window_end;
 	/* No more pairing in this run. */
@@ -91,6 +94,16 @@ static int gwm_pair_parse_start(const char *body, gwm_pair_t *p)
 
 	p->interval = (gwm_json_get_i64(body, "interval", &interval) && interval >= 2 && interval <= 60)
 		? (int)interval : 5;
+
+	/* The code's own end, on the server's clock. */
+	char until[GWM_ISO_LEN + 8];
+	p->code_until = 0;
+	if(gwm_json_get_str(body, "expiresAt", until, sizeof(until)) && strlen(until) >= 19)
+	{
+		until[19] = 'Z';
+		until[20] = 0;
+		if(!gwm_iso_to_unix(until, &p->code_until)) p->code_until = 0;
+	}
 	return 1;
 }
 
@@ -190,7 +203,9 @@ static int gwm_pair_tick(gwm_pair_t *p, const gwm_config_t *cfg, const char *pro
 		gwm_log("pairing: code %s", p->code);
 		if(!p->window_end) p->window_end = now + GWM_PAIR_WINDOW_SEC;
 		p->active = 1;
-		p->code_end = now + GWM_PAIR_CODE_SEC;
+		/* The answer has just set the clock offset (http.h). */
+		int64_t left = p->code_until ? p->code_until - gwm_now() : GWM_PAIR_CODE_SEC;
+		p->code_end = now + (left > 0 && left <= 3600 ? left : GWM_PAIR_CODE_SEC);
 		p->next_poll = now + p->interval;
 		p->next_toast = now;
 	}
