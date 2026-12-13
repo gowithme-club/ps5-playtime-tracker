@@ -7,15 +7,18 @@ Open the address it prints: the page sits in a 1540x700 frame, the console
 browser's window, scaled to fit, with links to every state (welcome, code,
 stopped, connecting, linked, late, bare, offline, down; add &nick=Name for
 linked, &lang=de for another language, as the console's browser would report
-it). /page is the page alone. The QR codes are stand-ins: they only fill the
-space. The page asks /state without its query, so the state is read from
+it). /page is the page alone. The profile's QR code is a real one, made by
+the payload's own encoder (needs cc); the pairing codes are stand-ins that
+only fill the space. The page asks /state without its query, so the state is read from
 Referer."""
 
 import calendar
 import json
 import time
 import os
+import subprocess
 import sys
+import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
@@ -44,6 +47,38 @@ def fake_qr(n=29):
     return rows
 
 
+QR_SOURCE = r"""
+#include <stdio.h>
+#include "qrcodegen.h"
+int main(int argc, char **argv)
+{
+	uint8_t qr[qrcodegen_BUFFER_LEN_MAX], tmp[qrcodegen_BUFFER_LEN_MAX];
+	if(argc < 2 || !qrcodegen_encodeText(argv[1], tmp, qr, qrcodegen_Ecc_MEDIUM, 1, 40, qrcodegen_Mask_AUTO, 1)) return 1;
+	int size = qrcodegen_getSize(qr);
+	for(int y = 0; y < size; y++, putchar('\n'))
+		for(int x = 0; x < size; x++) putchar(qrcodegen_getModule(qr, x, y) ? '1' : '0');
+	return 0;
+}
+"""
+QR_CACHE = {}
+
+
+def real_qr(text):
+    # The code the payload itself would draw for this text (src/web.h), so a
+    # screenshot's code opens the page it names. Without a compiler, a stand-in.
+    if text not in QR_CACHE:
+        lib = os.path.join(ROOT, "third_party", "qrcodegen")
+        tool = os.path.join(tempfile.gettempdir(), "gwm-page-preview-qr")
+        try:
+            if not os.path.exists(tool):
+                subprocess.run(["cc", "-O1", "-I" + lib, "-o", tool, "-x", "c", "-", "-x", "none",
+                                os.path.join(lib, "qrcodegen.c")], input=QR_SOURCE.encode(), check=True)
+            QR_CACHE[text] = subprocess.run([tool, text], capture_output=True, check=True).stdout.decode().split()
+        except (OSError, subprocess.CalledProcessError):
+            QR_CACHE[text] = fake_qr(33)
+    return QR_CACHE[text]
+
+
 def state_for(q):
     s = q.get("state", ["code"])[0]
     nick = q.get("nick", ["Example"])[0]
@@ -59,13 +94,13 @@ def state_for(q):
             v.update(welcome=True)
     elif s in ("linked", "late"):
         v.update(state="linked", syncAgo=40 if s == "linked" else 900, queued=0 if s == "linked" else 12,
-                 profileUrl="https://gowithme.club/" + nick, profileQr=fake_qr(33),
+                 profileUrl="https://gowithme.club/" + nick, profileQr=real_qr("https://gowithme.club/" + nick),
                  recorded={"seconds": 748800, "games": 5, "trophies": 121}, recent=recent)
     elif s == "bare":
         v.update(state="linked", syncAgo=-1, queued=0)
     elif s == "update":
         v.update(state="linked", syncAgo=40, queued=0, latest="1.3.1",
-                 profileUrl="https://gowithme.club/" + nick, profileQr=fake_qr(33),
+                 profileUrl="https://gowithme.club/" + nick, profileQr=real_qr("https://gowithme.club/" + nick),
                  recorded={"seconds": 748800, "games": 5, "trophies": 121}, recent=recent)
     elif s in ("claim", "claiming"):
         v.update(state="claim", profile=q.get("profile", ["Mira"])[0], syncAgo=20, queued=0,
