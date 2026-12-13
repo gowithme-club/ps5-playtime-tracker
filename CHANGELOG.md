@@ -8,6 +8,7 @@
 - Added a Settings screen to the tile, with Notifications and Autoload.
 - Added the latest sessions sent to the tile.
 - Added a Help screen to the tile, with QR codes for Telegram, Discord and GitHub.
+- Added Send a report to the Help screen: the tracker's logs go to support, and you get a code to quote.
 - Added the time left before the pairing code changes.
 - Changed the tile's screens to match the Switch and PS3 trackers.
 - Changed the tile's icon.

@@ -15,6 +15,8 @@
  *                          newer payload is out (the header says so)
  *   GET  /help             the Help screen's QR codes
  *   POST /pair             a new pairing window once the old one ran out (pair.h)
+ *   POST /report           the Help screen's "Send a report" (report.h); /state
+ *                          then says how it goes
  *   POST /welcome          the welcome screen was read; it is not shown again
  *   POST /popups?on=1|0    the settings' switch for routine notifications (log.h)
  *   POST /autoload?on=1|0  the settings' switch for starting with the console
@@ -37,7 +39,7 @@
  * It runs in its own thread with one connection at a time. The main loop
  * publishes a copy of what the page shows (gwm_web_publish) and reads the
  * page's requests (gwm_web_pair_wanted, gwm_web_welcome_read,
- * gwm_web_popups_wanted, gwm_web_autoload_wanted) and whether it is open (gwm_web_opened,
+ * gwm_web_popups_wanted, gwm_web_autoload_wanted, gwm_web_report_wanted) and whether it is open (gwm_web_opened,
  * gwm_web_open: the page asks for /state every 3 s); the thread copies that
  * view under a lock and builds the JSON from the copy, so the loop stays the
  * single owner of everything else, the config included. A switch the loop
@@ -189,6 +191,10 @@ typedef struct
 	/* Whether Payload Manager's autoload is there to switch, and whether
 	 * the tracker is on its list (autoload.h). */
 	int     autoload_known, autoload;
+	/* The report asked for on the Help screen (report.h): "" none,
+	 * "sending", "sent" with the code to quote, "failed". */
+	char    report[8];
+	char    report_code[12];
 } gwm_web_view_t;
 
 /* The QR code for text as rows of 0 and 1, the way the page draws it. */
@@ -283,6 +289,17 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 	}
 	p = gwm_lit(p, end, v->popups ? ",\"popups\":true" : ",\"popups\":false");
 	if(v->autoload_known) p = gwm_lit(p, end, v->autoload ? ",\"autoload\":true" : ",\"autoload\":false");
+	if(v->report[0])
+	{
+		p = gwm_lit(p, end, ",\"report\":{");
+		p = gwm_json_kv(p, end, "state", v->report);
+		if(v->report_code[0])
+		{
+			p = gwm_lit(p, end, ",");
+			p = gwm_json_kv(p, end, "code", v->report_code);
+		}
+		p = gwm_lit(p, end, "}");
+	}
 	p = gwm_lit(p, end, "}");
 	return (size_t)(p - out) < size - 1 ? (size_t)(p - out) : 0;
 }
@@ -323,6 +340,11 @@ static int gwm_web_welcome_flag = 0;
 static int gwm_web_popups_req = -1;
 static int gwm_web_autoload_req = -1;
 static int gwm_web_opened_flag = 0;
+/* The report: asked for, and how it went. The loop's view does not carry
+ * it, so a refresh never wipes it. */
+static int gwm_web_report_flag = 0;
+static char gwm_web_report_state[8] = "";
+static char gwm_web_report_code[12] = "";
 /* Raw time of the page's last /state request. */
 static int64_t gwm_web_seen_at = 0;
 
@@ -365,6 +387,21 @@ static int gwm_web_popups_wanted(void)
 static int gwm_web_autoload_wanted(void)
 {
 	return __atomic_exchange_n(&gwm_web_autoload_req, -1, __ATOMIC_ACQ_REL);
+}
+
+/* 1 once per press of "Send a report". */
+static int gwm_web_report_wanted(void)
+{
+	return __atomic_exchange_n(&gwm_web_report_flag, 0, __ATOMIC_ACQ_REL);
+}
+
+/* How the report went: its code, or NULL if it was not taken. */
+static void gwm_web_report_done(const char *code)
+{
+	pthread_mutex_lock(&gwm_web_lock);
+	snprintf(gwm_web_report_state, sizeof(gwm_web_report_state), "%s", code ? "sent" : "failed");
+	snprintf(gwm_web_report_code, sizeof(gwm_web_report_code), "%s", code ? code : "");
+	pthread_mutex_unlock(&gwm_web_lock);
 }
 
 /* 1 once the welcome screen's button was pressed. */
@@ -436,6 +473,11 @@ static void gwm_web_serve(int s)
 
 		pthread_mutex_lock(&gwm_web_lock);
 		v = gwm_web_view;
+		/* A page opened anew starts without the last report's outcome. */
+		if(strstr(query, "first=1") && strcmp(gwm_web_report_state, "sending"))
+			gwm_web_report_state[0] = gwm_web_report_code[0] = 0;
+		snprintf(v.report, sizeof(v.report), "%s", gwm_web_report_state);
+		snprintf(v.report_code, sizeof(v.report_code), "%s", gwm_web_report_code);
 		pthread_mutex_unlock(&gwm_web_lock);
 
 		size_t n = gwm_web_state_json(json, sizeof(json), &v, gwm_web_lang(query));
@@ -453,6 +495,18 @@ static void gwm_web_serve(int s)
 	else if(!strcmp(method, "POST") && !strcmp(path, "/pair"))
 	{
 		__atomic_store_n(&gwm_web_pair_flag, 1, __ATOMIC_RELEASE);
+		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
+	}
+	else if(!strcmp(method, "POST") && !strcmp(path, "/report"))
+	{
+		pthread_mutex_lock(&gwm_web_lock);
+		if(strcmp(gwm_web_report_state, "sending"))
+		{
+			snprintf(gwm_web_report_state, sizeof(gwm_web_report_state), "sending");
+			gwm_web_report_code[0] = 0;
+			__atomic_store_n(&gwm_web_report_flag, 1, __ATOMIC_RELEASE);
+		}
+		pthread_mutex_unlock(&gwm_web_lock);
 		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
 	}
 	else if(!strcmp(method, "POST") && !strcmp(path, "/welcome"))

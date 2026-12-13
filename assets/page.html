@@ -374,8 +374,16 @@ h1 { margin: 0; font-size: var(--t-title); font-weight: 700; line-height: 1.15; 
     <div class="help">
       <div class="cell"><div class="qr-well contact wait" id="qrTelegram"></div><p class="name"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="M17 7.3 5.6 11.7c-.8.3-.8.8 0 1l2.9.9 1.1 3.5c.1.4.3.5.6.5.3 0 .4-.1.6-.3l1.5-1.4 3 2.2c.6.3 1 .2 1.1-.5l2-9.4c.2-.8-.3-1.2-.9-.9z"/></svg>Telegram</p><p class="caption" dir="ltr">@gowithme_club_support</p></div>
       <div class="cell"><div class="qr-well contact wait" id="qrDiscord"></div><p class="name"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#5865f2"/><path fill="#fff" d="M16.9 8.1a12 12 0 0 0-3-.9l-.4.8a11 11 0 0 0-3.1 0l-.4-.8a12 12 0 0 0-3 .9C5.1 11 4.6 13.8 4.8 16.6a12 12 0 0 0 3.6 1.8l.8-1.2-1.2-.6.3-.2a8.6 8.6 0 0 0 7.4 0l.3.2-1.2.6.8 1.2a12 12 0 0 0 3.6-1.8c.3-3.2-.5-6-2.3-8.5zM9.7 14.9c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5zm4.6 0c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5z"/></svg>Discord</p><p class="caption" id="supportChannel"></p></div>
-      <div class="cell"><div class="qr-well contact wait" id="qrGithub"></div><p class="name"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#f2f3f4" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>GitHub</p><p class="caption" id="openSource"></p></div>
+      <div class="cell"><div class="qr-well contact wait" id="qrGithub"></div><p class="name"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#f2f3f4" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>GitHub</p><p class="caption" dir="ltr">gowithme-club/ps5-playtime-tracker</p></div>
     </div>
+  </section>
+</main>
+<main class="screen" id="sReport" hidden>
+  <section class="main">
+    <h1 id="reportTitle"></h1>
+    <p class="lead wide" id="reportLead"></p>
+    <div class="code" id="reportCode" hidden></div>
+    <p class="caption timer" id="reportNote"></p>
   </section>
 </main>
 <main class="screen" id="sSettings" hidden>
@@ -393,7 +401,9 @@ h1 { margin: 0; font-size: var(--t-title); font-weight: 700; line-height: 1.15; 
   <div class="acts">
     <button class="btn" id="bHelp" type="button" hidden></button>
     <button class="btn" id="bSettings" type="button" hidden></button>
+    <button class="btn" id="bReport" type="button" hidden></button>
     <button class="btn" id="bBack" type="button" hidden></button>
+    <button class="btn primary" id="bRetry" type="button" hidden></button>
     <button class="btn primary" id="bShowCode" type="button" hidden></button>
     <button class="btn primary" id="bNext" type="button" hidden></button>
     <button class="btn primary" id="bLink" type="button" hidden></button>
@@ -460,9 +470,15 @@ var STRINGS = {
     help: "Help",
     helpLead: "A question, or something isn't working? Write to us.",
     supportChannel: "The #support channel",
-    openSource: "Open source",
     notCounted: "Nothing is recorded while it is off.",
-    kept: "Your games are still recorded and go up once the connection is back."
+    kept: "Your games are still recorded and go up once the connection is back.",
+    sendReport: "Send a report",
+    sendingReport: "Sending the report…",
+    reportSent: "Report sent",
+    reportCode: "Send this code to support.",
+    reportFailed: "The report wasn't sent",
+    reportContents: "The report holds the tracker's logs and details about the console.",
+    tryAgain: "Try again"
   },
   ru: {
     helloGo: "Привязать PS5",
@@ -518,9 +534,15 @@ var STRINGS = {
     help: "Помощь",
     helpLead: "Вопрос или что-то не работает? Напишите нам.",
     supportChannel: "Канал #support",
-    openSource: "Открытый код",
     notCounted: "Пока он не запущен, игры не записываются.",
-    kept: "Игры всё равно записываются и уйдут на сайт, когда связь вернётся."
+    kept: "Игры всё равно записываются и уйдут на сайт, когда связь вернётся.",
+    sendReport: "Отправить отчёт",
+    sendingReport: "Отправляем отчёт…",
+    reportSent: "Отчёт отправлен",
+    reportCode: "Отправьте этот код в поддержку.",
+    reportFailed: "Отчёт не отправлен",
+    reportContents: "В отчёте логи трекера и сведения о консоли.",
+    tryAgain: "Повторить"
   },
   ja: {
     helloGo: "このPS5をリンクする",
@@ -576,9 +598,15 @@ var STRINGS = {
     help: "ヘルプ",
     helpLead: "ご質問や\u200b不具合が\u200bあれば、\u200bご連絡ください。",
     supportChannel: "#supportチャンネル",
-    openSource: "オープンソース",
     notCounted: "起動していない間は、\u200bゲームは\u200b記録されません。",
-    kept: "プレイは\u200b引き続き\u200b記録され、\u200b接続が\u200b戻ると\u200b送信されます。"
+    kept: "プレイは\u200b引き続き\u200b記録され、\u200b接続が\u200b戻ると\u200b送信されます。",
+    sendReport: "レポートを送信",
+    sendingReport: "レポートを送信中…",
+    reportSent: "レポートを送信しました",
+    reportCode: "このコードを\u200bサポートに\u200b送ってください。",
+    reportFailed: "レポートを送信できませんでした",
+    reportContents: "レポートには\u200bトラッカーの\u200bログと\u200b本体の情報が\u200b含まれます。",
+    tryAgain: "再試行"
   },
   fr: {
     helloGo: "Associer cette PS5",
@@ -634,9 +662,15 @@ var STRINGS = {
     help: "Aide",
     helpLead: "Une question, ou quelque chose ne marche pas ? Écrivez-nous.",
     supportChannel: "Canal #support",
-    openSource: "Open source",
     notCounted: "Tant qu’il n’est pas lancé, rien n’est enregistré.",
-    kept: "Vos parties sont toujours enregistrées et seront envoyées dès que la connexion reviendra."
+    kept: "Vos parties sont toujours enregistrées et seront envoyées dès que la connexion reviendra.",
+    sendReport: "Envoyer un rapport",
+    sendingReport: "Envoi du rapport…",
+    reportSent: "Rapport envoyé",
+    reportCode: "Envoyez ce code à l’assistance.",
+    reportFailed: "Le rapport n’a pas été envoyé",
+    reportContents: "Le rapport contient les journaux du suivi et des informations sur la console.",
+    tryAgain: "Réessayer"
   },
   es: {
     helloGo: "Vincular esta PS5",
@@ -692,9 +726,15 @@ var STRINGS = {
     help: "Ayuda",
     helpLead: "¿Tienes una pregunta o algo no funciona? Escríbenos.",
     supportChannel: "Canal #support",
-    openSource: "Código abierto",
     notCounted: "Mientras no esté en marcha, no se registra nada.",
-    kept: "Tus partidas se siguen registrando y se subirán cuando vuelva la conexión."
+    kept: "Tus partidas se siguen registrando y se subirán cuando vuelva la conexión.",
+    sendReport: "Enviar informe",
+    sendingReport: "Enviando el informe…",
+    reportSent: "Informe enviado",
+    reportCode: "Envía este código a soporte.",
+    reportFailed: "No se ha enviado el informe",
+    reportContents: "El informe incluye los registros del tracker y datos de la consola.",
+    tryAgain: "Reintentar"
   },
   de: {
     helloGo: "Diese PS5 verknüpfen",
@@ -750,9 +790,15 @@ var STRINGS = {
     help: "Hilfe",
     helpLead: "Eine Frage, oder funktioniert etwas nicht? Schreib uns.",
     supportChannel: "Kanal #support",
-    openSource: "Open Source",
     notCounted: "Solange er nicht läuft, wird nichts erfasst.",
-    kept: "Deine Spiele werden weiter aufgezeichnet und hochgeladen, sobald die Verbindung zurück ist."
+    kept: "Deine Spiele werden weiter aufgezeichnet und hochgeladen, sobald die Verbindung zurück ist.",
+    sendReport: "Bericht senden",
+    sendingReport: "Bericht wird gesendet …",
+    reportSent: "Bericht gesendet",
+    reportCode: "Schick diesen Code an den Support.",
+    reportFailed: "Bericht nicht gesendet",
+    reportContents: "Der Bericht enthält die Protokolle des Trackers und Angaben zur Konsole.",
+    tryAgain: "Erneut versuchen"
   },
   it: {
     helloGo: "Collega questa PS5",
@@ -808,9 +854,15 @@ var STRINGS = {
     help: "Aiuto",
     helpLead: "Hai una domanda o qualcosa non funziona? Scrivici.",
     supportChannel: "Canale #support",
-    openSource: "Open source",
     notCounted: "Finché non è in esecuzione, non viene registrato nulla.",
-    kept: "Le tue partite vengono comunque registrate e saranno inviate quando la connessione tornerà."
+    kept: "Le tue partite vengono comunque registrate e saranno inviate quando la connessione tornerà.",
+    sendReport: "Invia report",
+    sendingReport: "Invio del report…",
+    reportSent: "Report inviato",
+    reportCode: "Invia questo codice all’assistenza.",
+    reportFailed: "Report non inviato",
+    reportContents: "Il report contiene i log del tracker e i dati della console.",
+    tryAgain: "Riprova"
   },
   nl: {
     helloGo: "Deze PS5 koppelen",
@@ -866,9 +918,15 @@ var STRINGS = {
     help: "Help",
     helpLead: "Een vraag, of werkt er iets niet? Stuur ons een bericht.",
     supportChannel: "Kanaal #support",
-    openSource: "Open source",
     notCounted: "Zolang hij niet draait, wordt er niets vastgelegd.",
-    kept: "Je games worden nog steeds vastgelegd en gaan omhoog zodra de verbinding terug is."
+    kept: "Je games worden nog steeds vastgelegd en gaan omhoog zodra de verbinding terug is.",
+    sendReport: "Rapport versturen",
+    sendingReport: "Rapport wordt verstuurd…",
+    reportSent: "Rapport verstuurd",
+    reportCode: "Stuur deze code naar ondersteuning.",
+    reportFailed: "Rapport niet verstuurd",
+    reportContents: "Het rapport bevat de logboeken van de tracker en gegevens over de console.",
+    tryAgain: "Opnieuw proberen"
   },
   pt: {
     helloGo: "Vincular esta PS5",
@@ -924,9 +982,15 @@ var STRINGS = {
     help: "Ajuda",
     helpLead: "Tens alguma dúvida ou algo não funciona? Escreve-nos.",
     supportChannel: "Canal #support",
-    openSource: "Código aberto",
     notCounted: "Enquanto não estiver a funcionar, nada é registado.",
-    kept: "Os teus jogos continuam a ser registados e são enviados quando a ligação voltar."
+    kept: "Os teus jogos continuam a ser registados e são enviados quando a ligação voltar.",
+    sendReport: "Enviar relatório",
+    sendingReport: "A enviar o relatório…",
+    reportSent: "Relatório enviado",
+    reportCode: "Envia este código ao suporte.",
+    reportFailed: "O relatório não foi enviado",
+    reportContents: "O relatório contém os registos do rastreador e dados da consola.",
+    tryAgain: "Tentar novamente"
   },
   ko: {
     helloGo: "이\u00a0PS5 연결하기",
@@ -982,9 +1046,15 @@ var STRINGS = {
     help: "도움말",
     helpLead: "궁금한 점이 있거나 작동하지 않나요? 연락 주세요.",
     supportChannel: "#support 채널",
-    openSource: "오픈 소스",
     notCounted: "실행되지 않는 동안에는 게임이 기록되지 않습니다.",
-    kept: "플레이 기록은 계속 저장되며 연결이 돌아오면 올라갑니다."
+    kept: "플레이 기록은 계속 저장되며 연결이 돌아오면 올라갑니다.",
+    sendReport: "보고서 보내기",
+    sendingReport: "보고서를 보내는 중…",
+    reportSent: "보고서를 보냈습니다",
+    reportCode: "이 코드를 문의할 때 보내 주세요.",
+    reportFailed: "보고서를 보내지 못했습니다",
+    reportContents: "보고서에는 트래커 로그와 콘솔 정보가 들어 있습니다.",
+    tryAgain: "다시 시도"
   },
   "zh-Hant": {
     helloGo: "連結這台PS5",
@@ -1040,9 +1110,15 @@ var STRINGS = {
     help: "說明",
     helpLead: "有疑問，\u200b或是\u200b遇到問題嗎？\u200b請聯絡我們。",
     supportChannel: "#support頻道",
-    openSource: "開放原始碼",
     notCounted: "未執行時\u200b不會記錄\u200b遊戲。",
-    kept: "遊戲紀錄\u200b仍在\u200b保存，\u200b連線\u200b恢復後\u200b就會\u200b上傳。"
+    kept: "遊戲紀錄\u200b仍在\u200b保存，\u200b連線\u200b恢復後\u200b就會\u200b上傳。",
+    sendReport: "傳送報告",
+    sendingReport: "正在傳送報告…",
+    reportSent: "報告已傳送",
+    reportCode: "請將這組\u200b代碼\u200b傳給客服。",
+    reportFailed: "報告未能傳送",
+    reportContents: "報告包含\u200b追蹤器的記錄\u200b和主機資訊。",
+    tryAgain: "重試"
   },
   "zh-Hans": {
     helloGo: "关联这台PS5",
@@ -1098,9 +1174,15 @@ var STRINGS = {
     help: "帮助",
     helpLead: "有疑问，\u200b或者\u200b遇到问题？\u200b请联系我们。",
     supportChannel: "#support频道",
-    openSource: "开源",
     notCounted: "未运行时\u200b不会记录\u200b游戏。",
-    kept: "游戏记录\u200b仍在\u200b保存，\u200b连接\u200b恢复后\u200b就会\u200b上传。"
+    kept: "游戏记录\u200b仍在\u200b保存，\u200b连接\u200b恢复后\u200b就会\u200b上传。",
+    sendReport: "发送报告",
+    sendingReport: "正在发送报告…",
+    reportSent: "报告已发送",
+    reportCode: "请将这组\u200b代码\u200b发给客服。",
+    reportFailed: "报告未能发送",
+    reportContents: "报告包含\u200b追踪器的日志\u200b和主机信息。",
+    tryAgain: "重试"
   },
   fi: {
     helloGo: "Yhdistä PS5",
@@ -1156,9 +1238,15 @@ var STRINGS = {
     help: "Ohje",
     helpLead: "Kysyttävää, tai eikö jokin toimi? Kirjoita meille.",
     supportChannel: "Kanava #support",
-    openSource: "Avoin lähdekoodi",
     notCounted: "Kun se ei ole käynnissä, pelejä ei kirjata.",
-    kept: "Pelisi kirjataan silti ja lähetetään, kun yhteys palaa."
+    kept: "Pelisi kirjataan silti ja lähetetään, kun yhteys palaa.",
+    sendReport: "Lähetä raportti",
+    sendingReport: "Lähetetään raporttia…",
+    reportSent: "Raportti lähetetty",
+    reportCode: "Lähetä tämä koodi tukeen.",
+    reportFailed: "Raporttia ei lähetetty",
+    reportContents: "Raportissa on seurannan lokit ja tietoja konsolista.",
+    tryAgain: "Yritä uudelleen"
   },
   sv: {
     helloGo: "Länka PS5",
@@ -1214,9 +1302,15 @@ var STRINGS = {
     help: "Hjälp",
     helpLead: "Har du en fråga eller fungerar något inte? Skriv till oss.",
     supportChannel: "Kanalen #support",
-    openSource: "Öppen källkod",
     notCounted: "Så länge den inte körs registreras inga spel.",
-    kept: "Dina spel registreras ändå och skickas när anslutningen är tillbaka."
+    kept: "Dina spel registreras ändå och skickas när anslutningen är tillbaka.",
+    sendReport: "Skicka en rapport",
+    sendingReport: "Skickar rapporten…",
+    reportSent: "Rapporten har skickats",
+    reportCode: "Skicka den här koden till supporten.",
+    reportFailed: "Rapporten skickades inte",
+    reportContents: "Rapporten innehåller trackerns loggar och uppgifter om konsolen.",
+    tryAgain: "Försök igen"
   },
   da: {
     helloGo: "Tilknyt PS5",
@@ -1272,9 +1366,15 @@ var STRINGS = {
     help: "Hjælp",
     helpLead: "Har du et spørgsmål, eller virker noget ikke? Skriv til os.",
     supportChannel: "Kanalen #support",
-    openSource: "Open source",
     notCounted: "Så længe den ikke kører, registreres der ingen spil.",
-    kept: "Dine spil registreres stadig og sendes, når forbindelsen er tilbage."
+    kept: "Dine spil registreres stadig og sendes, når forbindelsen er tilbage.",
+    sendReport: "Send en rapport",
+    sendingReport: "Sender rapporten…",
+    reportSent: "Rapporten er sendt",
+    reportCode: "Send denne kode til support.",
+    reportFailed: "Rapporten blev ikke sendt",
+    reportContents: "Rapporten indeholder trackerens logfiler og oplysninger om konsollen.",
+    tryAgain: "Prøv igen"
   },
   nb: {
     helloGo: "Koble til PS5",
@@ -1330,9 +1430,15 @@ var STRINGS = {
     help: "Hjelp",
     helpLead: "Har du et spørsmål, eller fungerer noe ikke? Skriv til oss.",
     supportChannel: "Kanalen #support",
-    openSource: "Åpen kildekode",
     notCounted: "Så lenge den ikke kjører, lagres ingen spill.",
-    kept: "Spillene dine lagres fortsatt og sendes når forbindelsen er tilbake."
+    kept: "Spillene dine lagres fortsatt og sendes når forbindelsen er tilbake.",
+    sendReport: "Send en rapport",
+    sendingReport: "Sender rapporten…",
+    reportSent: "Rapporten er sendt",
+    reportCode: "Send denne koden til kundestøtte.",
+    reportFailed: "Rapporten ble ikke sendt",
+    reportContents: "Rapporten inneholder sporerens logger og opplysninger om konsollen.",
+    tryAgain: "Prøv igjen"
   },
   pl: {
     helloGo: "Połącz konsolę PS5",
@@ -1388,9 +1494,15 @@ var STRINGS = {
     help: "Pomoc",
     helpLead: "Masz pytanie albo coś nie działa? Napisz do nas.",
     supportChannel: "Kanał #support",
-    openSource: "Otwarty kod źródłowy",
     notCounted: "Dopóki nie działa, gry nie są zapisywane.",
-    kept: "Gry nadal są zapisywane i zostaną wysłane, gdy połączenie wróci."
+    kept: "Gry nadal są zapisywane i zostaną wysłane, gdy połączenie wróci.",
+    sendReport: "Wyślij raport",
+    sendingReport: "Wysyłanie raportu…",
+    reportSent: "Raport wysłany",
+    reportCode: "Wyślij ten kod do pomocy technicznej.",
+    reportFailed: "Raport nie został wysłany",
+    reportContents: "Raport zawiera logi trackera i informacje o konsoli.",
+    tryAgain: "Spróbuj ponownie"
   },
   "pt-BR": {
     helloGo: "Vincular este PS5",
@@ -1446,9 +1558,15 @@ var STRINGS = {
     help: "Ajuda",
     helpLead: "Tem alguma dúvida ou algo não está funcionando? Escreva para a gente.",
     supportChannel: "Canal #support",
-    openSource: "Código aberto",
     notCounted: "Enquanto ele não estiver em execução, nada é registrado.",
-    kept: "Seus jogos continuam sendo registrados e serão enviados quando a conexão voltar."
+    kept: "Seus jogos continuam sendo registrados e serão enviados quando a conexão voltar.",
+    sendReport: "Enviar relatório",
+    sendingReport: "Enviando o relatório…",
+    reportSent: "Relatório enviado",
+    reportCode: "Envie este código para o suporte.",
+    reportFailed: "O relatório não foi enviado",
+    reportContents: "O relatório contém os registros do rastreador e dados do console.",
+    tryAgain: "Tentar novamente"
   },
   tr: {
     helloGo: "Bu PS5'i ilişkilendir",
@@ -1504,9 +1622,15 @@ var STRINGS = {
     help: "Yardım",
     helpLead: "Bir sorunuz mu var ya da bir şey çalışmıyor mu? Bize yazın.",
     supportChannel: "#support kanalı",
-    openSource: "Açık kaynak",
     notCounted: "Çalışmadığı sürece oyunlar kaydedilmez.",
-    kept: "Oyunlarınız yine de kaydedilir ve bağlantı geri geldiğinde gönderilir."
+    kept: "Oyunlarınız yine de kaydedilir ve bağlantı geri geldiğinde gönderilir.",
+    sendReport: "Rapor gönder",
+    sendingReport: "Rapor gönderiliyor…",
+    reportSent: "Rapor gönderildi",
+    reportCode: "Bu kodu desteğe gönderin.",
+    reportFailed: "Rapor gönderilemedi",
+    reportContents: "Raporda izleyicinin günlükleri ve konsol bilgileri bulunur.",
+    tryAgain: "Tekrar dene"
   },
   cs: {
     helloGo: "Propojit konzoli PS5",
@@ -1562,9 +1686,15 @@ var STRINGS = {
     help: "Nápověda",
     helpLead: "Máš otázku, nebo něco nefunguje? Napiš nám.",
     supportChannel: "Kanál #support",
-    openSource: "Otevřený kód",
     notCounted: "Dokud neběží, hry se nezaznamenávají.",
-    kept: "Hry se dál zaznamenávají a odešlou se, až se spojení obnoví."
+    kept: "Hry se dál zaznamenávají a odešlou se, až se spojení obnoví.",
+    sendReport: "Odeslat hlášení",
+    sendingReport: "Odesíláme hlášení…",
+    reportSent: "Hlášení odesláno",
+    reportCode: "Pošlete tento kód podpoře.",
+    reportFailed: "Hlášení se neodeslalo",
+    reportContents: "Hlášení obsahuje protokoly trackeru a údaje o konzoli.",
+    tryAgain: "Zkusit znovu"
   },
   hu: {
     helloGo: "PS5 csatolása",
@@ -1620,9 +1750,15 @@ var STRINGS = {
     help: "Súgó",
     helpLead: "Kérdésed van, vagy valami nem működik? Írj nekünk.",
     supportChannel: "A #support csatorna",
-    openSource: "Nyílt forráskód",
     notCounted: "Amíg nem fut, a játékok nem kerülnek rögzítésre.",
-    kept: "A játékaidat továbbra is rögzíti, és elküldi, amint helyreáll a kapcsolat."
+    kept: "A játékaidat továbbra is rögzíti, és elküldi, amint helyreáll a kapcsolat.",
+    sendReport: "Jelentés küldése",
+    sendingReport: "Jelentés küldése…",
+    reportSent: "Jelentés elküldve",
+    reportCode: "Küldd el ezt a kódot a támogatásnak.",
+    reportFailed: "A jelentést nem sikerült elküldeni",
+    reportContents: "A jelentés a követő naplóit és a konzol adatait tartalmazza.",
+    tryAgain: "Újra"
   },
   el: {
     helloGo: "Σύνδεση αυτού του PS5",
@@ -1678,9 +1814,15 @@ var STRINGS = {
     help: "Βοήθεια",
     helpLead: "Έχετε απορία ή κάτι δεν λειτουργεί; Γράψτε μας.",
     supportChannel: "Το κανάλι #support",
-    openSource: "Ανοιχτός κώδικας",
     notCounted: "Όσο δεν είναι ενεργή, τα παιχνίδια δεν καταγράφονται.",
-    kept: "Τα παιχνίδια σας εξακολουθούν να καταγράφονται και θα σταλούν μόλις επανέλθει η σύνδεση."
+    kept: "Τα παιχνίδια σας εξακολουθούν να καταγράφονται και θα σταλούν μόλις επανέλθει η σύνδεση.",
+    sendReport: "Αποστολή αναφοράς",
+    sendingReport: "Αποστολή της αναφοράς…",
+    reportSent: "Η αναφορά στάλθηκε",
+    reportCode: "Στείλτε αυτόν τον κωδικό στην υποστήριξη.",
+    reportFailed: "Η αναφορά δεν στάλθηκε",
+    reportContents: "Η αναφορά περιέχει τα αρχεία καταγραφής του tracker και στοιχεία για την κονσόλα.",
+    tryAgain: "Δοκιμάστε ξανά"
   },
   ro: {
     helloGo: "Legare PS5",
@@ -1736,9 +1878,15 @@ var STRINGS = {
     help: "Ajutor",
     helpLead: "Ai o întrebare sau ceva nu funcționează? Scrie-ne.",
     supportChannel: "Canalul #support",
-    openSource: "Open source",
     notCounted: "Cât timp nu rulează, jocurile nu sunt înregistrate.",
-    kept: "Jocurile tale sunt înregistrate în continuare și vor fi trimise când revine conexiunea."
+    kept: "Jocurile tale sunt înregistrate în continuare și vor fi trimise când revine conexiunea.",
+    sendReport: "Trimite un raport",
+    sendingReport: "Se trimite raportul…",
+    reportSent: "Raport trimis",
+    reportCode: "Trimite acest cod echipei de asistență.",
+    reportFailed: "Raportul nu a fost trimis",
+    reportContents: "Raportul conține jurnalele trackerului și detalii despre consolă.",
+    tryAgain: "Încearcă din nou"
   },
   th: {
     helloGo: "เชื่อมโยง PS5\u00a0เครื่องนี้",
@@ -1794,9 +1942,15 @@ var STRINGS = {
     help: "ช่วยเหลือ",
     helpLead: "มีคำถามหรือมีบางอย่างไม่ทำงานใช่ไหม เขียนถึงเราได้เลย",
     supportChannel: "ช่อง #support",
-    openSource: "โอเพนซอร์ส",
     notCounted: "ขณะที่ไม่ได้ทำงาน จะไม่มีการบันทึกเกม",
-    kept: "เกมของคุณยังคงถูกบันทึก และจะส่งเมื่อการเชื่อมต่อกลับมา"
+    kept: "เกมของคุณยังคงถูกบันทึก และจะส่งเมื่อการเชื่อมต่อกลับมา",
+    sendReport: "ส่งรายงาน",
+    sendingReport: "กำลังส่งรายงาน…",
+    reportSent: "ส่งรายงานแล้ว",
+    reportCode: "ส่งรหัสนี้ให้ฝ่ายสนับสนุน",
+    reportFailed: "ส่งรายงานไม่สำเร็จ",
+    reportContents: "รายงานมีบันทึกของตัวติดตามและรายละเอียดของเครื่อง",
+    tryAgain: "ลองอีกครั้ง"
   },
   vi: {
     helloGo: "Liên kết PS5 này",
@@ -1852,9 +2006,15 @@ var STRINGS = {
     help: "Trợ giúp",
     helpLead: "Bạn có câu hỏi hoặc có gì đó không hoạt động? Hãy viết cho chúng tôi.",
     supportChannel: "Kênh #support",
-    openSource: "Mã nguồn mở",
     notCounted: "Khi chưa chạy, trò chơi không được ghi lại.",
-    kept: "Trò chơi của bạn vẫn được ghi lại và sẽ được gửi khi có kết nối trở lại."
+    kept: "Trò chơi của bạn vẫn được ghi lại và sẽ được gửi khi có kết nối trở lại.",
+    sendReport: "Gửi báo cáo",
+    sendingReport: "Đang gửi báo cáo…",
+    reportSent: "Đã gửi báo cáo",
+    reportCode: "Hãy gửi mã này cho bộ phận hỗ trợ.",
+    reportFailed: "Chưa gửi được báo cáo",
+    reportContents: "Báo cáo gồm nhật ký của trình theo dõi và thông tin về máy.",
+    tryAgain: "Thử lại"
   },
   id: {
     helloGo: "Tautkan PS5 ini",
@@ -1910,9 +2070,15 @@ var STRINGS = {
     help: "Bantuan",
     helpLead: "Ada pertanyaan, atau ada yang tidak berfungsi? Hubungi kami.",
     supportChannel: "Kanal #support",
-    openSource: "Sumber terbuka",
     notCounted: "Selama tidak berjalan, game tidak dicatat.",
-    kept: "Game Anda tetap dicatat dan akan dikirim saat koneksi kembali."
+    kept: "Game Anda tetap dicatat dan akan dikirim saat koneksi kembali.",
+    sendReport: "Kirim laporan",
+    sendingReport: "Mengirim laporan…",
+    reportSent: "Laporan terkirim",
+    reportCode: "Kirim kode ini ke dukungan.",
+    reportFailed: "Laporan tidak terkirim",
+    reportContents: "Laporan berisi log pelacak dan detail tentang konsol.",
+    tryAgain: "Coba lagi"
   },
   uk: {
     helloGo: "Прив’язати PS5",
@@ -1968,9 +2134,15 @@ var STRINGS = {
     help: "Допомога",
     helpLead: "Маєте запитання чи щось не працює? Напишіть нам.",
     supportChannel: "Канал #support",
-    openSource: "Відкритий код",
     notCounted: "Поки його не запущено, ігри не записуються.",
-    kept: "Ігри все одно записуються й потраплять на сайт, коли зв’язок повернеться."
+    kept: "Ігри все одно записуються й потраплять на сайт, коли зв’язок повернеться.",
+    sendReport: "Надіслати звіт",
+    sendingReport: "Надсилаємо звіт…",
+    reportSent: "Звіт надіслано",
+    reportCode: "Надішліть цей код у підтримку.",
+    reportFailed: "Звіт не надіслано",
+    reportContents: "У звіті журнали трекера та відомості про консоль.",
+    tryAgain: "Повторити"
   },
   ar: {
     helloGo: "ربط جهاز PS5",
@@ -2026,9 +2198,15 @@ var STRINGS = {
     help: "المساعدة",
     helpLead: "لديك سؤال أو هناك شيء لا يعمل؟ راسلنا.",
     supportChannel: "قناة #support",
-    openSource: "مفتوح المصدر",
     notCounted: "ما دام متوقفًا، لا تُسجَّل الألعاب.",
-    kept: "ما زالت ألعابك تُسجَّل وستُرسل عند عودة الاتصال."
+    kept: "ما زالت ألعابك تُسجَّل وستُرسل عند عودة الاتصال.",
+    sendReport: "إرسال تقرير",
+    sendingReport: "جارٍ إرسال التقرير…",
+    reportSent: "تم إرسال التقرير",
+    reportCode: "أرسل هذا الرمز إلى الدعم.",
+    reportFailed: "لم يُرسل التقرير",
+    reportContents: "يحتوي التقرير على سجلات المتتبّع وتفاصيل عن الجهاز.",
+    tryAgain: "إعادة المحاولة"
   }
 };
 var PLURAL_RULE = {"en": "one", "ru": "ru", "ja": "none", "fr": "fr", "es": "one", "de": "one", "it": "one", "nl": "one", "pt": "one", "ko": "none", "zh-Hant": "none", "zh-Hans": "none", "fi": "one", "sv": "one", "da": "one", "nb": "one", "pl": "pl", "pt-BR": "fr", "tr": "none", "cs": "cs", "hu": "none", "el": "one", "ro": "ro", "th": "none", "vi": "none", "id": "none", "uk": "ru", "ar": "ar"};
@@ -2233,10 +2411,10 @@ function tick() {
 setInterval(tick, 1000);
 
 // The screen a person moved to with the footer's buttons: "" for the one the
-// state draws, or steps, help, settings.
+// state draws, or steps, help, report, settings.
 var view = "", welcomed = false, last = null, shown = null, owner = "";
-var SCREENS = ["sWelcome", "sSteps", "stage", "sHelp", "sSettings"];
-var BUTTONS = ["bHelp", "bSettings", "bBack", "bShowCode", "bNext", "bLink", "bOpen"];
+var SCREENS = ["sWelcome", "sSteps", "stage", "sHelp", "sReport", "sSettings"];
+var BUTTONS = ["bHelp", "bSettings", "bReport", "bBack", "bRetry", "bShowCode", "bNext", "bLink", "bOpen"];
 
 function go(next) { view = next; render(shown || { state: "connecting" }); }
 
@@ -2261,6 +2439,7 @@ function render(s) {
   if (!welcome && view === "steps") view = "";
   var screen = welcome ? (view === "steps" ? "sSteps" : "sWelcome")
     : view === "help" ? "sHelp"
+    : view === "report" ? "sReport"
     : view === "settings" ? "sSettings"
     : "stage";
   SCREENS.forEach(function (id) { $(id).hidden = id !== screen; });
@@ -2268,7 +2447,18 @@ function render(s) {
   $("dots").hidden = !welcome;
   $("dot1").className = screen === "sWelcome" ? "on" : "";
   $("dot2").className = screen === "sSteps" ? "on" : "";
-  $("bBack").className = screen === "sSteps" ? "btn" : "btn primary";
+  // The report asked for on the Help screen (web.h /report): being sent,
+  // sent with the code to quote, or not taken.
+  var report = s.report ? s.report.state : "sending";
+  if (screen === "sReport") {
+    var sent = report === "sent";
+    text("reportTitle", sent ? T.reportSent : report === "failed" ? T.reportFailed : T.sendingReport);
+    text("reportLead", sent ? T.reportCode : report === "failed" ? T.offlineText : T.reportContents);
+    text("reportCode", sent ? s.report.code || "" : "");
+    text("reportNote", sent ? T.reportContents : "");
+  }
+  var retry = screen === "sReport" && report === "failed";
+  $("bBack").className = screen === "sSteps" || retry ? "btn" : "btn primary";
 
   $("popups").hidden = typeof s.popups !== "boolean";
   if (typeof s.popups === "boolean") setSwitch("popups", s.popups);
@@ -2278,7 +2468,9 @@ function render(s) {
 
   if (screen === "sWelcome") on.bNext = 1;
   else if (screen === "sSteps") on.bBack = on.bLink = 1;
-  else if (screen === "sHelp" || screen === "sSettings") on.bBack = 1;
+  else if (screen === "sHelp") on.bReport = on.bBack = 1;
+  else if (screen === "sReport") { on.bBack = report !== "sending"; on.bRetry = retry; }
+  else if (screen === "sSettings") on.bBack = 1;
   else {
     on.bHelp = 1;
     $("status").hidden = true;
@@ -2406,13 +2598,20 @@ flip("autoload", "/autoload");
 [["welcomeTitle", T.welcomeTitle], ["welcomeLead", T.welcomeLead], ["point1", T.pointBackground], ["point2", T.pointTrophies],
  ["point3", T.pointFree], ["stepsTitle", T.stepsTitle], ["step1", T.link], ["step1Text", T.step1Text], ["step2", T.step2],
  ["step2Text", T.step2Text], ["step3", T.step3], ["step3Text", T.step3Text], ["recentTitle", T.recentTitle],
- ["helpTitle", T.help], ["helpLead", T.helpLead], ["supportChannel", T.supportChannel], ["openSource", T.openSource],
+ ["helpTitle", T.help], ["helpLead", T.helpLead], ["supportChannel", T.supportChannel], ["bReport", T.sendReport], ["bRetry", T.tryAgain],
  ["settingsTitle", T.settings], ["popupsLabel", T.popups], ["autoloadLabel", T.autoload], ["bHelp", T.help],
  ["bSettings", T.settings], ["bBack", T.back], ["bShowCode", T.showCode], ["bNext", T.next], ["bLink", T.helloGo]
 ].forEach(function (p) { $(p[0]).textContent = p[1]; });
 
 $("bNext").addEventListener("click", function () { go("steps"); });
-$("bBack").addEventListener("click", function () { go(""); });
+$("bBack").addEventListener("click", function () { go(view === "report" ? "help" : ""); });
+function sendReport() {
+  if (shown) shown.report = { state: "sending" };
+  fetch("/report", { method: "POST" }).then(load, load);
+  go("report");
+}
+$("bReport").addEventListener("click", sendReport);
+$("bRetry").addEventListener("click", sendReport);
 $("bHelp").addEventListener("click", function () { loadContacts(); go("help"); });
 $("bSettings").addEventListener("click", function () { go("settings"); });
 $("bShowCode").addEventListener("click", askForCode);

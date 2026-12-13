@@ -23,6 +23,7 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 7532
 # The footer's notifications switch, as the payload keeps it.
 POPUPS = True
 AUTOLOAD = True
+REPORT = False
 
 
 def fake_qr(n=29):
@@ -69,6 +70,10 @@ def state_for(q):
             v.update(code="042137", qr=fake_qr())
     else:
         v.update(state=s)
+    # "Send a report" answers as &report= says: sent (the default), failed or sending.
+    if REPORT:
+        how = q.get("report", ["sent"])[0]
+        v.update(report={"state": how, "code": "K7MRX"} if how == "sent" else {"state": how})
     return v
 
 
@@ -131,8 +136,10 @@ class Handler(BaseHTTPRequestHandler):
             self.send(404, "text/plain", b"")
 
     def do_POST(self):
-        global POPUPS, AUTOLOAD
+        global POPUPS, AUTOLOAD, REPORT
         url = urlparse(self.path)
+        if url.path == "/report":
+            REPORT = True
         if url.path == "/popups":
             on = parse_qs(url.query).get("on", [""])[0]
             if on not in ("0", "1"):

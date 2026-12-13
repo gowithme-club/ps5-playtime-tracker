@@ -32,6 +32,7 @@
 #include "playtime.h"
 #include "queue.h"
 #include "recent.h"
+#include "report.h"
 #include "session.h"
 #include "state.h"
 #include "tile.h"
@@ -644,6 +645,22 @@ int main(void)
 
 			int autoload = gwm_web_autoload_wanted();
 			if(autoload >= 0) gwm_autoload_switch(autoload);
+
+			/* "Send a report" on the Help screen. */
+			if(gwm_web_report_wanted())
+			{
+				char code[GWM_REPORT_CODE_MAX], facts[256], *p = facts, *end = facts + sizeof(facts);
+
+				p = gwm_lit(p, end, "{");
+				p = gwm_json_kv(p, end, "firmware", gwm_console_firmware());
+				p = gwm_lit(p, end, ",");
+				p = gwm_json_kv(p, end, "language", gwm_lang_tags[gwm_lang]);
+				p = gwm_lit(p, end, ",");
+				p = gwm_json_kv(p, end, "signedIn", gwm_foreground);
+				p = gwm_lit(p, end, gwm_cfg.valid ? ",\"linked\":true}" : ",\"linked\":false}");
+				gwm_write_status();
+				gwm_web_report_done(gwm_report_send(&gwm_cfg, facts, code, sizeof(code)) == 200 ? code : NULL);
+			}
 
 			if(gwm_web_welcome_read() && !gwm_welcome_seen)
 			{

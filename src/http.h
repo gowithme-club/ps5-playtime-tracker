@@ -116,9 +116,9 @@ static int gwm_send_all(int s, const char *buf, size_t len)
 /* Sends the body and returns the HTTP status or GWM_HTTP_ERR_*. If out is
  * given, the response body goes there (cut to the buffer size). Headers are
  * always read in full, since Date comes from them. */
-static int gwm_http_request(const gwm_config_t *cfg, const char *path,
-                            const char *body, size_t body_len,
-                            const char *token, char *out, size_t out_size)
+static int gwm_http_request_in(const gwm_config_t *cfg, const char *path,
+                               const char *body, size_t body_len,
+                               const char *token, char *out, size_t out_size, int timeout_sec)
 {
 	struct addrinfo hints, *res = NULL;
 	char port[8];
@@ -136,7 +136,7 @@ static int gwm_http_request(const gwm_config_t *cfg, const char *path,
 	int s = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
 	if(s < 0) { freeaddrinfo(res); return GWM_HTTP_ERR_SOCKET; }
 
-	struct timeval tv = { GWM_HTTP_TIMEOUT_SEC, 0 };
+	struct timeval tv = { timeout_sec, 0 };
 	setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
 	setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 
@@ -178,6 +178,13 @@ static int gwm_http_request(const gwm_config_t *cfg, const char *path,
 
 	gwm_clock_sync(resp, got, gwm_now_raw());
 	return gwm_parse_status(resp, got);
+}
+
+static int gwm_http_request(const gwm_config_t *cfg, const char *path,
+                            const char *body, size_t body_len,
+                            const char *token, char *out, size_t out_size)
+{
+	return gwm_http_request_in(cfg, path, body, body_len, token, out, out_size, GWM_HTTP_TIMEOUT_SEC);
 }
 
 static int gwm_http_post(const gwm_config_t *cfg, const char *path,
