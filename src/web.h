@@ -12,7 +12,8 @@
  *   GET  /                 assets/page.html, which draws everything from /state
  *   GET  /icon.png         the tile icon, for the page header
  *   GET  /state?lang=en|ru the current state as JSON, with "latest" when a
- *                          newer payload is out (the footer says so)
+ *                          newer payload is out (the header says so)
+ *   GET  /help             the Help screen's QR codes
  *   POST /pair             a new pairing window once the old one ran out (pair.h)
  *   POST /welcome          the welcome screen was read; it is not shown again
  *   POST /popups?on=1|0    the settings' switch for routine notifications (log.h)
@@ -58,6 +59,7 @@
 #include "config.h"
 #include "json.h"
 #include "qrcodegen.h"
+#include "record.h"
 #include "version.h"
 
 #define GWM_WEB_STATE_MAX 8192
@@ -65,6 +67,13 @@
 /* Up to version 10 at medium correction: 213 bytes, a profile address with
  * room to spare. */
 #define GWM_WEB_QR_MAX_VERSION 10
+#define GWM_WEB_RECENT_MAX 3
+
+/* Where to write to us, as the Help screen's QR codes: the site's support
+ * contacts and this repository. */
+#define GWM_WEB_TELEGRAM "https://t.me/gowithme_club_support"
+#define GWM_WEB_DISCORD  "https://discord.gg/Zyn8TFWPEv"
+#define GWM_WEB_GITHUB   "https://github.com/gowithme-club/ps5-playtime-tracker"
 
 /* What the QR code opens: the pairing page with the code filled in. The site
  * fills it in but never sends it by itself. */
@@ -160,12 +169,20 @@ typedef struct
 {
 	char    state[16];      /* linked, claim, code, connecting, offline, stopped */
 	char    code[8];        /* the pairing code, or for claim the profile code */
+	int64_t code_left;      /* seconds until the pairing code changes, -1 unknown */
 	char    profile[64];    /* claim: the profile signed in on the console */
 	int64_t sync_ago;       /* seconds since the last answer, -1 never */
 	long    queued;         /* bytes waiting to be sent */
 	char    profile_url[256];
 	/* What the console recorded (reply.h); -1 until the server says. */
 	int64_t rec_seconds, rec_games, rec_trophies;
+	/* The last sessions the site received, newest first (recent.h). */
+	struct
+	{
+		char    name[GWM_TITLE_LEN];
+		int64_t seconds, ago;
+	} recent[GWM_WEB_RECENT_MAX];
+	int     recent_count;
 	int     welcome;        /* open on the welcome screen */
 	char    latest[16];     /* a newer payload release, "" if none */
 	int     popups;         /* routine notifications on (config.h) */
@@ -215,6 +232,11 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 		p = gwm_json_kv(p, end, "code", v->code);
 		p = gwm_lit(p, end, ",\"qr\":");
 		p = gwm_web_qr(p, end, text);
+		if(v->code_left >= 0)
+		{
+			p = gwm_lit(p, end, ",\"codeLeft\":");
+			p = gwm_i64(p, end, v->code_left);
+		}
 	}
 	p = gwm_lit(p, end, ",\"syncAgo\":");
 	p = gwm_i64(p, end, v->sync_ago);
@@ -238,6 +260,21 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 		p = gwm_i64(p, end, v->rec_trophies);
 		p = gwm_lit(p, end, "}");
 	}
+	if(v->recent_count > 0)
+	{
+		p = gwm_lit(p, end, ",\"recent\":[");
+		for(int i = 0; i < v->recent_count && i < GWM_WEB_RECENT_MAX; i++)
+		{
+			p = gwm_lit(p, end, i ? ",{" : "{");
+			p = gwm_json_kv(p, end, "name", v->recent[i].name);
+			p = gwm_lit(p, end, ",\"seconds\":");
+			p = gwm_i64(p, end, v->recent[i].seconds);
+			p = gwm_lit(p, end, ",\"ago\":");
+			p = gwm_i64(p, end, v->recent[i].ago);
+			p = gwm_lit(p, end, "}");
+		}
+		p = gwm_lit(p, end, "]");
+	}
 	if(v->welcome) p = gwm_lit(p, end, ",\"welcome\":true");
 	if(v->latest[0])
 	{
@@ -246,6 +283,21 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 	}
 	p = gwm_lit(p, end, v->popups ? ",\"popups\":true" : ",\"popups\":false");
 	if(v->autoload_known) p = gwm_lit(p, end, v->autoload ? ",\"autoload\":true" : ",\"autoload\":false");
+	p = gwm_lit(p, end, "}");
+	return (size_t)(p - out) < size - 1 ? (size_t)(p - out) : 0;
+}
+
+/* The Help screen's QR codes: they never change, so the page asks once. */
+static size_t gwm_web_help_json(char *out, size_t size)
+{
+	char *p = out, *end = out + size;
+
+	p = gwm_lit(p, end, "{\"telegram\":");
+	p = gwm_web_qr(p, end, GWM_WEB_TELEGRAM);
+	p = gwm_lit(p, end, ",\"discord\":");
+	p = gwm_web_qr(p, end, GWM_WEB_DISCORD);
+	p = gwm_lit(p, end, ",\"github\":");
+	p = gwm_web_qr(p, end, GWM_WEB_GITHUB);
 	p = gwm_lit(p, end, "}");
 	return (size_t)(p - out) < size - 1 ? (size_t)(p - out) : 0;
 }
@@ -263,7 +315,8 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 #include "log.h"
 
 static pthread_mutex_t gwm_web_lock = PTHREAD_MUTEX_INITIALIZER;
-static gwm_web_view_t gwm_web_view = { "connecting", "", "", -1, 0, "", -1, -1, -1, 0, "", 1, 0, 0 };
+static gwm_web_view_t gwm_web_view = { .state = "connecting", .code_left = -1, .sync_ago = -1, .rec_seconds = -1,
+                                       .rec_games = -1, .rec_trophies = -1, .popups = 1 };
 static int gwm_web_pair_flag = 0;
 static int gwm_web_welcome_flag = 0;
 /* The switch's last press, 1 or 0, until the loop takes it; -1 none. */
@@ -386,6 +439,14 @@ static void gwm_web_serve(int s)
 		pthread_mutex_unlock(&gwm_web_lock);
 
 		size_t n = gwm_web_state_json(json, sizeof(json), &v, gwm_web_lang(query));
+		if(n) gwm_web_send(s, "200 OK", "application/json", json, n);
+		else  gwm_web_send(s, "500 Internal Server Error", "text/plain", "", 0);
+	}
+	else if(!strcmp(method, "GET") && !strcmp(path, "/help"))
+	{
+		static char json[GWM_WEB_STATE_MAX];
+		size_t n = gwm_web_help_json(json, sizeof(json));
+
 		if(n) gwm_web_send(s, "200 OK", "application/json", json, n);
 		else  gwm_web_send(s, "500 Internal Server Error", "text/plain", "", 0);
 	}

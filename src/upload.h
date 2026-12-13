@@ -28,6 +28,7 @@
 #include "log.h"
 #include "notif.h"
 #include "queue.h"
+#include "recent.h"
 #include "record.h"
 #include "reply.h"
 #include "session.h"
@@ -173,6 +174,7 @@ static int gwm_upload_sessions(const gwm_config_t *cfg)
 		char texts[GWM_REPLY_MAX_EACH][256];
 		int n = gwm_reply_messages(gwm_batch_reply, gwm_now(), texts, GWM_REPLY_MAX_EACH);
 		for(int i = 0; i < n; i++) gwm_toast("%s", texts[i]);
+		gwm_recent_answer(gwm_batch_reply, gwm_now());
 	}
 	return code;
 }

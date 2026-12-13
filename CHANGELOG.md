@@ -6,6 +6,11 @@
 - Added names for sessions of games deleted from the console.
 - Added autoload under Payload Manager.
 - Added a Settings screen to the tile, with Notifications and Autoload.
+- Added the latest sessions sent to the tile.
+- Added a Help screen to the tile, with QR codes for Telegram, Discord and GitHub.
+- Added the time left before the pairing code changes.
+- Changed the tile's screens to match the Switch and PS3 trackers.
+- Changed the tile's icon.
 
 ## 1.5.0
 

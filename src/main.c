@@ -31,6 +31,7 @@
 #include "autoload.h"
 #include "playtime.h"
 #include "queue.h"
+#include "recent.h"
 #include "session.h"
 #include "state.h"
 #include "tile.h"
@@ -159,7 +160,12 @@ static void gwm_web_refresh(void)
 	else                               state = "connecting";
 
 	snprintf(v.state, sizeof(v.state), "%s", state);
-	if(!gwm_cfg.valid && gwm_pair.active) snprintf(v.code, sizeof(v.code), "%s", gwm_pair.code);
+	v.code_left = -1;
+	if(!gwm_cfg.valid && gwm_pair.active)
+	{
+		snprintf(v.code, sizeof(v.code), "%s", gwm_pair.code);
+		v.code_left = gwm_pair.code_end > now ? gwm_pair.code_end - now : 0;
+	}
 	if(gwm_cfg.valid && gwm_profile.unclaimed)
 	{
 		snprintf(v.code, sizeof(v.code), "%s", gwm_profile.code);
@@ -178,6 +184,15 @@ static void gwm_web_refresh(void)
 		v.rec_seconds = gwm_recorded.seconds;
 		v.rec_games = gwm_recorded.games;
 		v.rec_trophies = gwm_recorded.trophies;
+		for(int i = 0; i < gwm_recent.count; i++)
+		{
+			int64_t ago = gwm_now() - gwm_recent.rows[i].ended;
+
+			snprintf(v.recent[i].name, sizeof(v.recent[i].name), "%s", gwm_recent.rows[i].title);
+			v.recent[i].seconds = gwm_recent.rows[i].seconds;
+			v.recent[i].ago = ago > 0 ? ago : 0;
+		}
+		v.recent_count = gwm_recent.count;
 	}
 	v.welcome = !gwm_cfg.valid && !gwm_welcome_seen;
 	if(gwm_version_newer(gwm_latest, GWM_VERSION)) snprintf(v.latest, sizeof(v.latest), "%s", gwm_latest);
@@ -373,6 +388,7 @@ static void gwm_net_pass(void)
 		gwm_connected_once = 0;
 		gwm_announced = 1;
 		gwm_pair.done = 1;
+		gwm_recent_forget();
 		gwm_alert("%s", GWM_TR(CONSOLE_UNLINKED));
 		return;
 	}
@@ -554,6 +570,7 @@ int main(void)
 
 	gwm_config_refresh(1);
 	gwm_state_load(&gwm_state);
+	gwm_recent_load();
 	gwm_session_init(&gwm_sess);
 	for(int i = 0; i < GWM_COOP_MAX; i++) gwm_session_init(&gwm_coop[i]);
 

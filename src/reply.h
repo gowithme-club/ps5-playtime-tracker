@@ -55,6 +55,7 @@ typedef struct
 	char    title[GWM_TITLE_LEN];
 	int64_t seconds;
 	int64_t total;    /* 0: the server could not compute it */
+	int64_t ended;    /* server time, 0 unknown */
 	int     recent;
 } gwm_reply_row_t;
 
@@ -120,7 +121,11 @@ static int gwm_reply_parse(const char *body, int64_t now, gwm_reply_row_t *rows,
 		{
 			ended[19] = 'Z';
 			ended[20] = 0;
-			r->recent = gwm_iso_to_unix(ended, &t) && now - t <= GWM_REPLY_RECENT_SEC;
+			if(gwm_iso_to_unix(ended, &t))
+			{
+				r->ended = t;
+				r->recent = now - t <= GWM_REPLY_RECENT_SEC;
+			}
 		}
 		count++;
 	}

@@ -5,13 +5,11 @@
 
 Open the address it prints: the page sits in a 1540x700 frame, the console
 browser's window, scaled to fit, with links to every state (welcome, code,
-stopped, connecting, linked, late, offline, down; add &nick=Name for linked,
-&lang=de for another language, as the console's browser would report it). /page
-is the page alone. The QR codes are stand-ins: they only fill the space.
-The page asks /state without its query, so the state is read from Referer.
-
-The welcome screen frames gowithme.club/embed/flow; GWM_FLOW_ORIGIN=http://
-localhost:7600 frames a server run locally instead."""
+stopped, connecting, linked, late, bare, offline, down; add &nick=Name for
+linked, &lang=de for another language, as the console's browser would report
+it). /page is the page alone. The QR codes are stand-ins: they only fill the
+space. The page asks /state without its query, so the state is read from
+Referer."""
 
 import json
 import os
@@ -22,7 +20,6 @@ from urllib.parse import parse_qs, urlparse
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PAGE = os.path.join(ROOT, "assets", "page.html")
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 7532
-FLOW_ORIGIN = os.environ.get("GWM_FLOW_ORIGIN", "")
 # The footer's notifications switch, as the payload keeps it.
 POPUPS = True
 AUTOLOAD = True
@@ -47,19 +44,24 @@ def fake_qr(n=29):
 def state_for(q):
     s = q.get("state", ["code"])[0]
     nick = q.get("nick", ["Example"])[0]
-    v = {"version": "1.3.0", "popups": POPUPS, "autoload": AUTOLOAD}
+    v = {"version": "1.6.0", "popups": POPUPS, "autoload": AUTOLOAD}
+    recent = [{"name": "ASTRO BOT", "seconds": 3540, "ago": 1200},
+              {"name": "Ghost of Tsushima DIRECTOR'S CUT", "seconds": 1920, "ago": 90000},
+              {"name": "Hades", "seconds": 4800, "ago": 6 * 86400}]
     if s in ("code", "welcome"):
-        v.update(state="code", code="217301", qr=fake_qr())
+        v.update(state="code", code="217301", qr=fake_qr(), codeLeft=581)
         if s == "welcome":
             v.update(welcome=True)
     elif s in ("linked", "late"):
         v.update(state="linked", syncAgo=40 if s == "linked" else 900, queued=0 if s == "linked" else 12,
-                 profileUrl="https://gowithme.club/player/" + nick, profileQr=fake_qr(33),
-                 recorded={"seconds": 261240, "games": 42, "trophies": 318})
+                 profileUrl="https://gowithme.club/" + nick, profileQr=fake_qr(33),
+                 recorded={"seconds": 261240, "games": 42, "trophies": 318}, recent=recent)
+    elif s == "bare":
+        v.update(state="linked", syncAgo=-1, queued=0)
     elif s == "update":
         v.update(state="linked", syncAgo=40, queued=0, latest="1.3.1",
-                 profileUrl="https://gowithme.club/player/" + nick, profileQr=fake_qr(33),
-                 recorded={"seconds": 261240, "games": 42, "trophies": 318})
+                 profileUrl="https://gowithme.club/" + nick, profileQr=fake_qr(33),
+                 recorded={"seconds": 261240, "games": 42, "trophies": 318}, recent=recent)
     elif s in ("claim", "claiming"):
         v.update(state="claim", profile=q.get("profile", ["Mira"])[0], syncAgo=20, queued=0,
                  recorded={"seconds": 0, "games": 0, "trophies": 0})
@@ -70,7 +72,7 @@ def state_for(q):
     return v
 
 
-STATES = ["welcome", "code", "stopped", "connecting", "linked", "late", "update", "claim", "claiming", "offline", "down"]
+STATES = ["welcome", "code", "stopped", "connecting", "linked", "late", "bare", "update", "claim", "claiming", "offline", "down"]
 
 
 def frame(query):
@@ -115,8 +117,6 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/page":
             with open(PAGE, "rb") as f:
                 page = f.read()
-            if FLOW_ORIGIN:
-                page = page.replace(b'var FLOW_ORIGIN = "https://gowithme.club"', f'var FLOW_ORIGIN = "{FLOW_ORIGIN}"'.encode())
             lang = parse_qs(url.query).get("lang", [""])[0]
             if lang:
                 shim = f'<script>Object.defineProperty(navigator, "language", {{ get: function () {{ return {json.dumps(lang)}; }} }});</script>'
@@ -125,6 +125,8 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/state":
             ref = parse_qs(urlparse(self.headers.get("Referer", "")).query)
             self.send(200, "application/json", json.dumps(state_for(ref)).encode())
+        elif url.path == "/help":
+            self.send(200, "application/json", json.dumps({"telegram": fake_qr(), "discord": fake_qr(), "github": fake_qr(33)}).encode())
         else:
             self.send(404, "text/plain", b"")
 

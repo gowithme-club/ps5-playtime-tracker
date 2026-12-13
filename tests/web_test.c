@@ -47,7 +47,7 @@ int main(void)
 	CHECK(!gwm_web_host_ok(""));
 
 	/* Not linked: the code and its QR code. */
-	gwm_web_view_t v = { "code", "042917", "", -1, 0, "", -1, -1, -1, 0, "", 0, 0, 0 };
+	gwm_web_view_t v = { .state = "code", .code = "042917", .code_left = -1, .profile = "", .sync_ago = -1, .queued = 0, .profile_url = "", .rec_seconds = -1, .rec_games = -1, .rec_trophies = -1, .welcome = 0, .popups = 0 };
 	size_t n = gwm_web_state_json(out, sizeof(out), &v, "ru");
 	CHECK(n == strlen(out));
 	CHECK(!strncmp(out, "{\"version\":\"" GWM_VERSION "\",\"state\":\"code\",\"code\":\"042917\",\"qr\":[\"1111111", 46 + strlen(GWM_VERSION)));
@@ -63,7 +63,7 @@ int main(void)
 
 	/* Linked: no code; the profile address in the page's language, escaped as
 	 * JSON, and its QR code. */
-	gwm_web_view_t linked = { "linked", "", "", 75, 512, "https://gowithme.club/player/a\"b", -1, -1, -1, 0, "", 1, 0, 0 };
+	gwm_web_view_t linked = { .state = "linked", .code = "", .code_left = -1, .profile = "", .sync_ago = 75, .queued = 512, .profile_url = "https://gowithme.club/player/a\"b", .rec_seconds = -1, .rec_games = -1, .rec_trophies = -1, .welcome = 0, .popups = 1 };
 	gwm_web_state_json(out, sizeof(out), &linked, "en");
 	CHECK(!strncmp(out, "{\"version\":\"" GWM_VERSION "\",\"state\":\"linked\",\"syncAgo\":75,\"queued\":512,"
 	                    "\"profileUrl\":\"https://gowithme.club/en/player/a\\\"b\",\"profileQr\":[\"1111111",
@@ -72,7 +72,7 @@ int main(void)
 	CHECK(!strcmp(out + strlen(out) - strlen(tail), tail));
 
 	/* No profile yet: neither field. */
-	gwm_web_view_t bare = { "linked", "", "", -1, 0, "", -1, -1, -1, 0, "", 0, 0, 0 };
+	gwm_web_view_t bare = { .state = "linked", .code = "", .code_left = -1, .profile = "", .sync_ago = -1, .queued = 0, .profile_url = "", .rec_seconds = -1, .rec_games = -1, .rec_trophies = -1, .welcome = 0, .popups = 0 };
 	gwm_web_state_json(out, sizeof(out), &bare, "ru");
 	CHECK_STR(out, "{\"version\":\"" GWM_VERSION "\",\"state\":\"linked\",\"syncAgo\":-1,\"queued\":0,\"popups\":false}");
 
@@ -93,7 +93,7 @@ int main(void)
 
 	/* Someone else at a linked console: their profile's name and the code
 	 * that claims it, with the same QR code as pairing; no profile of anyone. */
-	gwm_web_view_t claim = { "claim", "042137", "Mira", 12, 0, "", 0, 0, 0, 0, "", 0, 0, 0 };
+	gwm_web_view_t claim = { .state = "claim", .code = "042137", .code_left = -1, .profile = "Mira", .sync_ago = 12, .queued = 0, .profile_url = "", .rec_seconds = 0, .rec_games = 0, .rec_trophies = 0, .welcome = 0, .popups = 0 };
 	gwm_web_state_json(out, sizeof(out), &claim, "ru");
 	CHECK(!strncmp(out, "{\"version\":\"" GWM_VERSION "\",\"state\":\"claim\",\"profile\":\"Mira\","
 	                    "\"code\":\"042137\",\"qr\":[\"1111111", 64 + strlen(GWM_VERSION)));
@@ -104,14 +104,39 @@ int main(void)
 	CHECK_STR(out, "{\"version\":\"" GWM_VERSION "\",\"state\":\"claim\",\"profile\":\"Mira\",\"syncAgo\":12,"
 	               "\"queued\":0,\"recorded\":{\"seconds\":0,\"games\":0,\"trophies\":0},\"popups\":false}");
 
-	/* A newer payload is out: the footer says so. */
+	/* A newer payload is out: the header says so. */
 	snprintf(bare.latest, sizeof(bare.latest), "%s", "1.3.1");
 	bare.rec_seconds = -1;
 	gwm_web_state_json(out, sizeof(out), &bare, "ru");
 	CHECK_STR(out, "{\"version\":\"" GWM_VERSION "\",\"state\":\"linked\",\"syncAgo\":-1,\"queued\":0,\"latest\":\"1.3.1\",\"popups\":false}");
 
+	/* How long the pairing code on show still lives. */
+	v.code_left = 581;
+	gwm_web_state_json(out, sizeof(out), &v, "ru");
+	CHECK(strstr(out, "\"],\"codeLeft\":581,\"syncAgo\":-1") != NULL);
+
+	/* The last sessions the site received, newest first. */
+	bare.latest[0] = 0;
+	snprintf(bare.recent[0].name, sizeof(bare.recent[0].name), "%s", "ASTRO BOT");
+	bare.recent[0].seconds = 3540; bare.recent[0].ago = 600;
+	snprintf(bare.recent[1].name, sizeof(bare.recent[1].name), "%s", "Say \"hi\"");
+	bare.recent[1].seconds = 90; bare.recent[1].ago = 90000;
+	bare.recent_count = 2;
+	gwm_web_state_json(out, sizeof(out), &bare, "ru");
+	CHECK_STR(out, "{\"version\":\"" GWM_VERSION "\",\"state\":\"linked\",\"syncAgo\":-1,\"queued\":0,"
+	               "\"recent\":[{\"name\":\"ASTRO BOT\",\"seconds\":3540,\"ago\":600},"
+	               "{\"name\":\"Say \\\"hi\\\"\",\"seconds\":90,\"ago\":90000}],\"popups\":false}");
+
+	/* The Help screen's three QR codes. */
+	n = gwm_web_help_json(out, sizeof(out));
+	CHECK(n == strlen(out) && n > 0);
+	CHECK(!strncmp(out, "{\"telegram\":[\"1111111", 21));
+	CHECK(strstr(out, "\"],\"discord\":[\"1111111") != NULL);
+	CHECK(strstr(out, "\"],\"github\":[\"1111111") != NULL);
+	CHECK(!strcmp(out + n - 3, "\"]}"));
+
 	/* The welcome screen, until it is read. */
-	gwm_web_view_t welcome = { "connecting", "", "", -1, 0, "", -1, -1, -1, 1, "", 0, 0, 0 };
+	gwm_web_view_t welcome = { .state = "connecting", .code = "", .code_left = -1, .profile = "", .sync_ago = -1, .queued = 0, .profile_url = "", .rec_seconds = -1, .rec_games = -1, .rec_trophies = -1, .welcome = 1, .popups = 0 };
 	gwm_web_state_json(out, sizeof(out), &welcome, "en");
 	CHECK_STR(out, "{\"version\":\"" GWM_VERSION "\",\"state\":\"connecting\",\"syncAgo\":-1,\"queued\":0,\"welcome\":true,\"popups\":false}");
 

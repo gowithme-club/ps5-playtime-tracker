@@ -5,312 +5,307 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>gowithme.club</title>
 <style>
-/* Values from gowithme.club's tokens.css; the page stays self-contained
-   because the console may be offline, and the console's browser is not
-   assumed to know color-mix(), aspect-ratio or flex gap. */
+/* The screens of the gowithme.club console trackers: the same frame, sizes
+   and colours as the PS3 and Switch installers draw. Values from
+   gowithme.club's tokens.css; the page stays self-contained because the
+   console may be offline, and the console's browser is not assumed to know
+   color-mix(), aspect-ratio, flex gap or grid: every space between items is
+   a margin. */
 :root {
   --background: #16181a;
   --surface: #202225;
+  --raised: #2b2e31;
   --line: #ffffff24;
   --text: #f2f3f4;
   --muted: #9a9ea3;
   --brand: #c7f547;
   /* color-mix(in srgb, white 12%, --brand), as the site's primary hover */
   --brand-hover: #cef65d;
+  --danger: #ff7b72;
   --warning: #ffb86f;
   --white: #ffffff;
   --font-main: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
-  --radius-control: 0.5rem;
-  --radius-surface: 1rem;
+  --radius-control: 8px;
+  --radius-surface: 16px;
   --dur-1: 150ms;
   --dur-2: 260ms;
   --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
-  /* Read from a couch: the scale follows the browser window, which the
-     console opens over the home screen rather than full screen. */
-  font-size: clamp(14px, min(1.45vw, 2.7vh), 30px);
-  --qr: clamp(160px, min(28vw, 48vh), 480px);
-  /* The layout's right column keeps this width in every state, so the
-     header and the footer never move; a smaller QR code sits inside it. */
-  --qr-col: clamp(160px, min(28vw, 48vh), 480px);
+  /* The grid: u is 1/720 of the window's height, the sides are 7.5% of its
+     width. The console opens the page in a 1540x700 window over the home
+     screen. */
+  --u: calc(100vh / 720);
+  --side: 7.5vw;
+  /* Five type sizes and five spaces, nothing else. */
+  --t-code: calc(var(--u) * 100);
+  --t-display: calc(var(--u) * 60);
+  --t-title: calc(var(--u) * 44);
+  --t-body: calc(var(--u) * 26);
+  --t-caption: calc(var(--u) * 22);
+  --s1: calc(var(--u) * 8);
+  --s2: calc(var(--u) * 16);
+  --s3: calc(var(--u) * 24);
+  --s4: calc(var(--u) * 32);
+  --s5: calc(var(--u) * 48);
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
 body {
-  display: flex;
-  flex-direction: column;
-  /* The same room above and below: the bottom band must not sit on the
-     window's edge. */
-  padding: clamp(1rem, 5vh, 3rem) clamp(1.5rem, 5vw, 4.5rem);
+  position: relative;
   background: var(--background);
   color: var(--text);
-  font: 400 1rem/1.4 var(--font-main);
+  font: 400 var(--t-body)/1.38 var(--font-main);
   -webkit-font-smoothing: antialiased;
   overflow: hidden;
 }
 ::selection { background: var(--brand); color: var(--background); }
+p, ul, figure { margin: 0; }
+.caption { font-size: var(--t-caption); line-height: 1.4; color: var(--muted); }
 
-.wordmark { display: block; width: auto; height: 1.6rem; }
-
-.stage {
-  flex: 1 1 auto;
+/* The header: the wordmark, the build, and a newer release beside it. */
+.head {
+  position: absolute;
+  top: calc(var(--u) * 66);
+  left: var(--side);
+  right: var(--side);
+  height: calc(var(--u) * 40);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 0;
 }
-/* One centred column for every state: the text, the gap, the QR code. The
-   header and the footer keep its edges. */
-:root { --col: 34rem; --gap: clamp(3rem, 7vw, 7rem); }
-header, .stage, .hello, .settings, .foot { width: 100%; max-width: calc(var(--col) + var(--gap) + var(--qr-col)); margin-left: auto; margin-right: auto; }
-.copy { flex: 0 1 auto; max-width: var(--col); margin-right: var(--gap); }
+.wordmark { display: block; width: auto; height: calc(var(--u) * 30); }
+.ver { display: flex; align-items: center; font-size: var(--t-caption); line-height: 1.4; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* A newer payload is out (web.h "latest"): in the brand colour, and the
+   link leads to the release. A big target for the stick cursor. */
+.ver a {
+  margin: 0 calc(var(--s1) * -1) 0 0;
+  padding: var(--s1);
+  border-radius: var(--radius-control);
+  color: var(--brand);
+  text-decoration: none;
+}
+.ver a::before { content: "·"; margin-right: var(--s1); color: var(--muted); }
+.ver a:focus { outline: none; }
+.ver a:hover, .ver a:focus-visible { outline: 3px solid var(--brand); outline-offset: -2px; }
 
-h1 {
-  margin: 0;
-  font-weight: 700;
-  font-size: 2.6rem;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
+/* One screen at a time between the header and the footer, set on the
+   middle: the text on the left, a QR code or the gamepad on the right. */
+.screen {
+  position: absolute;
+  top: calc(var(--u) * 112);
+  bottom: calc(var(--u) * 104);
+  left: var(--side);
+  right: var(--side);
+  display: flex;
+  align-items: center;
 }
+.main { flex: 1 1 auto; min-width: 0; }
+.side { flex: none; display: flex; flex-direction: column; align-items: center; margin-left: var(--s5); }
+
+h1 { margin: 0; font-size: var(--t-title); font-weight: 700; line-height: 1.15; }
 /* Korean breaks at its spaces; Japanese and Chinese titles at the zero-width
    spaces their strings carry between phrases, not inside a word. */
 :lang(ko), :lang(ja) h1, :lang(zh) h1 { word-break: keep-all; overflow-wrap: break-word; }
-.lead { margin: 0.9rem 0 0; color: var(--muted); font-size: 1.2rem; line-height: 1.45; }
-.lead b { color: var(--text); font-weight: 600; }
+.lead { margin-top: var(--s2); max-width: calc(var(--u) * 720); color: var(--muted); }
+.lead.wide { max-width: calc(var(--u) * 900); }
+.lead b { color: var(--text); font-weight: 400; }
+.status + .lead { margin-top: var(--s1); }
 
-/* Not linked yet. Linking leads, near the middle where the eye and the
-   stick cursor start; what the service is stays in the footer. */
-.intro h1 { font-size: 3rem; line-height: 1.05; letter-spacing: -0.025em; }
+/* The first screen: what this is, in three points. */
+.points { margin-top: var(--s4); padding: 0; list-style: none; }
+.points li { position: relative; padding-left: var(--s3); }
+.points li + li { margin-top: var(--s2); }
+.points li::before { content: ""; position: absolute; left: 0; top: 0.69em; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--brand); }
 
-/* Linked: the owner's name heads the page and what this console recorded is
-   the content, so its QR code steps back to a smaller, secondary route. */
-.linked { --qr: clamp(160px, min(17vw, 34vh), 320px); }
-.status { display: flex; align-items: center; margin: 1rem 0 0; font-size: 1.15rem; }
-.status.late { color: var(--warning); }
-.dot { flex: none; width: 0.6rem; height: 0.6rem; margin-right: 0.65rem; border-radius: 50%; background: var(--muted); }
-.dot.live { background: var(--brand); box-shadow: 0 0 0 0 #c7f54766; animation: live 2.6s var(--ease-out) infinite; }
-.dot.late { background: var(--warning); }
-@keyframes live { 0% { box-shadow: 0 0 0 0 #c7f54766; } 70%, 100% { box-shadow: 0 0 0 0.6rem #c7f54700; } }
-/* What the console recorded: large numbers, quiet units, a label after. */
-.recorded { margin: 1.6rem 0 0; color: var(--muted); font-size: 1.35rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.recorded b { color: var(--text); font-size: 1.6em; font-weight: 700; letter-spacing: -0.02em; }
-/* Groups apart, so "73 h" and "42 games" read as two figures. */
-.recorded .sep { margin: 0 0.75em; color: #5d6166; }
-.recorded-label { margin: 0.35rem 0 0; color: var(--muted); font-size: 1rem; }
-
-
-.actions { margin-top: 1.8rem; }
-/* Sized for a cursor steered with a stick: a big target, and a ring on
-   hover so it is clear before the press that the press will land. */
-.button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3.5rem;
-  padding: 0 2.1rem;
-  border: 2px solid var(--brand);
-  border-radius: var(--radius-control);
+/* The second: three numbered steps. */
+.steps { margin-top: var(--s4); }
+.step { display: flex; align-items: flex-start; }
+.step + .step { margin-top: var(--s3); }
+.step i {
+  flex: none;
+  width: calc(var(--u) * 32);
+  height: calc(var(--u) * 32);
+  margin: 2px var(--s2) 0 0;
+  border-radius: 50%;
   background: var(--brand);
   color: var(--background);
-  font: 700 1.15rem/1 var(--font-main);
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  font: 700 var(--t-caption)/calc(var(--u) * 32) var(--font-main);
+  font-style: normal;
+  text-align: center;
 }
-.button:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
-.button:focus { outline: none; }
-.button:hover, .button:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; }
-.button[disabled] { opacity: 0.6; cursor: default; }
-/* Hidden buttons stay in the markup: space only between visible ones. */
-.button:not([hidden]) ~ .button { margin-left: 1rem; }
+.step b { display: block; font-weight: 700; }
+.step span { display: block; }
 
-.qr { flex: none; margin: 0; text-align: center; }
+/* The pairing code under the lead, and when it changes. */
+.code {
+  margin-top: var(--s4);
+  font-size: var(--t-code);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.timer { margin-top: var(--s1); }
+
+/* Linked: the owner's name heads the screen, then how the console reports,
+   what it recorded and the last sessions the site received. */
+.status { display: flex; align-items: center; margin-top: var(--s1); color: var(--muted); }
+.status.late { color: var(--warning); }
+.dot { flex: none; width: 12px; height: 12px; margin-right: var(--s1); border-radius: 50%; background: var(--muted); }
+.dot.live { background: var(--brand); }
+.dot.late { background: var(--warning); }
+.dot.down { background: var(--danger); }
+.stats { display: flex; flex-wrap: wrap; align-items: baseline; margin-top: var(--s3); font-variant-numeric: tabular-nums; }
+.stats .nums { margin-right: var(--s2); }
+.stats .sep { margin: 0 0.5em; color: var(--muted); }
+.recent { max-width: calc(var(--u) * 660); margin-top: var(--s4); }
+.recent .list { margin-top: var(--s1); }
+.recent .row { display: flex; align-items: baseline; justify-content: space-between; }
+.recent .name { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.recent .when { flex: none; margin-left: var(--s3); font-variant-numeric: tabular-nums; }
+
+/* A QR code on white: the one a phone links the console with, the smaller
+   one of the owner's page, and the three on Help. */
+.qr { text-align: center; }
 .qr-well {
-  width: var(--qr);
-  height: var(--qr);
+  width: calc(var(--u) * 300);
+  height: calc(var(--u) * 300);
+  padding: calc(var(--u) * 14);
   border-radius: var(--radius-surface);
   background: var(--white);
   overflow: hidden;
-  box-shadow: 0 1.2rem 2.5rem -1rem #00000099;
 }
+.qr-well.small { width: calc(var(--u) * 220); height: calc(var(--u) * 220); margin: 0 auto; }
+.qr-well.contact { width: calc(var(--u) * 200); height: calc(var(--u) * 200); }
 .qr-well svg { display: block; width: 100%; height: 100%; }
 .qr-well.wait { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); animation: waiting 1.4s ease-in-out infinite alternate; }
-@keyframes waiting { to { background: #2a2d31; } }
+@keyframes waiting { to { background: var(--raised); } }
 .qr-well.fresh svg { animation: appear var(--dur-2) var(--ease-out); }
 @keyframes appear { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
-.qr figcaption { max-width: var(--qr); margin: 0.9rem auto 0; color: var(--muted); font-size: 1rem; line-height: 1.4; }
-.qr figcaption b { color: var(--text); font-weight: 600; }
+.cap { margin-top: var(--s1); }
+.cap b { display: block; color: var(--brand); font-size: var(--t-body); font-weight: 400; line-height: 1.4; }
+.cap span { display: block; }
 
-/* Where a QR code would stand, the tile's gamepad, quiet, so a text-only
-   state keeps the layout's balance. */
-.emblem { flex: none; width: var(--qr-col); }
-.emblem svg { display: block; width: 100%; height: auto; fill: #1f2924; }
+/* Where a QR code would stand, the tile's gamepad, quiet. */
+.emblem { width: calc(var(--u) * 300); }
+.emblem svg { display: block; width: 100%; height: auto; fill: var(--raised); }
 
-/* The code under its QR code: two ways to the same step. */
-.code {
-  display: flex;
-  justify-content: center;
-  margin: 1rem 0 0;
-  font: 600 2.8rem/1 var(--font-mono);
-  letter-spacing: 0.04em;
-  font-variant-numeric: tabular-nums;
-}
-.code span + span { margin-left: 0.35em; }
-
-/* One row under a hairline, two groups on the column's edges: what the
-   service is and where it reads from and reports to on the left, the build
-   on the right. Text and marks share one colour and one height. */
-.foot {
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-}
-.about { display: flex; align-items: center; min-width: 0; }
-.slogan { margin: 0 1.6rem 0 0; font-size: 0.95rem; white-space: nowrap; }
-.marks { display: flex; align-items: center; }
-.marks svg { display: block; width: auto; height: 1.15rem; margin-right: 1rem; }
-.marks svg:last-child { margin-right: 0; }
-.marks svg, .marks svg path { fill: currentColor; }
-
-/* The right group: the way to the settings while linked, then the build. */
-.end { display: flex; align-items: center; flex: none; }
-
-/* The footer's way to the settings. As quiet as the build beside it and as
-   big a target. */
-.quiet {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.4rem;
-  margin: 0;
-  padding: 0 0.5rem;
-  border: 0;
-  border-radius: var(--radius-control);
-  background: none;
-  color: var(--muted);
-  font: 400 0.95rem/1 var(--font-main);
-  cursor: pointer;
-  transition: color var(--dur-1) var(--ease-out);
-}
-.quiet:hover { color: var(--text); }
-.quiet:focus { outline: none; }
-.quiet:hover, .quiet:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+/* Where to write to us: three QR codes in a row. */
+.help { display: flex; margin-top: var(--s4); }
+.cell { flex: 1 1 0; min-width: 0; }
+.cell + .cell { margin-left: var(--s5); }
+.name { display: flex; align-items: center; margin-top: var(--s1); }
+.name svg { flex: none; width: calc(var(--u) * 24); height: calc(var(--u) * 24); margin-right: var(--s1); }
 
 /* The settings: every switch in one column, each a row as wide as the
-   column and as tall as a button, for the stick cursor (web.h /popups,
-   /autoload). */
-.settings { flex: 1 1 auto; display: flex; align-items: center; min-height: 0; }
-.settings .copy { width: 100%; }
-.rows { margin-top: 1.6rem; border-top: 1px solid var(--line); }
+   column and tall enough for the stick cursor (web.h /popups, /autoload). */
+.rows { max-width: calc(var(--u) * 720); margin-top: var(--s3); border-top: 1px solid var(--line); }
 .switch {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  min-height: 3.5rem;
+  min-height: calc(var(--u) * 64);
   margin: 0;
-  padding: 0 0.9rem;
+  padding: 0 var(--s2);
   border: 0;
   border-bottom: 1px solid var(--line);
   background: none;
   color: var(--text);
-  font: 400 1.2rem/1 var(--font-main);
+  font: 400 var(--t-body)/1.38 var(--font-main);
   text-align: start;
   cursor: pointer;
 }
 .switch:focus { outline: none; }
-.switch:hover, .switch:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; border-radius: var(--radius-control); }
+.switch:hover, .switch:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; border-radius: var(--radius-control); background: var(--raised); }
 .track {
   position: relative;
   flex: none;
-  width: 2.2rem;
-  height: 1.25rem;
-  margin-left: 1.5rem;
-  border-radius: 0.625rem;
+  width: 44px;
+  height: 24px;
+  margin-left: var(--s3);
+  border-radius: 12px;
   background: #3a3d42;
   transition: background-color var(--dur-1) var(--ease-out);
 }
 .track::after {
   content: "";
   position: absolute;
-  top: 0.15rem;
-  left: 0.15rem;
-  width: 0.95rem;
-  height: 0.95rem;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--text);
   transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
 }
 .switch[aria-checked="true"] .track { background: var(--brand); }
-.switch[aria-checked="true"] .track::after { transform: translateX(0.95rem); background: var(--background); }
+.switch[aria-checked="true"] .track::after { transform: translateX(20px); background: var(--background); }
 
-/* The build, linked to the repository. A big target for the stick cursor,
-   quiet until it is under it; the negative margin keeps its text on the
-   column's edge. */
-.source {
-  display: inline-flex;
+/* The footer: a rule, the first screens' dots on the left, the actions on
+   the right with the main one last. */
+.foot {
+  position: absolute;
+  bottom: 0;
+  left: var(--side);
+  right: var(--side);
+  height: calc(var(--u) * 96);
+  display: flex;
   align-items: center;
-  flex: none;
-  min-height: 2.4rem;
-  margin: 0 -0.5rem 0 1.6rem;
-  padding: 0 0.5rem;
-  border-radius: var(--radius-control);
-  color: var(--muted);
-  font-size: 0.95rem;
-  font-variant-numeric: tabular-nums;
-  text-decoration: none;
-  transition: color var(--dur-1) var(--ease-out);
+  justify-content: space-between;
+  border-top: 2px solid var(--line);
 }
-.source svg { width: 1.15rem; height: 1.15rem; margin-right: 0.5em; }
-.source:hover { color: var(--text); }
-/* A newer payload is out (web.h "latest"): beside the version, in the
-   brand colour, and the link leads to the release. */
-.source .update { margin-left: 0.6em; color: var(--brand); font-weight: 600; }
-.source .update::before { content: "·"; margin-right: 0.6em; color: var(--muted); font-weight: 400; }
-.source:hover .update { color: var(--brand-hover); }
-.source:focus { outline: none; }
-.source:hover, .source:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-
-/* The first visit, until its button is pressed (web.h): what the service
-   does and one way on. The diagram is the landing's own, framed from
-   gowithme.club/embed/flow rather than copied, so the two never drift. It is
-   laid out wide, as on the landing, and scaled down to fit; it shows once the
-   framed page says it is ready, so an error page never does. */
-.hello { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; transition: opacity 220ms var(--ease-out); }
-.hello.out { opacity: 0; }
-.hello .copy { display: flex; align-items: center; justify-content: space-between; gap: 2rem; max-width: none; margin-right: 0; }
-.hello h1 { font-size: 1.7rem; line-height: 1.15; letter-spacing: -0.02em; }
-.hello .actions { flex: none; margin-top: 0; }
-.hello h1, .hello .actions, .stage.enter .copy, .stage.enter .qr, .stage.enter .emblem { animation: rise 640ms var(--ease-out) both; }
-.hello .actions { animation-delay: 90ms; }
-@keyframes rise { from { opacity: 0; transform: translateY(0.8rem); } }
-.flow { position: relative; flex: none; margin: 1.3rem auto 0; overflow: hidden; }
-.flow iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity 400ms var(--ease-out); }
-.flow iframe.on { opacity: 1; }
+.dots { display: flex; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--raised); }
+.dots i + i { margin-left: var(--s1); }
+.dots i.on { background: var(--brand); }
+.acts { display: flex; align-items: center; margin-left: auto; }
+/* Sized for a cursor steered with a stick: a big target, and a ring on
+   hover so it is clear before the press that the press will land. */
+.btn {
+  display: inline-block;
+  margin: 0;
+  padding: calc(var(--u) * 12) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--text);
+  font: 600 var(--t-body)/1.38 var(--font-main);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+.btn:hover { background: var(--raised); }
+.btn.primary { border-color: var(--brand); background: var(--brand); color: var(--background); }
+.btn.primary:hover { border-color: var(--brand-hover); background: var(--brand-hover); }
+.btn:focus { outline: none; }
+.btn:hover, .btn:focus-visible { outline: 3px solid var(--brand); outline-offset: 4px; }
+.btn[disabled] { opacity: 0.6; cursor: default; }
+/* Hidden buttons stay in the markup: space only between visible ones. */
+.btn:not([hidden]) ~ .btn { margin-left: var(--s2); }
 
 /* Arabic reads from the right, so the page mirrors: the console's browser is
-   not assumed to know margin-inline, so each side is turned by hand. The code
-   and the wordmark keep their own order. */
-[dir="rtl"] .copy { margin-right: 0; margin-left: var(--gap); }
-[dir="rtl"] .hello .copy { margin-left: 0; }
-[dir="rtl"] .dot { margin-right: 0; margin-left: 0.65rem; }
-[dir="rtl"] .button:not([hidden]) ~ .button { margin-left: 0; margin-right: 1rem; }
-[dir="rtl"] .code { direction: ltr; }
-[dir="rtl"] .slogan { margin: 0 0 0 1.6rem; }
-[dir="rtl"] .marks svg { margin-right: 0; margin-left: 1rem; }
-[dir="rtl"] .marks svg:last-child { margin-left: 0; }
-[dir="rtl"] .track { margin-left: 0; margin-right: 1.5rem; }
-[dir="rtl"] .track::after { left: auto; right: 0.15rem; }
-[dir="rtl"] .switch[aria-checked="true"] .track::after { transform: translateX(-0.95rem); }
-[dir="rtl"] .source { margin: 0 1.6rem 0 -0.5rem; }
-[dir="rtl"] .source svg { margin-right: 0; margin-left: 0.5em; }
-[dir="rtl"] .source .update { margin-left: 0; margin-right: 0.6em; }
-[dir="rtl"] .source .update::before { margin-right: 0; margin-left: 0.6em; }
-/* Letter-spacing would pull Arabic's joined letters apart. */
-:lang(ar) h1 { letter-spacing: 0; }
+   not assumed to know margin-inline, so each side is turned by hand. The code,
+   the addresses and the wordmark keep their own order. */
+[dir="rtl"] .side { margin-left: 0; margin-right: var(--s5); }
+[dir="rtl"] .ver a { margin: 0 0 0 calc(var(--s1) * -1); }
+[dir="rtl"] .ver a::before { margin-right: 0; margin-left: var(--s1); }
+[dir="rtl"] .points li { padding-left: 0; padding-right: var(--s3); }
+[dir="rtl"] .points li::before { left: auto; right: 0; }
+[dir="rtl"] .step i { margin: 2px 0 0 var(--s2); }
+[dir="rtl"] .code { direction: ltr; text-align: right; }
+[dir="rtl"] .dot { margin-right: 0; margin-left: var(--s1); }
+[dir="rtl"] .stats .nums { margin-right: 0; margin-left: var(--s2); }
+[dir="rtl"] .recent .when { margin-left: 0; margin-right: var(--s3); }
+[dir="rtl"] .cell + .cell { margin-left: 0; margin-right: var(--s5); }
+[dir="rtl"] .name svg { margin-right: 0; margin-left: var(--s1); }
+[dir="rtl"] .track { margin-left: 0; margin-right: var(--s3); }
+[dir="rtl"] .track::after { left: auto; right: 3px; }
+[dir="rtl"] .switch[aria-checked="true"] .track::after { transform: translateX(-20px); }
+[dir="rtl"] .dots i + i { margin-left: 0; margin-right: var(--s1); }
+[dir="rtl"] .acts { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .btn:not([hidden]) ~ .btn { margin-left: 0; margin-right: var(--s2); }
 
 [hidden] { display: none !important; }
 
@@ -320,7 +315,7 @@ h1 {
 </style>
 </head>
 <body>
-<header><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2676 440" role="img" aria-label="gowithme.club"><g id="wordmark"><g id="g-layer"><path id="g" d="M119.61328 121.72966C78.81224 127.13804 47.45242 153.90555 35.51787 193.51039 31.1168 208.11884 30.79727 233.43596 34.83009 248.0943 46.86561 291.84601 81.33053 318.96632 127.24892 320.8194 152.07544 321.82077 167.78505 317.05978 181.74611 304.29966L188.26634 298.34011 188.26634 306.57681C188.26634 323.91737 183.08366 336.91507 173.15899 344.46043 153.87745 359.12233 118.78889 356.95922 93.195 339.53195 78.93816 329.82466 81.28539 329.14876 61.66769 348.60016 43.89712 366.21987 42.40396 368.24757 44.42454 372.02262 46.12082 375.19306 61.41586 386.62395 70.82262 391.75318 92.44902 403.544 109.61852 407.25729 142.53327 407.26441 185.83239 407.27273 208.53263 399.84259 229.25268 378.87783 244.03575 363.92015 251.19862 347.80785 253.59812 324.11099 254.48071 315.38845 254.80025 281.13259 254.55673 220.96449L254.19325 130.87865 251.38868 128.60744C248.81456 126.52391 246.40318 126.33741 221.98884 126.33741 190.3867 126.33741 190.64209 126.24001 190.64209 138.21614 190.64209 142.13611 190.46509 145.34337 190.25009 145.34337 190.0339 145.34337 186.95968 142.64452 183.41983 139.34699 168.35642 125.31584 143.77341 118.52834 119.61328 121.72966M130.33382 181.63286C117.20902 185.16678 107.43284 193.25619 102.03277 205.05295 92.45496 225.97256 101.97813 250.09587 123.86229 260.35314 134.49375 265.33627 153.54128 265.07494 164.68827 259.79366 179.2694 252.88499 187.94324 240.67486 189.17507 225.32636 191.55913 195.62837 161.43706 173.25955 130.33382 181.63286" fill="#F3F5EB" fill-rule="evenodd"/></g>
+<header class="head"><svg class="wordmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2676 440" role="img" aria-label="gowithme.club"><g id="wordmark"><g id="g-layer"><path id="g" d="M119.61328 121.72966C78.81224 127.13804 47.45242 153.90555 35.51787 193.51039 31.1168 208.11884 30.79727 233.43596 34.83009 248.0943 46.86561 291.84601 81.33053 318.96632 127.24892 320.8194 152.07544 321.82077 167.78505 317.05978 181.74611 304.29966L188.26634 298.34011 188.26634 306.57681C188.26634 323.91737 183.08366 336.91507 173.15899 344.46043 153.87745 359.12233 118.78889 356.95922 93.195 339.53195 78.93816 329.82466 81.28539 329.14876 61.66769 348.60016 43.89712 366.21987 42.40396 368.24757 44.42454 372.02262 46.12082 375.19306 61.41586 386.62395 70.82262 391.75318 92.44902 403.544 109.61852 407.25729 142.53327 407.26441 185.83239 407.27273 208.53263 399.84259 229.25268 378.87783 244.03575 363.92015 251.19862 347.80785 253.59812 324.11099 254.48071 315.38845 254.80025 281.13259 254.55673 220.96449L254.19325 130.87865 251.38868 128.60744C248.81456 126.52391 246.40318 126.33741 221.98884 126.33741 190.3867 126.33741 190.64209 126.24001 190.64209 138.21614 190.64209 142.13611 190.46509 145.34337 190.25009 145.34337 190.0339 145.34337 186.95968 142.64452 183.41983 139.34699 168.35642 125.31584 143.77341 118.52834 119.61328 121.72966M130.33382 181.63286C117.20902 185.16678 107.43284 193.25619 102.03277 205.05295 92.45496 225.97256 101.97813 250.09587 123.86229 260.35314 134.49375 265.33627 153.54128 265.07494 164.68827 259.79366 179.2694 252.88499 187.94324 240.67486 189.17507 225.32636 191.55913 195.62837 161.43706 173.25955 130.33382 181.63286" fill="#F3F5EB" fill-rule="evenodd"/></g>
 <g id="o-layer"><path id="o" d="M363.47557 121.76125C310.97232 128.83726 275.13206 165.74982 272.7719 215.1747 269.87559 275.85417 313.47099 320.62686 375.76226 320.94631 408.50739 321.11386 432.57366 311.56487 454.03292 289.8878 497.28764 246.19635 489.74809 173.1788 438.45787 139.05085 417.91118 125.38024 387.92608 118.46618 363.47557 121.76125M363.26781 179.59692C333.07496 190.03055 324.35029 229.89191 347.18119 253.10035 362.86794 269.04623 389.24187 269.6427 405.89033 254.42731 427.2848 234.87361 424.34382 199.07467 400.09436 183.88721 389.76796 177.41994 374.66204 175.65959 363.26781 179.59692" fill="#F3F5EB" fill-rule="evenodd"/></g>
 <g id="w-gamepad-layer"><path id="w-gamepad" d="M569.24209 121.2112C549.10203 123.77435 534.78181 130.05297 522.16209 141.85313 500.15351 162.43259 494.70953 192.822 505.82043 233.07413 520.13419 284.92934 539.87579 312.87622 566.64987 319.18716 593.83858 325.59609 616.59349 314.48196 633.80963 286.38322 648.3614 262.63429 651.39948 259.82668 661.50559 260.79701 670.21381 261.6338 672.06079 263.6477 687.16826 288.77298 701.20524 312.11913 717.9723 322.09277 740.52366 320.51181 762.05191 319.003 778.92343 306.44359 792.31855 281.95803 809.35377 250.81583 821.81625 212.28574 821.76886 190.90395 821.68055 151.40568 792.08485 121.65814 752.86229 121.64414 726.93899 121.63552 710.0427 132.68396 693.6332 160.37454 684.51142 175.76848 679.35821 181.73048 672.8125 184.46486 655.85052 191.55227 642.53724 184.20316 631.71281 161.77565 621.97178 141.59035 615.21068 133.56814 602.59527 127.22167 593.91074 122.85355 578.36172 120.05133 569.24209 121.2112M565.71508 168.99984C561.29742 171.69329 560.08801 174.83368 560.08801 183.60437L560.08801 190.53456 553.24829 190.53456C541.33936 190.53456 536.39508 194.00988 536.39508 202.38102 536.39508 210.74785 541.12182 214.22748 552.48904 214.22748L559.86723 214.22748 560.24632 223.47526C560.71802 234.96095 563.11424 237.92041 571.94416 237.92041 582.35828 237.92041 584.85789 234.90926 584.85789 222.36062L584.85789 214.4418 594.52137 214.06486C605.86382 213.62331 608.32681 212.0402 609.33268 204.53923 610.65518 194.6819 605.42119 190.55286 591.58883 190.54102L584.85789 190.53456 584.85789 182.38634C584.85789 172.8424 583.83155 170.43326 578.88296 168.36551 573.86652 166.26977 569.87749 166.46146 565.71508 168.99984M741.20214 177.45498C730.01584 181.42355 723.38721 190.29978 723.39259 201.30407 723.40013 216.59247 734.34303 227.1509 750.17852 227.1509 758.89429 227.1509 763.83534 224.85053 769.88781 217.97527 786.93918 198.60307 765.79324 168.73275 741.20214 177.45498" fill="#C7F547" fill-rule="evenodd"/></g>
 <g id="i-layer"><path id="i" d="M859.41821 34.16535C845.97565 39.62559 838.71623 50.26655 837.83679 65.80149 835.63232 104.71956 887.80637 117.89908 904.38941 82.61354 912.52002 65.31234 905.66494 44.43402 888.99584 35.73402 880.77446 31.44246 867.81406 30.75571 859.41821 34.16535M842.32472 123.35812C840.00708 125.72679 839.967 127.36173 839.98468 220.64728 839.99529 272.83161 840.39257 316.12318 840.86883 316.85209 843.19 320.40511 847.44334 320.94848 872.95154 320.94848L899.01734 320.94848 901.91026 317.99065 904.80437 315.03402 904.80437 220.40029C904.80437 127.37378 904.76429 125.72679 902.44665 123.35812 900.22213 121.08462 898.5175 120.94848 872.38568 120.94848 846.25386 120.94848 844.54923 121.08462 842.32472 123.35812" fill="#F3F5EB" fill-rule="evenodd"/></g>
@@ -332,51 +327,77 @@ h1 {
 <g id="c-layer"><path id="c" d="M2016.0278 121.27461C1966.38289 126.82984 1928.99483 167.00254 1927.14767 216.77498 1926.1086 244.76391 1934.58086 268.59417 1952.43444 287.90469 1976.47729 313.90766 2009.45792 324.98585 2046.90119 319.63475 2079.9602 314.91088 2107.65107 294.2584 2122.88382 262.96698 2124.4537 259.74205 2124.26429 255.99968 2122.43316 254.08693 2120.97074 252.55822 2076.33711 237.97157 2072.05793 237.62351 2068.21575 237.31082 2066.09843 238.40462 2063.11244 242.24439 2052.31207 256.13369 2044.1153 260.70183 2029.981 260.70804 2021.83352 260.71176 2016.40424 259.17188 2009.81001 254.98592 1989.44427 242.05888 1985.14312 212.39482 2000.98268 194.10613 2017.71881 174.78135 2046.29557 176.45027 2061.26765 197.62701 2063.73292 201.11438 2067.14581 203.31935 2070.11814 203.3454 2070.96721 203.35285 2075.37583 202.21438 2079.91507 200.81596 2084.45491 199.41692 2095.38294 196.08403 2104.20018 193.40941 2122.12797 187.9702 2123.49716 187.19343 2123.49716 182.46088 2123.49716 177.06573 2113.57673 161.32137 2103.61355 150.90455 2087.67661 134.24135 2068.10888 124.69064 2043.35589 121.493 2038.68068 120.88933 2020.75229 120.74602 2016.0278 121.27461" fill="#F3F5EB" fill-rule="evenodd"/></g>
 <g id="l-layer"><path id="l" d="M2147.78445 44.58091C2145.92778 45.59277 2144.69099 46.88824 2143.65074 48.91197L2142.16635 51.79933 2141.99238 180.7685C2141.86176 277.08537 2141.99238 310.41973 2142.50598 312.43191 2143.35148 315.74147 2146.66463 319.45784 2149.5378 320.3202 2150.80368 320.70005 2162.13725 320.95478 2177.49468 320.94836 2201.33981 320.93874 2203.50523 320.84698 2205.69796 319.75363 2208.42567 318.39336 2210.39752 316.2766 2211.27865 313.76459 2211.99116 311.73124 2212.28863 52.60587 2211.58028 50.51606 2210.67184 47.8353 2208.69761 45.51193 2206.3505 44.35955 2204.09364 43.25208 2201.96979 43.16418 2177.17524 43.15134 2150.61131 43.13723 2150.41596 43.14685 2147.78445 44.58091" fill="#F3F5EB" fill-rule="evenodd"/></g>
 <g id="u-layer"><path id="u" d="M2235.04944 122.38828C2233.73606 123.18192 2232.08721 124.93513 2231.33611 126.33618L2229.98532 128.85706 2230.16463 190.92898C2230.3392 251.66129 2230.37067 253.12758 2231.60864 258.88 2235.11951 275.18844 2240.48347 286.30058 2250.08565 297.15873 2275.96796 326.42691 2323.71345 329.1207 2350.78682 302.84021 2353.18262 300.51378 2353.28949 300.63033 2353.63803 305.94698 2353.92422 310.31038 2355.67698 313.17075 2359.07325 314.81629 2361.32001 315.90445 2363.39755 315.99566 2386.14781 316.00516 2412.26702 316.01656 2413.92478 315.85632 2417.08533 313.01938 2420.79925 309.68586 2420.5855 315.48325 2420.5855 218.12218 2420.5855 118.95533 2420.90672 126.51543 2416.54026 122.96277L2414.44372 121.25642 2387.03844 121.25642 2359.63315 121.25642 2357.4523 123.03117C2353.26456 126.43816 2353.52224 122.79302 2353.31502 181.54345 2353.17906 220.18069 2352.93562 235.35981 2352.42024 237.3043 2350.36407 245.06583 2344.56429 253.31442 2338.83694 256.6207 2324.96686 264.62862 2306.51716 260.12143 2299.87484 247.10217 2296.5047 240.49721 2296.50945 240.58715 2296.49995 183.14972 2296.49045 126.07966 2296.58901 127.91902 2293.34534 124.2137 2290.45732 120.91313 2290.69364 120.93909 2263.1221 120.94986 2237.55033 120.96063 2237.40011 120.96823 2235.04944 122.38828" fill="#F3F5EB" fill-rule="evenodd"/></g>
-<g id="b-layer"><path id="b" d="M2443.91081 44.65263C2442.1438 45.68021 2440.89276 47.05576 2439.95819 48.99863L2438.59078 51.84178 2438.59078 182.10337 2438.59078 309.08694 2439.93148 311.20007C2440.66892 312.36235 2442.46205 313.94254 2443.91675 314.71242 2446.53461 316.09733 2446.81308 316.11163 2471.52153 316.1079 2486.07027 316.10604 2497.3593 315.8492 2498.586 315.49225 2502.59324 314.32623 2505.68491 309.70384 2505.68491 304.87748 2505.68491 303.53174 2505.79773 302.4304 2505.93548 302.4304 2506.07323 302.4304 2508.41143 304.18657 2511.13082 306.33266 2524.36499 316.77642 2539.43979 321.61335 2556.45083 320.87519 2610.34998 318.53632 2647.52726 270.83858 2642.91201 209.94716 2639.43262 164.04725 2613.66075 131.77572 2573.13767 122.57758 2564.44869 120.58789 2546.45618 120.56178 2538.55332 122.52908 2528.36214 125.04331 2518.1757 130.31432 2510.3821 137.10767 2508.4803 138.76496 2506.8457 140.12127 2506.75011 140.12127 2506.65392 140.12127 2506.66579 121.56268 2506.77564 97.78002 2506.98939 51.53363 2506.94901 50.77698 2504.06397 47.00679 2501.11539 43.15369 2501.07739 43.14912 2472.54694 43.14912 2446.49898 43.14912 2446.49601 43.14912 2443.91081 44.65263M2533.12582 181.79865C2516.52507 186.35388 2505.96457 200.38957 2505.22416 218.88287 2504.87741 227.5406 2505.9907 233.27925 2509.40359 240.42023 2517.43292 257.22265 2537.74403 265.67018 2554.89579 259.34075 2580.84459 249.76451 2588.43039 212.43465 2568.63465 191.7306 2559.25928 181.92427 2546.08983 178.24091 2533.12582 181.79865" fill="#F3F5EB" fill-rule="evenodd"/></g></g></svg></header>
-<main class="stage" id="stage">
-  <section class="copy">
-    <h1 id="title" aria-live="polite"></h1>
-    <p class="status" id="status" hidden><span class="dot" id="dot"></span><span id="statusText"></span></p>
-    <p class="recorded" id="recorded" hidden></p>
-    <p class="recorded-label" id="recordedLabel" hidden></p>
-    <p class="lead" id="lead"></p>
-    <div class="actions" id="actions" hidden>
-      <a class="button" id="open" hidden></a>
-      <button class="button" id="pair" type="button" hidden></button>
+<g id="b-layer"><path id="b" d="M2443.91081 44.65263C2442.1438 45.68021 2440.89276 47.05576 2439.95819 48.99863L2438.59078 51.84178 2438.59078 182.10337 2438.59078 309.08694 2439.93148 311.20007C2440.66892 312.36235 2442.46205 313.94254 2443.91675 314.71242 2446.53461 316.09733 2446.81308 316.11163 2471.52153 316.1079 2486.07027 316.10604 2497.3593 315.8492 2498.586 315.49225 2502.59324 314.32623 2505.68491 309.70384 2505.68491 304.87748 2505.68491 303.53174 2505.79773 302.4304 2505.93548 302.4304 2506.07323 302.4304 2508.41143 304.18657 2511.13082 306.33266 2524.36499 316.77642 2539.43979 321.61335 2556.45083 320.87519 2610.34998 318.53632 2647.52726 270.83858 2642.91201 209.94716 2639.43262 164.04725 2613.66075 131.77572 2573.13767 122.57758 2564.44869 120.58789 2546.45618 120.56178 2538.55332 122.52908 2528.36214 125.04331 2518.1757 130.31432 2510.3821 137.10767 2508.4803 138.76496 2506.8457 140.12127 2506.75011 140.12127 2506.65392 140.12127 2506.66579 121.56268 2506.77564 97.78002 2506.98939 51.53363 2506.94901 50.77698 2504.06397 47.00679 2501.11539 43.15369 2501.07739 43.14912 2472.54694 43.14912 2446.49898 43.14912 2446.49601 43.14912 2443.91081 44.65263M2533.12582 181.79865C2516.52507 186.35388 2505.96457 200.38957 2505.22416 218.88287 2504.87741 227.5406 2505.9907 233.27925 2509.40359 240.42023 2517.43292 257.22265 2537.74403 265.67018 2554.89579 259.34075 2580.84459 249.76451 2588.43039 212.43465 2568.63465 191.7306 2559.25928 181.92427 2546.08983 178.24091 2533.12582 181.79865" fill="#F3F5EB" fill-rule="evenodd"/></g></g></svg><p class="ver"><span id="version"></span><a id="update" hidden></a></p></header>
+<main class="screen" id="sWelcome" hidden>
+  <section class="main">
+    <h1 id="welcomeTitle"></h1>
+    <p class="lead wide" id="welcomeLead"></p>
+    <ul class="points"><li id="point1"></li><li id="point2"></li><li id="point3"></li></ul>
+  </section>
+</main>
+<main class="screen" id="sSteps" hidden>
+  <section class="main">
+    <h1 id="stepsTitle"></h1>
+    <div class="steps">
+      <div class="step"><i>1</i><div><b id="step1"></b><span class="caption" id="step1Text"></span></div></div>
+      <div class="step"><i>2</i><div><b id="step2"></b><span class="caption" id="step2Text"></span></div></div>
+      <div class="step"><i>3</i><div><b id="step3"></b><span class="caption" id="step3Text"></span></div></div>
     </div>
   </section>
-  <figure class="qr" id="qrBox" hidden>
-    <div class="qr-well" id="qr"></div>
+</main>
+<main class="screen" id="stage" hidden>
+  <section class="main">
+    <h1 id="title" aria-live="polite"></h1>
+    <p class="status" id="status" hidden><span class="dot" id="dot"></span><span id="statusText"></span></p>
+    <p class="lead" id="lead" hidden></p>
     <div class="code" id="code" hidden></div>
-    <figcaption id="qrCaption" hidden></figcaption>
-  </figure>
-  <div class="emblem" id="emblem" aria-hidden="true" hidden><svg viewBox="0 0 321.54 200"><path fill-rule="evenodd" d="M69.01415 0.26272C48.87409 2.82587 34.55387 9.10449 21.93415 20.90465-0.07443 41.48411-5.51841 71.87352 5.59249 112.12565 19.90625 163.98086 39.64785 191.92774 66.42193 198.23868 93.61064 204.64761 116.36555 193.53348 133.58169 165.43474 148.13346 141.68581 151.17154 138.8782 161.27765 139.84853 169.98587 140.68532 171.83285 142.69922 186.94032 167.8245 200.9773 191.17065 217.74436 201.14429 240.29572 199.56333 261.82397 198.05452 278.69549 185.49511 292.09061 161.00955 309.12583 129.86735 321.58831 91.33726 321.54092 69.95547 321.45261 30.4572 291.85691 0.70966 252.63435 0.69566 226.71105 0.68704 209.81476 11.73548 193.40526 39.42606 184.28348 54.82 179.13027 60.782 172.58456 63.51638 155.62258 70.60379 142.3093 63.25468 131.48487 40.82717 121.74384 20.64187 114.98274 12.61966 102.36733 6.27319 93.6828 1.90507 78.13378-0.89715 69.01415 0.26272M65.48714 48.05136C61.06948 50.74481 59.86007 53.8852 59.86007 62.65589L59.86007 69.58608 53.02035 69.58608C41.11142 69.58608 36.16714 73.0614 36.16714 81.43254 36.16714 89.79937 40.89388 93.279 52.2611 93.279L59.63929 93.279 60.01838 102.52678C60.49008 114.01247 62.8863 116.97193 71.71622 116.97193 82.13034 116.97193 84.62995 113.96078 84.62995 101.41214L84.62995 93.49332 94.29343 93.11638C105.63588 92.67483 108.09887 91.09172 109.10474 83.59075 110.42724 73.73342 105.19325 69.60438 91.36089 69.59254L84.62995 69.58608 84.62995 61.43786C84.62995 51.89392 83.60361 49.48478 78.65502 47.41703 73.63858 45.32129 69.64955 45.51298 65.48714 48.05136M240.9742 56.5065C229.7879 60.47507 223.15927 69.3513 223.16465 80.35559 223.17219 95.64399 234.11509 106.20242 249.95058 106.20242 258.66635 106.20242 263.6074 103.90205 269.65987 97.02679 286.71124 77.65459 265.5653 47.78427 240.9742 56.5065"/></svg></div>
-</main>
-<main class="hello" id="hello" hidden>
-  <section class="copy">
-    <h1 id="helloTitle"></h1>
-    <div class="actions"><button class="button" id="helloGo" type="button"></button></div>
+    <p class="caption timer" id="timer" hidden></p>
+    <p class="caption" id="pairAuto" hidden></p>
+    <p class="stats" id="stats" hidden></p>
+    <div class="recent" id="recent" hidden>
+      <p class="caption" id="recentTitle"></p>
+      <div class="list" id="recentRows"></div>
+    </div>
   </section>
-  <div class="flow" id="flow" aria-hidden="true"><iframe id="flowFrame" title="" tabindex="-1" scrolling="no"></iframe></div>
+  <div class="side">
+    <figure class="qr" id="qrBox" hidden>
+      <div class="qr-well" id="qr"></div>
+      <figcaption class="caption cap" id="qrCaption" hidden></figcaption>
+    </figure>
+    <div class="emblem" id="emblem" aria-hidden="true" hidden><svg viewBox="0 0 321.54 200"><path fill-rule="evenodd" d="M69.01415 0.26272C48.87409 2.82587 34.55387 9.10449 21.93415 20.90465-0.07443 41.48411-5.51841 71.87352 5.59249 112.12565 19.90625 163.98086 39.64785 191.92774 66.42193 198.23868 93.61064 204.64761 116.36555 193.53348 133.58169 165.43474 148.13346 141.68581 151.17154 138.8782 161.27765 139.84853 169.98587 140.68532 171.83285 142.69922 186.94032 167.8245 200.9773 191.17065 217.74436 201.14429 240.29572 199.56333 261.82397 198.05452 278.69549 185.49511 292.09061 161.00955 309.12583 129.86735 321.58831 91.33726 321.54092 69.95547 321.45261 30.4572 291.85691 0.70966 252.63435 0.69566 226.71105 0.68704 209.81476 11.73548 193.40526 39.42606 184.28348 54.82 179.13027 60.782 172.58456 63.51638 155.62258 70.60379 142.3093 63.25468 131.48487 40.82717 121.74384 20.64187 114.98274 12.61966 102.36733 6.27319 93.6828 1.90507 78.13378-0.89715 69.01415 0.26272M65.48714 48.05136C61.06948 50.74481 59.86007 53.8852 59.86007 62.65589L59.86007 69.58608 53.02035 69.58608C41.11142 69.58608 36.16714 73.0614 36.16714 81.43254 36.16714 89.79937 40.89388 93.279 52.2611 93.279L59.63929 93.279 60.01838 102.52678C60.49008 114.01247 62.8863 116.97193 71.71622 116.97193 82.13034 116.97193 84.62995 113.96078 84.62995 101.41214L84.62995 93.49332 94.29343 93.11638C105.63588 92.67483 108.09887 91.09172 109.10474 83.59075 110.42724 73.73342 105.19325 69.60438 91.36089 69.59254L84.62995 69.58608 84.62995 61.43786C84.62995 51.89392 83.60361 49.48478 78.65502 47.41703 73.63858 45.32129 69.64955 45.51298 65.48714 48.05136M240.9742 56.5065C229.7879 60.47507 223.15927 69.3513 223.16465 80.35559 223.17219 95.64399 234.11509 106.20242 249.95058 106.20242 258.66635 106.20242 263.6074 103.90205 269.65987 97.02679 286.71124 77.65459 265.5653 47.78427 240.9742 56.5065"/></svg></div>
+  </div>
 </main>
-<main class="settings" id="settingsView" hidden>
-  <section class="copy">
+<main class="screen" id="sHelp" hidden>
+  <section class="main">
+    <h1 id="helpTitle"></h1>
+    <p class="lead wide" id="helpLead"></p>
+    <div class="help">
+      <div class="cell"><div class="qr-well contact wait" id="qrTelegram"></div><p class="name"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#2aabee"/><path fill="#fff" d="M17 7.3 5.6 11.7c-.8.3-.8.8 0 1l2.9.9 1.1 3.5c.1.4.3.5.6.5.3 0 .4-.1.6-.3l1.5-1.4 3 2.2c.6.3 1 .2 1.1-.5l2-9.4c.2-.8-.3-1.2-.9-.9z"/></svg>Telegram</p><p class="caption" dir="ltr">@gowithme_club_support</p></div>
+      <div class="cell"><div class="qr-well contact wait" id="qrDiscord"></div><p class="name"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12" fill="#5865f2"/><path fill="#fff" d="M16.9 8.1a12 12 0 0 0-3-.9l-.4.8a11 11 0 0 0-3.1 0l-.4-.8a12 12 0 0 0-3 .9C5.1 11 4.6 13.8 4.8 16.6a12 12 0 0 0 3.6 1.8l.8-1.2-1.2-.6.3-.2a8.6 8.6 0 0 0 7.4 0l.3.2-1.2.6.8 1.2a12 12 0 0 0 3.6-1.8c.3-3.2-.5-6-2.3-8.5zM9.7 14.9c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5zm4.6 0c-.7 0-1.3-.7-1.3-1.5s.6-1.5 1.3-1.5 1.3.7 1.3 1.5-.6 1.5-1.3 1.5z"/></svg>Discord</p><p class="caption" id="supportChannel"></p></div>
+      <div class="cell"><div class="qr-well contact wait" id="qrGithub"></div><p class="name"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="#f2f3f4" d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.71 1.23 1.87.87 2.33.67.07-.52.28-.87.5-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0z"/></svg>GitHub</p><p class="caption" id="openSource"></p></div>
+    </div>
+  </section>
+</main>
+<main class="screen" id="sSettings" hidden>
+  <section class="main">
     <h1 id="settingsTitle"></h1>
     <div class="rows">
       <button class="switch" id="popups" type="button" role="switch" aria-checked="true" hidden><span id="popupsLabel"></span><span class="track" aria-hidden="true"></span></button>
       <button class="switch" id="autoload" type="button" role="switch" aria-checked="false" hidden><span id="autoloadLabel"></span><span class="track" aria-hidden="true"></span></button>
     </div>
-    <div class="actions"><button class="button" id="settingsBack" type="button"></button></div>
   </section>
+  <div class="side"><div class="emblem" aria-hidden="true"><svg viewBox="0 0 321.54 200"><path fill-rule="evenodd" d="M69.01415 0.26272C48.87409 2.82587 34.55387 9.10449 21.93415 20.90465-0.07443 41.48411-5.51841 71.87352 5.59249 112.12565 19.90625 163.98086 39.64785 191.92774 66.42193 198.23868 93.61064 204.64761 116.36555 193.53348 133.58169 165.43474 148.13346 141.68581 151.17154 138.8782 161.27765 139.84853 169.98587 140.68532 171.83285 142.69922 186.94032 167.8245 200.9773 191.17065 217.74436 201.14429 240.29572 199.56333 261.82397 198.05452 278.69549 185.49511 292.09061 161.00955 309.12583 129.86735 321.58831 91.33726 321.54092 69.95547 321.45261 30.4572 291.85691 0.70966 252.63435 0.69566 226.71105 0.68704 209.81476 11.73548 193.40526 39.42606 184.28348 54.82 179.13027 60.782 172.58456 63.51638 155.62258 70.60379 142.3093 63.25468 131.48487 40.82717 121.74384 20.64187 114.98274 12.61966 102.36733 6.27319 93.6828 1.90507 78.13378-0.89715 69.01415 0.26272M65.48714 48.05136C61.06948 50.74481 59.86007 53.8852 59.86007 62.65589L59.86007 69.58608 53.02035 69.58608C41.11142 69.58608 36.16714 73.0614 36.16714 81.43254 36.16714 89.79937 40.89388 93.279 52.2611 93.279L59.63929 93.279 60.01838 102.52678C60.49008 114.01247 62.8863 116.97193 71.71622 116.97193 82.13034 116.97193 84.62995 113.96078 84.62995 101.41214L84.62995 93.49332 94.29343 93.11638C105.63588 92.67483 108.09887 91.09172 109.10474 83.59075 110.42724 73.73342 105.19325 69.60438 91.36089 69.59254L84.62995 69.58608 84.62995 61.43786C84.62995 51.89392 83.60361 49.48478 78.65502 47.41703 73.63858 45.32129 69.64955 45.51298 65.48714 48.05136M240.9742 56.5065C229.7879 60.47507 223.15927 69.3513 223.16465 80.35559 223.17219 95.64399 234.11509 106.20242 249.95058 106.20242 258.66635 106.20242 263.6074 103.90205 269.65987 97.02679 286.71124 77.65459 265.5653 47.78427 240.9742 56.5065"/></svg></div></div>
 </main>
 <footer class="foot">
-  <div class="about">
-    <p class="slogan" id="slogan"></p>
-    <div class="marks" id="marks"><svg viewBox="0 0 180 137" fill="#fff" role="img" aria-label="PlayStation"><path d="m104.65 11.789c24.13 8.33 32.309 18.699 32.309 42.066 0 22.766-13.982 31.399-31.741 22.779v-42.458c0-4.976-.909-9.561-5.557-10.862-3.562-1.149-5.773 2.179-5.773 7.155v106.255l-28.494-9.094v-126.685c12.119 2.261 29.77 7.579 39.256 10.819z"/><path d="m99.288 118.245 45.83-16.356c5.204-1.895 5.999-4.509 1.774-5.892-4.224-1.384-11.86-.992-17.051.884l-30.54 10.773v-17.171l1.768-.6c6.9-2.232 14.013-3.741 21.225-4.502 12.41-1.371 27.605.189 39.528 4.711 13.445 4.256 14.961 10.527 11.544 14.847s-11.791 7.395-11.791 7.395l-62.274 22.413z"/><path d="m13.123 116.515c-13.761-3.935-16.098-12.056-9.808-16.736 5.816-4.338 15.706-7.578 15.706-7.578l40.841-14.588v16.622l-29.391 10.565c-5.198 1.895-5.994 4.522-1.769 5.905s11.86.991 17.051-.878l14.096-5.141v14.873c-.89.164-1.894.322-2.81.473-14.707 2.399-29.779 1.192-43.916-3.517z"/></svg><svg viewBox="0 0 183 183" fill="#fff" role="img" aria-label="Xbox"><path d="m81.46 181.877c-13.929-1.329-28.038-6.341-40.175-14.271-10.164-6.642-12.459-9.359-12.459-14.814 0-10.929 12.016-30.09 32.546-51.909 11.674-12.398 27.917-26.93 29.668-26.548 3.422.765 30.735 27.454 40.96 39.994 16.182 19.886 23.63 36.149 19.846 43.395-2.879 5.514-20.692 16.283-33.774 20.409-10.789 3.422-24.959 4.871-36.612 3.744zm-66.341-40.437c-8.433-12.962-12.7-25.743-14.773-44.2-.685-6.098-.443-9.58 1.549-22.1 2.476-15.599 11.332-33.633 22-44.743 4.549-4.73 4.951-4.851 10.486-2.979 6.723 2.274 13.888 7.226 25.019 17.309l6.501 5.878-3.542 4.367c-16.485 20.249-33.855 48.951-40.396 66.703-3.563 9.641-4.992 19.343-3.462 23.368 1.026 2.717.08 1.711-3.382-3.603zm148.139 2.194c.825-4.065-.222-11.553-2.697-19.101-5.334-16.343-23.227-46.776-39.651-67.447l-5.173-6.501 5.595-5.153c7.307-6.723 12.379-10.748 17.853-14.15 4.328-2.697 10.487-5.072 13.144-5.072 1.63 0 7.386 5.978 12.036 12.519 7.206 10.105 12.499 22.382 15.176 35.143 1.731 8.252 1.872 25.904.282 34.116-1.308 6.743-4.086 15.499-6.783 21.456-2.033 4.449-7.065 13.083-9.279 15.901-1.127 1.409-1.127 1.409-.503-1.711zm-80.309-120.523c-7.588-3.865-19.282-7.991-25.743-9.118-2.275-.383-6.119-.604-8.595-.483-5.333.261-5.092 0 3.462-4.046 7.105-3.361 13.043-5.334 21.094-7.024 9.057-1.913 26.065-1.933 34.982-.041 9.621 2.033 20.952 6.26 27.333 10.185l1.892 1.167-4.348-.221c-8.655-.443-21.254 3.059-34.8 9.661-4.086 1.993-7.629 3.583-7.89 3.522-.242-.04-3.583-1.67-7.387-3.602z"/></svg><svg viewBox="0 0 191 191" fill="#fff" role="img" aria-label="Steam"><path d="m94.478.439c-49.802 0-90.601 38.401-94.478 87.202l50.813 21.009c4.306-2.945 9.507-4.67 15.103-4.67.502 0 1.001.017 1.496.045l22.597-32.753c0-.157-.002-.309-.002-.463 0-19.715 16.037-35.754 35.754-35.754 19.714 0 35.751 16.039 35.751 35.754s-16.037 35.756-35.751 35.756c-.272 0-.542-.007-.813-.013l-32.228 22.996c.017.418.032.844.032 1.268 0 14.801-12.038 26.837-26.836 26.837-12.989 0-23.851-9.271-26.311-21.549l-36.339-15.024c11.252 39.794 47.811 68.968 91.212 68.968 52.36 0 94.805-42.447 94.805-94.801 0-52.363-42.447-94.808-94.805-94.808"/><path d="m59.41 144.29-11.646-4.811c2.064 4.297 5.634 7.895 10.375 9.871 10.248 4.269 22.063-.593 26.334-10.85 2.069-4.96 2.081-10.435.03-15.407-2.046-4.975-5.908-8.854-10.874-10.924-4.927-2.051-10.205-1.976-14.843-.225l12.029 4.974c7.559 3.151 11.134 11.83 7.983 19.389-3.144 7.561-11.83 11.136-19.388 7.983"/><path d="m149.582 70.809c0-13.135-10.686-23.823-23.823-23.823-13.136 0-23.823 10.688-23.823 23.823 0 13.137 10.687 23.821 23.823 23.821 13.137-.002 23.823-10.686 23.823-23.821m-41.68-.041c0-9.884 8.013-17.895 17.897-17.895s17.898 8.011 17.898 17.895-8.014 17.895-17.898 17.895-17.897-8.013-17.897-17.895"/></svg><svg viewBox="0 0 148 148" fill="#fff" role="img" aria-label="Nintendo Switch"><path d="m69.637.493h-32.051c-20.753 0-37.586 16.833-37.586 37.586v71.482c0 20.752 16.833 37.585 37.586 37.585h32.051c.577 0 1.038-.461 1.038-1.037v-144.578c0-.577-.461-1.038-1.038-1.038zm-10.722 134.893h-21.329c-6.918 0-13.374-2.651-18.217-7.609-4.842-4.842-7.609-11.299-7.609-18.216v-71.482c0-6.918 2.652-13.374 7.609-18.217 4.843-4.842 11.299-7.609 18.217-7.609h21.329z"/><path d="m86.47 147.146h22.598c20.752 0 37.585-16.833 37.585-37.585v-71.482c0-20.753-16.833-37.586-37.585-37.586h-22.713c-.577 0-.923.461-.923.922v144.694c0 .576.462 1.037 1.038 1.037zm27.901-80.82c8.186 0 14.873 6.687 14.873 14.872 0 8.186-6.687 14.873-14.873 14.873s-14.873-6.687-14.873-14.873c.116-8.185 6.687-14.872 14.873-14.872z"/><path d="m22.828 44.535c0 7.609 6.226 13.835 13.835 13.835 7.61 0 13.836-6.226 13.836-13.835s-6.226-13.835-13.836-13.835c-7.724 0-13.835 6.11-13.835 13.835z"/></svg><svg viewBox="0 0 24 24" role="img" aria-label="Telegram"><path fill="#fff" fill-rule="evenodd" d="M12 0a12 12 0 1 1 0 24a12 12 0 1 1 0-24ZM16.906 7.224c.1-.002.32.023.464.14a.506.506 0 0 1 .172.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.5 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.35-.374-1.298-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.477-1.635z"/></svg><svg viewBox="0 0 24 24" fill="#fff" role="img" aria-label="Discord"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></div>
-  </div>
-  <div class="end">
-    <button class="quiet" id="settings" type="button" hidden></button>
-    <a class="source" id="source" aria-label="GitHub"><span id="version"></span><span class="update" id="update" hidden></span></a>
+  <div class="dots" id="dots" hidden><i id="dot1"></i><i id="dot2"></i></div>
+  <div class="acts">
+    <button class="btn" id="bHelp" type="button" hidden></button>
+    <button class="btn" id="bSettings" type="button" hidden></button>
+    <button class="btn" id="bBack" type="button" hidden></button>
+    <button class="btn primary" id="bShowCode" type="button" hidden></button>
+    <button class="btn primary" id="bNext" type="button" hidden></button>
+    <button class="btn primary" id="bLink" type="button" hidden></button>
+    <a class="btn primary" id="bOpen" hidden></a>
   </div>
 </footer>
 <script>
@@ -386,10 +407,8 @@ h1 {
 // and so does any key a language lacks.
 var STRINGS = {
   en: {
-    helloTitle: "Cross-platform game tracker",
     helloGo: "Link this PS5",
     update: "Update to\u00a0{v}",
-    intro: "Your whole gaming history in\u00a0one\u00a0profile",
     link: "Link this PS5 to\u00a0your\u00a0profile",
     claimName: "{name}, link your profile",
     claim: "Link your profile",
@@ -408,8 +427,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0game", "{n}\u00a0games"],
     trophies: ["{n}\u00a0trophy", "{n}\u00a0trophies"],
-    goesTo: "Playtime and trophies from this PS5 go to\u00a0gowithme.club.",
-    onPhone: "Open on your phone",
     profile: "Open profile",
     popups: "Notifications",
     autoload: "Autoload",
@@ -421,13 +438,35 @@ var STRINGS = {
     now: "just now",
     min: "{n}\u00a0min ago",
     hour: "{n}\u00a0h ago",
-    day: ["{n}\u00a0day ago", "{n}\u00a0days ago"]
+    day: ["{n}\u00a0day ago", "{n}\u00a0days ago"],
+    welcomeTitle: "PS5 Playtime Tracker",
+    welcomeLead: "Records what you play and for how long, and shows it in your profile on gowithme.club. You can link your other consoles and platforms there too.",
+    pointBackground: "Runs by itself in the background",
+    pointTrophies: "Records trophies too",
+    pointFree: "Free and open source",
+    next: "Next",
+    stepsTitle: "Three steps",
+    step1Text: "Scan the QR code on the next screen with your phone.",
+    step2: "Sign in",
+    step2Text: "With Google, Telegram or Discord.",
+    step3: "Play",
+    step3Text: "Games and hours show up in your profile.",
+    codeTtl: "The code changes in {time}",
+    pairAuto: "Sign in on the site and this screen updates by itself.",
+    recentTitle: "Latest sessions sent",
+    today: "today",
+    yesterday: "yesterday",
+    yourProfile: "Your profile",
+    help: "Help",
+    helpLead: "A question, or something isn't working? Write to us.",
+    supportChannel: "The #support channel",
+    openSource: "Open source",
+    notCounted: "Nothing is recorded while it is off.",
+    kept: "Your games are still recorded and go up once the connection is back."
   },
   ru: {
-    helloTitle: "Кросс-платформенный трекер игровой статистики",
     helloGo: "Привязать PS5",
     update: "Обновление до\u00a0{v}",
-    intro: "Вся игровая история в\u00a0одном\u00a0профиле",
     link: "Привяжите\u00a0PS5 к\u00a0профилю",
     claimName: "{name}, привяжите свой профиль",
     claim: "Привяжите свой профиль",
@@ -446,8 +485,6 @@ var STRINGS = {
     minutes: "{n}\u00a0мин",
     games: ["{n}\u00a0игра", "{n}\u00a0игры", "{n}\u00a0игр"],
     trophies: ["{n}\u00a0трофей", "{n}\u00a0трофея", "{n}\u00a0трофеев"],
-    goesTo: "Время и\u00a0трофеи с\u00a0этой PS5 попадают на\u00a0gowithme.club.",
-    onPhone: "Откройте на\u00a0телефоне",
     profile: "Открыть профиль",
     popups: "Уведомления",
     autoload: "Автозагрузка",
@@ -459,13 +496,35 @@ var STRINGS = {
     now: "только что",
     min: "{n}\u00a0мин назад",
     hour: "{n}\u00a0ч назад",
-    day: ["{n}\u00a0день назад", "{n}\u00a0дня назад", "{n}\u00a0дней назад"]
+    day: ["{n}\u00a0день назад", "{n}\u00a0дня назад", "{n}\u00a0дней назад"],
+    welcomeTitle: "Трекер игрового времени для PS5",
+    welcomeLead: "Записывает, во что и сколько вы играете, и показывает это в вашем профиле на gowithme.club. Там же можно подключить другие ваши консоли и платформы.",
+    pointBackground: "Работает сам, в фоне",
+    pointTrophies: "Записывает и трофеи",
+    pointFree: "Бесплатно, код открыт",
+    next: "Далее",
+    stepsTitle: "Три шага",
+    step1Text: "Отсканируйте QR-код телефоном на следующем экране.",
+    step2: "Войдите на сайт",
+    step2Text: "Через Google, Telegram или Discord.",
+    step3: "Играйте",
+    step3Text: "Игры и часы появятся в профиле.",
+    codeTtl: "Код сменится через {time}",
+    pairAuto: "Войдите на сайте, и этот экран обновится сам.",
+    recentTitle: "Последние отправленные сессии",
+    today: "сегодня",
+    yesterday: "вчера",
+    yourProfile: "Ваш профиль",
+    help: "Помощь",
+    helpLead: "Вопрос или что-то не работает? Напишите нам.",
+    supportChannel: "Канал #support",
+    openSource: "Открытый код",
+    notCounted: "Пока он не запущен, игры не записываются.",
+    kept: "Игры всё равно записываются и уйдут на сайт, когда связь вернётся."
   },
   ja: {
-    helloTitle: "クロスプラットフォームの\u200bゲームトラッカー",
     helloGo: "このPS5をリンクする",
     update: "{v}にアップデート",
-    intro: "すべてのゲーム履歴をひとつのプロフィールに",
     link: "このPS5を\u200bプロフィールに\u200bリンク",
     claimName: "{name}さん、\u200bプロフィールを\u200bリンク",
     claim: "プロフィールを\u200bリンク",
@@ -484,8 +543,6 @@ var STRINGS = {
     minutes: "{n}分",
     games: "{n}本のゲーム",
     trophies: "{n}個のトロフィー",
-    goesTo: "このPS5のプレイ時間とトロフィーはgowithme.clubに送信されます。",
-    onPhone: "スマートフォンで開く",
     profile: "プロフィールを開く",
     popups: "お知らせ",
     autoload: "自動実行",
@@ -497,13 +554,35 @@ var STRINGS = {
     now: "たった今",
     min: "{n}分前",
     hour: "{n}時間前",
-    day: "{n}日前"
+    day: "{n}日前",
+    welcomeTitle: "PS5用\u200bプレイ時間\u200bトラッカー",
+    welcomeLead: "プレイした\u200bゲームと\u200bプレイ時間を\u200b記録し、\u200bgowithme.clubの\u200bプロフィールに\u200b表示します。\u200bサイトでは、\u200bほかの\u200bゲーム機や\u200bプラットフォームも\u200b連携できます。",
+    pointBackground: "バックグラウンドで\u200b自動的に\u200b動作",
+    pointTrophies: "トロフィーも\u200b記録",
+    pointFree: "無料・\u200bオープンソース",
+    next: "次へ",
+    stepsTitle: "3つの\u200bステップ",
+    step1Text: "次の画面のQRコードをスマートフォンで読み取ります。",
+    step2: "サイトにログイン",
+    step2Text: "Google、Telegram、Discordのアカウントで。",
+    step3: "プレイ",
+    step3Text: "ゲームとプレイ時間がプロフィールに表示されます。",
+    codeTtl: "あと{time}でコードが変わります",
+    pairAuto: "サイトで\u200bログインすると、\u200bこの画面は\u200b自動で\u200b切り替わります。",
+    recentTitle: "最近送信したプレイ",
+    today: "今日",
+    yesterday: "昨日",
+    yourProfile: "あなたのプロフィール",
+    help: "ヘルプ",
+    helpLead: "ご質問や\u200b不具合が\u200bあれば、\u200bご連絡ください。",
+    supportChannel: "#supportチャンネル",
+    openSource: "オープンソース",
+    notCounted: "起動していない間は、\u200bゲームは\u200b記録されません。",
+    kept: "プレイは\u200b引き続き\u200b記録され、\u200b接続が\u200b戻ると\u200b送信されます。"
   },
   fr: {
-    helloTitle: "Suivi de jeux multiplateforme",
     helloGo: "Associer cette PS5",
     update: "Mettre à jour vers\u00a0{v}",
-    intro: "Tout votre historique de jeu dans un\u00a0seul\u00a0profil",
     link: "Associez cette PS5 à\u00a0votre\u00a0profil",
     claimName: "{name}, associez votre profil",
     claim: "Associez votre profil",
@@ -522,8 +601,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0jeu", "{n}\u00a0jeux"],
     trophies: ["{n}\u00a0trophée", "{n}\u00a0trophées"],
-    goesTo: "Le temps de jeu et les trophées de cette PS5 sont envoyés sur\u00a0gowithme.club.",
-    onPhone: "Ouvrir sur votre téléphone",
     profile: "Ouvrir le profil",
     popups: "Notifications",
     autoload: "Lancement auto",
@@ -535,13 +612,35 @@ var STRINGS = {
     now: "à l’instant",
     min: "il y a {n}\u00a0min",
     hour: "il y a {n}\u00a0h",
-    day: ["il y a {n}\u00a0jour", "il y a {n}\u00a0jours"]
+    day: ["il y a {n}\u00a0jour", "il y a {n}\u00a0jours"],
+    welcomeTitle: "Suivi du temps de jeu pour PS5",
+    welcomeLead: "Enregistre vos jeux et votre temps de jeu, et les affiche dans votre profil sur gowithme.club. Vous pouvez aussi y associer vos autres consoles et plateformes.",
+    pointBackground: "Fonctionne tout seul en arrière-plan",
+    pointTrophies: "Enregistre aussi les trophées",
+    pointFree: "Gratuit et open source",
+    next: "Suivant",
+    stepsTitle: "Trois étapes",
+    step1Text: "Scannez ensuite le code QR avec votre téléphone.",
+    step2: "Connectez-vous",
+    step2Text: "Avec Google, Telegram ou Discord.",
+    step3: "Jouez",
+    step3Text: "Jeux et heures s’affichent sur votre profil.",
+    codeTtl: "Nouveau code dans {time}",
+    pairAuto: "Connectez-vous sur le site : cet écran se met à jour tout seul.",
+    recentTitle: "Dernières sessions envoyées",
+    today: "aujourd’hui",
+    yesterday: "hier",
+    yourProfile: "Votre profil",
+    help: "Aide",
+    helpLead: "Une question, ou quelque chose ne marche pas ? Écrivez-nous.",
+    supportChannel: "Canal #support",
+    openSource: "Open source",
+    notCounted: "Tant qu’il n’est pas lancé, rien n’est enregistré.",
+    kept: "Vos parties sont toujours enregistrées et seront envoyées dès que la connexion reviendra."
   },
   es: {
-    helloTitle: "Tracker de juegos multiplataforma",
     helloGo: "Vincular esta PS5",
     update: "Actualizar a\u00a0{v}",
-    intro: "Todo tu historial de juego en un\u00a0solo\u00a0perfil",
     link: "Vincula esta PS5 con\u00a0tu\u00a0perfil",
     claimName: "{name}, vincula tu perfil",
     claim: "Vincula tu perfil",
@@ -560,8 +659,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0juego", "{n}\u00a0juegos"],
     trophies: ["{n}\u00a0trofeo", "{n}\u00a0trofeos"],
-    goesTo: "El tiempo de juego y los trofeos de esta PS5 se envían a\u00a0gowithme.club.",
-    onPhone: "Ábrelo en tu teléfono",
     profile: "Abrir perfil",
     popups: "Notificaciones",
     autoload: "Inicio automático",
@@ -573,13 +670,35 @@ var STRINGS = {
     now: "hace un momento",
     min: "hace {n}\u00a0min",
     hour: "hace {n}\u00a0h",
-    day: ["hace {n}\u00a0día", "hace {n}\u00a0días"]
+    day: ["hace {n}\u00a0día", "hace {n}\u00a0días"],
+    welcomeTitle: "Tracker de tiempo de juego para PS5",
+    welcomeLead: "Registra a qué juegas y cuánto tiempo, y lo muestra en tu perfil de gowithme.club. Allí también puedes vincular tus otras consolas y plataformas.",
+    pointBackground: "Funciona solo en segundo plano",
+    pointTrophies: "Registra también los trofeos",
+    pointFree: "Gratis y de código abierto",
+    next: "Siguiente",
+    stepsTitle: "Tres pasos",
+    step1Text: "En la siguiente pantalla, escanea el QR con tu teléfono.",
+    step2: "Inicia sesión",
+    step2Text: "Con Google, Telegram o Discord.",
+    step3: "Juega",
+    step3Text: "Juegos y horas llegan a tu perfil.",
+    codeTtl: "El código cambia en {time}",
+    pairAuto: "Inicia sesión en el sitio y esta pantalla se actualizará sola.",
+    recentTitle: "Últimas sesiones enviadas",
+    today: "hoy",
+    yesterday: "ayer",
+    yourProfile: "Tu perfil",
+    help: "Ayuda",
+    helpLead: "¿Tienes una pregunta o algo no funciona? Escríbenos.",
+    supportChannel: "Canal #support",
+    openSource: "Código abierto",
+    notCounted: "Mientras no esté en marcha, no se registra nada.",
+    kept: "Tus partidas se siguen registrando y se subirán cuando vuelva la conexión."
   },
   de: {
-    helloTitle: "Plattformübergreifender Spiele-Tracker",
     helloGo: "Diese PS5 verknüpfen",
     update: "Update auf\u00a0{v}",
-    intro: "Deine ganze Gaming-Geschichte in\u00a0einem\u00a0Profil",
     link: "Verknüpfe diese PS5 mit\u00a0deinem\u00a0Profil",
     claimName: "{name}, verknüpfe dein Profil",
     claim: "Verknüpfe dein Profil",
@@ -598,8 +717,6 @@ var STRINGS = {
     minutes: "{n}\u00a0Min.",
     games: ["{n}\u00a0Spiel", "{n}\u00a0Spiele"],
     trophies: ["{n}\u00a0Trophäe", "{n}\u00a0Trophäen"],
-    goesTo: "Spielzeit und Trophäen dieser PS5 werden an\u00a0gowithme.club übertragen.",
-    onPhone: "Auf dem Smartphone öffnen",
     profile: "Profil öffnen",
     popups: "Mitteilungen",
     autoload: "Autoload",
@@ -611,13 +728,35 @@ var STRINGS = {
     now: "gerade eben",
     min: "vor {n}\u00a0Min.",
     hour: "vor {n}\u00a0Std.",
-    day: ["vor {n}\u00a0Tag", "vor {n}\u00a0Tagen"]
+    day: ["vor {n}\u00a0Tag", "vor {n}\u00a0Tagen"],
+    welcomeTitle: "Spielzeit-Tracker für PS5",
+    welcomeLead: "Erfasst, was und wie lange du spielst, und zeigt alles in deinem Profil auf gowithme.club. Dort kannst du auch deine anderen Konsolen und Plattformen verknüpfen.",
+    pointBackground: "Läuft von selbst im Hintergrund",
+    pointTrophies: "Erfasst auch Trophäen",
+    pointFree: "Kostenlos und Open Source",
+    next: "Weiter",
+    stepsTitle: "Drei Schritte",
+    step1Text: "Scanne als Nächstes den QR-Code mit dem Smartphone.",
+    step2: "Melde dich an",
+    step2Text: "Mit Google, Telegram oder Discord.",
+    step3: "Leg los",
+    step3Text: "Spiele und Stunden landen im Profil.",
+    codeTtl: "Neuer Code in {time}",
+    pairAuto: "Melde dich auf der Website an, dieser Bildschirm aktualisiert sich von selbst.",
+    recentTitle: "Zuletzt gesendete Sitzungen",
+    today: "heute",
+    yesterday: "gestern",
+    yourProfile: "Dein Profil",
+    help: "Hilfe",
+    helpLead: "Eine Frage, oder funktioniert etwas nicht? Schreib uns.",
+    supportChannel: "Kanal #support",
+    openSource: "Open Source",
+    notCounted: "Solange er nicht läuft, wird nichts erfasst.",
+    kept: "Deine Spiele werden weiter aufgezeichnet und hochgeladen, sobald die Verbindung zurück ist."
   },
   it: {
-    helloTitle: "Tracker di gioco multipiattaforma",
     helloGo: "Collega questa PS5",
     update: "Aggiorna alla\u00a0{v}",
-    intro: "Tutta la tua storia di gioco in un\u00a0unico\u00a0profilo",
     link: "Collega questa PS5 al\u00a0tuo\u00a0profilo",
     claimName: "{name}, collega il tuo profilo",
     claim: "Collega il tuo profilo",
@@ -636,8 +775,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0gioco", "{n}\u00a0giochi"],
     trophies: ["{n}\u00a0trofeo", "{n}\u00a0trofei"],
-    goesTo: "Il tempo di gioco e i trofei di questa PS5 vengono inviati a\u00a0gowithme.club.",
-    onPhone: "Apri sul telefono",
     profile: "Apri profilo",
     popups: "Notifiche",
     autoload: "Avvio automatico",
@@ -649,13 +786,35 @@ var STRINGS = {
     now: "proprio ora",
     min: "{n}\u00a0min fa",
     hour: ["{n}\u00a0ora fa", "{n}\u00a0ore fa"],
-    day: ["{n}\u00a0giorno fa", "{n}\u00a0giorni fa"]
+    day: ["{n}\u00a0giorno fa", "{n}\u00a0giorni fa"],
+    welcomeTitle: "Tracker del tempo di gioco per PS5",
+    welcomeLead: "Registra a cosa giochi e per quanto tempo, e mostra tutto nel tuo profilo su gowithme.club. Lì puoi collegare anche le tue altre console e piattaforme.",
+    pointBackground: "Funziona da solo in background",
+    pointTrophies: "Registra anche i trofei",
+    pointFree: "Gratuito e a codice aperto",
+    next: "Avanti",
+    stepsTitle: "Tre passaggi",
+    step1Text: "Scansiona col telefono il QR della prossima schermata.",
+    step2: "Accedi",
+    step2Text: "Con Google, Telegram o Discord.",
+    step3: "Gioca",
+    step3Text: "Giochi e ore arrivano sul profilo.",
+    codeTtl: "Il codice cambia tra {time}",
+    pairAuto: "Accedi al sito e questa schermata si aggiorna da sola.",
+    recentTitle: "Ultime sessioni inviate",
+    today: "oggi",
+    yesterday: "ieri",
+    yourProfile: "Il tuo profilo",
+    help: "Aiuto",
+    helpLead: "Hai una domanda o qualcosa non funziona? Scrivici.",
+    supportChannel: "Canale #support",
+    openSource: "Open source",
+    notCounted: "Finché non è in esecuzione, non viene registrato nulla.",
+    kept: "Le tue partite vengono comunque registrate e saranno inviate quando la connessione tornerà."
   },
   nl: {
-    helloTitle: "Gametracker voor alle platforms",
     helloGo: "Deze PS5 koppelen",
     update: "Bijwerken naar\u00a0{v}",
-    intro: "Je hele gamegeschiedenis in\u00a0één\u00a0profiel",
     link: "Koppel deze PS5 aan\u00a0je\u00a0profiel",
     claimName: "{name}, koppel je profiel",
     claim: "Koppel je profiel",
@@ -674,8 +833,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0game", "{n}\u00a0games"],
     trophies: ["{n}\u00a0trofee", "{n}\u00a0trofeeën"],
-    goesTo: "Speeltijd en trofeeën van deze PS5 gaan naar\u00a0gowithme.club.",
-    onPhone: "Open op je telefoon",
     profile: "Profiel openen",
     popups: "Meldingen",
     autoload: "Autostart",
@@ -687,13 +844,35 @@ var STRINGS = {
     now: "zojuist",
     min: "{n}\u00a0min geleden",
     hour: "{n}\u00a0uur geleden",
-    day: ["{n}\u00a0dag geleden", "{n}\u00a0dagen geleden"]
+    day: ["{n}\u00a0dag geleden", "{n}\u00a0dagen geleden"],
+    welcomeTitle: "Speeltijdtracker voor PS5",
+    welcomeLead: "Legt vast wat je speelt en hoe lang, en toont het in je profiel op gowithme.club. Daar kun je ook je andere consoles en platforms koppelen.",
+    pointBackground: "Draait vanzelf op de achtergrond",
+    pointTrophies: "Legt ook trofeeën vast",
+    pointFree: "Gratis en open source",
+    next: "Volgende",
+    stepsTitle: "Drie stappen",
+    step1Text: "Scan de QR-code op het volgende scherm met je telefoon.",
+    step2: "Log in",
+    step2Text: "Met Google, Telegram of Discord.",
+    step3: "Speel",
+    step3Text: "Games en uren verschijnen in je profiel.",
+    codeTtl: "Nieuwe code over {time}",
+    pairAuto: "Log in op de site en dit scherm werkt zichzelf bij.",
+    recentTitle: "Laatst verstuurde sessies",
+    today: "vandaag",
+    yesterday: "gisteren",
+    yourProfile: "Je profiel",
+    help: "Help",
+    helpLead: "Een vraag, of werkt er iets niet? Stuur ons een bericht.",
+    supportChannel: "Kanaal #support",
+    openSource: "Open source",
+    notCounted: "Zolang hij niet draait, wordt er niets vastgelegd.",
+    kept: "Je games worden nog steeds vastgelegd en gaan omhoog zodra de verbinding terug is."
   },
   pt: {
-    helloTitle: "Estatísticas de jogos multiplataforma",
     helloGo: "Vincular esta PS5",
     update: "Atualizar para\u00a0{v}",
-    intro: "Todo o teu historial de jogos num\u00a0só\u00a0perfil",
     link: "Vincula esta PS5 ao\u00a0teu\u00a0perfil",
     claimName: "{name}, vincula o teu perfil",
     claim: "Vincula o teu perfil",
@@ -712,8 +891,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0jogo", "{n}\u00a0jogos"],
     trophies: ["{n}\u00a0troféu", "{n}\u00a0troféus"],
-    goesTo: "O tempo de jogo e\u00a0os troféus desta PS5 são enviados para o\u00a0gowithme.club.",
-    onPhone: "Abre no\u00a0telemóvel",
     profile: "Abrir perfil",
     popups: "Notificações",
     autoload: "Início automático",
@@ -725,13 +902,35 @@ var STRINGS = {
     now: "agora mesmo",
     min: "há\u00a0{n}\u00a0min",
     hour: "há\u00a0{n}\u00a0h",
-    day: ["há\u00a0{n}\u00a0dia", "há\u00a0{n}\u00a0dias"]
+    day: ["há\u00a0{n}\u00a0dia", "há\u00a0{n}\u00a0dias"],
+    welcomeTitle: "Rastreador de tempo de jogo para PS5",
+    welcomeLead: "Regista o que jogas e durante quanto tempo, e mostra tudo no teu perfil em gowithme.club. Lá também podes vincular as tuas outras consolas e plataformas.",
+    pointBackground: "Funciona sozinho em segundo plano",
+    pointTrophies: "Regista também os troféus",
+    pointFree: "Gratuito e de código aberto",
+    next: "Seguinte",
+    stepsTitle: "Três passos",
+    step1Text: "Lê o código QR do ecrã seguinte com o telemóvel.",
+    step2: "Inicia sessão",
+    step2Text: "Com Google, Telegram ou Discord.",
+    step3: "Joga",
+    step3Text: "Jogos e horas chegam ao teu perfil.",
+    codeTtl: "O código muda daqui a {time}",
+    pairAuto: "Inicia sessão no site e este ecrã atualiza-se sozinho.",
+    recentTitle: "Últimas sessões enviadas",
+    today: "hoje",
+    yesterday: "ontem",
+    yourProfile: "O teu perfil",
+    help: "Ajuda",
+    helpLead: "Tens alguma dúvida ou algo não funciona? Escreve-nos.",
+    supportChannel: "Canal #support",
+    openSource: "Código aberto",
+    notCounted: "Enquanto não estiver a funcionar, nada é registado.",
+    kept: "Os teus jogos continuam a ser registados e são enviados quando a ligação voltar."
   },
   ko: {
-    helloTitle: "크로스 플랫폼 게임 트래커",
     helloGo: "이\u00a0PS5 연결하기",
     update: "{v}\u00a0업데이트",
-    intro: "모든 게임 기록을 하나의 프로필에",
     link: "이\u00a0PS5를 프로필에 연결하세요",
     claimName: "{name}\u00a0님, 프로필을 연결하세요",
     claim: "프로필을 연결하세요",
@@ -750,8 +949,6 @@ var STRINGS = {
     minutes: "{n}분",
     games: "{n}개\u00a0게임",
     trophies: "{n}개\u00a0트로피",
-    goesTo: "이\u00a0PS5의 플레이 시간과 트로피가 gowithme.club으로 전송됩니다.",
-    onPhone: "스마트폰에서 열기",
     profile: "프로필 열기",
     popups: "알림",
     autoload: "자동 실행",
@@ -763,13 +960,35 @@ var STRINGS = {
     now: "방금",
     min: "{n}분\u00a0전",
     hour: "{n}시간\u00a0전",
-    day: "{n}일\u00a0전"
+    day: "{n}일\u00a0전",
+    welcomeTitle: "PS5용 플레이 시간 트래커",
+    welcomeLead: "플레이한 게임과 플레이 시간을 기록하여 gowithme.club 프로필에 표시합니다. 사이트에서 다른 게임기와 플랫폼도 연동할 수 있습니다.",
+    pointBackground: "백그라운드에서 자동으로 실행됩니다",
+    pointTrophies: "트로피도 기록합니다",
+    pointFree: "무료, 오픈 소스",
+    next: "다음",
+    stepsTitle: "세 단계",
+    step1Text: "다음 화면의 QR 코드를 스마트폰으로 스캔하세요.",
+    step2: "로그인하세요",
+    step2Text: "Google, Telegram 또는 Discord 계정으로.",
+    step3: "플레이하세요",
+    step3Text: "게임과 플레이 시간이 프로필에 표시됩니다.",
+    codeTtl: "코드 변경까지 {time}",
+    pairAuto: "사이트에서 로그인하면 이 화면이 자동으로 바뀝니다.",
+    recentTitle: "최근에 보낸 세션",
+    today: "오늘",
+    yesterday: "어제",
+    yourProfile: "내 프로필",
+    help: "도움말",
+    helpLead: "궁금한 점이 있거나 작동하지 않나요? 연락 주세요.",
+    supportChannel: "#support 채널",
+    openSource: "오픈 소스",
+    notCounted: "실행되지 않는 동안에는 게임이 기록되지 않습니다.",
+    kept: "플레이 기록은 계속 저장되며 연결이 돌아오면 올라갑니다."
   },
   "zh-Hant": {
-    helloTitle: "跨平台\u200b遊戲\u200b追蹤器",
     helloGo: "連結這台PS5",
     update: "更新至{v}",
-    intro: "一份個人檔案，記錄所有遊戲歷程",
     link: "將這台PS5\u200b連結至\u200b個人檔案",
     claimName: "{name}，\u200b請連結\u200b個人檔案",
     claim: "請連結\u200b個人檔案",
@@ -788,8 +1007,6 @@ var STRINGS = {
     minutes: "{n}分鐘",
     games: "{n}款遊戲",
     trophies: "{n}個獎盃",
-    goesTo: "這台PS5的遊玩時間和獎盃會同步至gowithme.club。",
-    onPhone: "在手機上開啟",
     profile: "開啟個人檔案",
     popups: "通知",
     autoload: "自動載入",
@@ -801,13 +1018,35 @@ var STRINGS = {
     now: "剛剛",
     min: "{n}分鐘前",
     hour: "{n}小時前",
-    day: "{n}天前"
+    day: "{n}天前",
+    welcomeTitle: "PS5\u200b遊戲時數\u200b追蹤器",
+    welcomeLead: "記錄\u200b你玩的遊戲\u200b和遊戲時數，\u200b並顯示在\u200bgowithme.club\u200b的個人檔案中。\u200b你還可以\u200b在網站上\u200b連結\u200b其他主機\u200b和平台。",
+    pointBackground: "在背景\u200b自動執行",
+    pointTrophies: "獎盃\u200b也會記錄",
+    pointFree: "免費，\u200b開放原始碼",
+    next: "下一步",
+    stepsTitle: "三個步驟",
+    step1Text: "在下一個畫面中用手機掃描QR碼。",
+    step2: "登入網站",
+    step2Text: "使用Google、Telegram或Discord。",
+    step3: "開始遊戲",
+    step3Text: "遊戲和遊玩時間會顯示在個人檔案中。",
+    codeTtl: "驗證碼將在{time}後更新",
+    pairAuto: "在網站\u200b登入後，\u200b此畫面\u200b會自動\u200b更新。",
+    recentTitle: "最近上傳的遊戲",
+    today: "今天",
+    yesterday: "昨天",
+    yourProfile: "我的個人檔案",
+    help: "說明",
+    helpLead: "有疑問，\u200b或是\u200b遇到問題嗎？\u200b請聯絡我們。",
+    supportChannel: "#support頻道",
+    openSource: "開放原始碼",
+    notCounted: "未執行時\u200b不會記錄\u200b遊戲。",
+    kept: "遊戲紀錄\u200b仍在\u200b保存，\u200b連線\u200b恢復後\u200b就會\u200b上傳。"
   },
   "zh-Hans": {
-    helloTitle: "跨平台\u200b游戏\u200b追踪器",
     helloGo: "关联这台PS5",
     update: "更新至{v}",
-    intro: "一份个人资料，记录全部游戏历程",
     link: "将这台PS5\u200b关联到\u200b个人资料",
     claimName: "{name}，\u200b请关联\u200b个人资料",
     claim: "请关联\u200b个人资料",
@@ -826,8 +1065,6 @@ var STRINGS = {
     minutes: "{n}分钟",
     games: "{n}款游戏",
     trophies: "{n}个奖杯",
-    goesTo: "这台PS5的游戏时间和奖杯会同步到gowithme.club。",
-    onPhone: "在手机上打开",
     profile: "打开个人资料",
     popups: "通知",
     autoload: "自动加载",
@@ -839,13 +1076,35 @@ var STRINGS = {
     now: "刚刚",
     min: "{n}分钟前",
     hour: "{n}小时前",
-    day: "{n}天前"
+    day: "{n}天前",
+    welcomeTitle: "PS5\u200b游戏时长\u200b追踪器",
+    welcomeLead: "记录\u200b你玩的游戏\u200b和游戏时长，\u200b并显示在\u200bgowithme.club\u200b的个人资料中。\u200b你还可以\u200b在网站上\u200b关联\u200b其他主机\u200b和平台。",
+    pointBackground: "在后台\u200b自动运行",
+    pointTrophies: "奖杯\u200b也会记录",
+    pointFree: "免费，\u200b开源",
+    next: "下一步",
+    stepsTitle: "三个步骤",
+    step1Text: "在下一个画面中用手机扫描QR码。",
+    step2: "登录网站",
+    step2Text: "使用Google、Telegram或Discord。",
+    step3: "开始游戏",
+    step3Text: "游戏和游玩时间会显示在个人资料中。",
+    codeTtl: "验证码将在{time}后更新",
+    pairAuto: "在网站\u200b登录后，\u200b此画面\u200b会自动\u200b更新。",
+    recentTitle: "最近上传的游戏",
+    today: "今天",
+    yesterday: "昨天",
+    yourProfile: "我的个人资料",
+    help: "帮助",
+    helpLead: "有疑问，\u200b或者\u200b遇到问题？\u200b请联系我们。",
+    supportChannel: "#support频道",
+    openSource: "开源",
+    notCounted: "未运行时\u200b不会记录\u200b游戏。",
+    kept: "游戏记录\u200b仍在\u200b保存，\u200b连接\u200b恢复后\u200b就会\u200b上传。"
   },
   fi: {
-    helloTitle: "Pelitilastot kaikilta alustoilta",
     helloGo: "Yhdistä PS5",
     update: "Päivitä versioon\u00a0{v}",
-    intro: "Koko pelihistoriasi yhdessä\u00a0profiilissa",
     link: "Yhdistä tämä\u00a0PS5 profiiliisi",
     claimName: "{name}, yhdistä profiilisi",
     claim: "Yhdistä profiilisi",
@@ -864,8 +1123,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0peli", "{n}\u00a0peliä"],
     trophies: ["{n}\u00a0trophy", "{n}\u00a0trophya"],
-    goesTo: "Peliaika ja trophyt tältä PS5-konsolilta siirtyvät palveluun gowithme.club.",
-    onPhone: "Avaa puhelimessasi",
     profile: "Avaa profiili",
     popups: "Ilmoitukset",
     autoload: "Automaattikäynnistys",
@@ -877,13 +1134,35 @@ var STRINGS = {
     now: "hetki sitten",
     min: "{n}\u00a0min sitten",
     hour: "{n}\u00a0h sitten",
-    day: ["{n}\u00a0päivä sitten", "{n}\u00a0päivää sitten"]
+    day: ["{n}\u00a0päivä sitten", "{n}\u00a0päivää sitten"],
+    welcomeTitle: "Peliajan seuranta PS5:lle",
+    welcomeLead: "Kirjaa, mitä pelaat ja kuinka kauan, ja näyttää sen profiilissasi palvelussa gowithme.club. Siellä voit yhdistää myös muut konsolisi ja alustasi.",
+    pointBackground: "Toimii itsestään taustalla",
+    pointTrophies: "Kirjaa myös trophyt",
+    pointFree: "Ilmainen, avoin lähdekoodi",
+    next: "Seuraava",
+    stepsTitle: "Kolme vaihetta",
+    step1Text: "Skannaa seuraavan näytön QR-koodi puhelimellasi.",
+    step2: "Kirjaudu sisään",
+    step2Text: "Googlella, Telegramilla tai Discordilla.",
+    step3: "Pelaa",
+    step3Text: "Pelit ja tunnit näkyvät profiilissasi.",
+    codeTtl: "Koodi vaihtuu {time} kuluttua",
+    pairAuto: "Kirjaudu sivustolle, niin tämä näyttö päivittyy itsestään.",
+    recentTitle: "Viimeksi lähetetyt pelikerrat",
+    today: "tänään",
+    yesterday: "eilen",
+    yourProfile: "Profiilisi",
+    help: "Ohje",
+    helpLead: "Kysyttävää, tai eikö jokin toimi? Kirjoita meille.",
+    supportChannel: "Kanava #support",
+    openSource: "Avoin lähdekoodi",
+    notCounted: "Kun se ei ole käynnissä, pelejä ei kirjata.",
+    kept: "Pelisi kirjataan silti ja lähetetään, kun yhteys palaa."
   },
   sv: {
-    helloTitle: "Spelstatistik från alla plattformar",
     helloGo: "Länka PS5",
     update: "Uppdatera till\u00a0{v}",
-    intro: "Hela din spelhistorik i\u00a0en\u00a0profil",
     link: "Länka denna PS5 till\u00a0din\u00a0profil",
     claimName: "{name}, länka din profil",
     claim: "Länka din profil",
@@ -902,8 +1181,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0spel", "{n}\u00a0spel"],
     trophies: ["{n}\u00a0trophy", "{n}\u00a0trophies"],
-    goesTo: "Speltid och trophies från denna PS5 hamnar på\u00a0gowithme.club.",
-    onPhone: "Öppna i mobilen",
     profile: "Öppna profilen",
     popups: "Aviseringar",
     autoload: "Autostart",
@@ -915,13 +1192,35 @@ var STRINGS = {
     now: "nyss",
     min: "för {n}\u00a0min sedan",
     hour: "för {n}\u00a0tim sedan",
-    day: ["för {n}\u00a0dag sedan", "för {n}\u00a0dagar sedan"]
+    day: ["för {n}\u00a0dag sedan", "för {n}\u00a0dagar sedan"],
+    welcomeTitle: "Speltidsspårning för PS5",
+    welcomeLead: "Registrerar vad du spelar och hur länge, och visar det i din profil på gowithme.club. Där kan du också länka dina andra konsoler och plattformar.",
+    pointBackground: "Körs av sig självt i bakgrunden",
+    pointTrophies: "Registrerar även trophies",
+    pointFree: "Gratis och öppen källkod",
+    next: "Nästa",
+    stepsTitle: "Tre steg",
+    step1Text: "Skanna QR-koden på nästa skärm med mobilen.",
+    step2: "Logga in",
+    step2Text: "Med Google, Telegram eller Discord.",
+    step3: "Spela",
+    step3Text: "Spel och timmar visas i din profil.",
+    codeTtl: "Koden byts om {time}",
+    pairAuto: "Logga in på webbplatsen så uppdateras den här skärmen av sig själv.",
+    recentTitle: "Senast skickade sessioner",
+    today: "i dag",
+    yesterday: "i går",
+    yourProfile: "Din profil",
+    help: "Hjälp",
+    helpLead: "Har du en fråga eller fungerar något inte? Skriv till oss.",
+    supportChannel: "Kanalen #support",
+    openSource: "Öppen källkod",
+    notCounted: "Så länge den inte körs registreras inga spel.",
+    kept: "Dina spel registreras ändå och skickas när anslutningen är tillbaka."
   },
   da: {
-    helloTitle: "Spilstatistik fra alle platforme",
     helloGo: "Tilknyt PS5",
     update: "Opdater til\u00a0{v}",
-    intro: "Hele din spilhistorik i\u00a0én\u00a0profil",
     link: "Tilknyt denne PS5 til\u00a0din\u00a0profil",
     claimName: "{name}, tilknyt din profil",
     claim: "Tilknyt din profil",
@@ -940,8 +1239,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0spil", "{n}\u00a0spil"],
     trophies: ["{n}\u00a0trofæ", "{n}\u00a0trofæer"],
-    goesTo: "Spilletid og trofæer fra denne PS5 sendes til\u00a0gowithme.club.",
-    onPhone: "Åbn på telefonen",
     profile: "Åbn profil",
     popups: "Meddelelser",
     autoload: "Autostart",
@@ -953,13 +1250,35 @@ var STRINGS = {
     now: "lige nu",
     min: "for {n}\u00a0min siden",
     hour: "for {n}\u00a0t siden",
-    day: ["for {n}\u00a0dag siden", "for {n}\u00a0dage siden"]
+    day: ["for {n}\u00a0dag siden", "for {n}\u00a0dage siden"],
+    welcomeTitle: "Spilletidstracker til PS5",
+    welcomeLead: "Registrerer, hvad du spiller og hvor længe, og viser det på din profil på gowithme.club. Der kan du også tilknytte dine andre konsoller og platforme.",
+    pointBackground: "Kører af sig selv i baggrunden",
+    pointTrophies: "Registrerer også trofæer",
+    pointFree: "Gratis og open source",
+    next: "Næste",
+    stepsTitle: "Tre trin",
+    step1Text: "Scan QR-koden på næste skærm med telefonen.",
+    step2: "Log ind",
+    step2Text: "Med Google, Telegram eller Discord.",
+    step3: "Spil",
+    step3Text: "Spil og timer vises på din profil.",
+    codeTtl: "Koden skifter om {time}",
+    pairAuto: "Log ind på siden, så opdateres denne skærm af sig selv.",
+    recentTitle: "Senest sendte sessioner",
+    today: "i dag",
+    yesterday: "i går",
+    yourProfile: "Din profil",
+    help: "Hjælp",
+    helpLead: "Har du et spørgsmål, eller virker noget ikke? Skriv til os.",
+    supportChannel: "Kanalen #support",
+    openSource: "Open source",
+    notCounted: "Så længe den ikke kører, registreres der ingen spil.",
+    kept: "Dine spil registreres stadig og sendes, når forbindelsen er tilbage."
   },
   nb: {
-    helloTitle: "Spillstatistikk fra alle plattformer",
     helloGo: "Koble til PS5",
     update: "Oppdater til\u00a0{v}",
-    intro: "Hele spillhistorikken din i\u00a0én\u00a0profil",
     link: "Koble PS5 til\u00a0profilen\u00a0din",
     claimName: "{name}, koble til profilen din",
     claim: "Koble til profilen din",
@@ -978,8 +1297,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0spill", "{n}\u00a0spill"],
     trophies: ["{n}\u00a0trofé", "{n}\u00a0trofeer"],
-    goesTo: "Spilletid og trofeer fra denne konsollen havner på\u00a0gowithme.club.",
-    onPhone: "Åpne på telefonen",
     profile: "Åpne profilen",
     popups: "Varsler",
     autoload: "Autostart",
@@ -991,13 +1308,35 @@ var STRINGS = {
     now: "akkurat nå",
     min: "for {n}\u00a0min siden",
     hour: "for {n}\u00a0t siden",
-    day: ["for {n}\u00a0dag siden", "for {n}\u00a0dager siden"]
+    day: ["for {n}\u00a0dag siden", "for {n}\u00a0dager siden"],
+    welcomeTitle: "Spilletidssporing for PS5",
+    welcomeLead: "Lagrer hva du spiller og hvor lenge, og viser det i profilen din på gowithme.club. Der kan du også koble til de andre konsollene og plattformene dine.",
+    pointBackground: "Kjører av seg selv i bakgrunnen",
+    pointTrophies: "Lagrer også trofeer",
+    pointFree: "Gratis og åpen kildekode",
+    next: "Neste",
+    stepsTitle: "Tre trinn",
+    step1Text: "Skann QR-koden på neste skjerm med telefonen.",
+    step2: "Logg inn",
+    step2Text: "Med Google, Telegram eller Discord.",
+    step3: "Spill",
+    step3Text: "Spill og timer vises i profilen din.",
+    codeTtl: "Koden byttes om {time}",
+    pairAuto: "Logg inn på nettstedet, så oppdateres denne skjermen av seg selv.",
+    recentTitle: "Sist sendte økter",
+    today: "i dag",
+    yesterday: "i går",
+    yourProfile: "Profilen din",
+    help: "Hjelp",
+    helpLead: "Har du et spørsmål, eller fungerer noe ikke? Skriv til oss.",
+    supportChannel: "Kanalen #support",
+    openSource: "Åpen kildekode",
+    notCounted: "Så lenge den ikke kjører, lagres ingen spill.",
+    kept: "Spillene dine lagres fortsatt og sendes når forbindelsen er tilbake."
   },
   pl: {
-    helloTitle: "Statystyki gier z\u00a0wielu platform",
     helloGo: "Połącz konsolę PS5",
     update: "Zaktualizuj do\u00a0{v}",
-    intro: "Cała historia gier w\u00a0jednym\u00a0profilu",
     link: "Połącz konsolę PS5 ze\u00a0swoim\u00a0profilem",
     claimName: "{name}, połącz swój profil",
     claim: "Połącz swój profil",
@@ -1016,8 +1355,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0gra", "{n}\u00a0gry", "{n}\u00a0gier"],
     trophies: ["{n}\u00a0trofeum", "{n}\u00a0trofea", "{n}\u00a0trofeów"],
-    goesTo: "Czas gry i\u00a0trofea z\u00a0tej konsoli PS5 trafiają na\u00a0gowithme.club.",
-    onPhone: "Otwórz na\u00a0telefonie",
     profile: "Otwórz profil",
     popups: "Powiadomienia",
     autoload: "Autostart",
@@ -1029,13 +1366,35 @@ var STRINGS = {
     now: "przed chwilą",
     min: "{n}\u00a0min temu",
     hour: "{n}\u00a0godz. temu",
-    day: ["{n}\u00a0dzień temu", "{n}\u00a0dni temu", "{n}\u00a0dni temu"]
+    day: ["{n}\u00a0dzień temu", "{n}\u00a0dni temu", "{n}\u00a0dni temu"],
+    welcomeTitle: "Tracker czasu gry na PS5",
+    welcomeLead: "Zapisuje, w co grasz i jak długo, i pokazuje to w Twoim profilu na gowithme.club. Możesz tam też połączyć swoje inne konsole i platformy.",
+    pointBackground: "Działa sam w tle",
+    pointTrophies: "Zapisuje też trofea",
+    pointFree: "Darmowy, otwarty kod źródłowy",
+    next: "Dalej",
+    stepsTitle: "Trzy kroki",
+    step1Text: "Zeskanuj telefonem kod QR z następnego ekranu.",
+    step2: "Zaloguj się",
+    step2Text: "Przez Google, Telegram lub Discord.",
+    step3: "Graj",
+    step3Text: "Gry i godziny pojawią się w profilu.",
+    codeTtl: "Kod zmieni się za {time}",
+    pairAuto: "Zaloguj się na stronie, a ten ekran odświeży się sam.",
+    recentTitle: "Ostatnio wysłane sesje",
+    today: "dzisiaj",
+    yesterday: "wczoraj",
+    yourProfile: "Twój profil",
+    help: "Pomoc",
+    helpLead: "Masz pytanie albo coś nie działa? Napisz do nas.",
+    supportChannel: "Kanał #support",
+    openSource: "Otwarty kod źródłowy",
+    notCounted: "Dopóki nie działa, gry nie są zapisywane.",
+    kept: "Gry nadal są zapisywane i zostaną wysłane, gdy połączenie wróci."
   },
   "pt-BR": {
-    helloTitle: "Estatísticas de jogos multiplataforma",
     helloGo: "Vincular este PS5",
     update: "Atualizar para\u00a0{v}",
-    intro: "Todo o seu histórico de jogos em\u00a0um só\u00a0perfil",
     link: "Vincule este PS5 ao\u00a0seu\u00a0perfil",
     claimName: "{name}, vincule seu perfil",
     claim: "Vincule seu perfil",
@@ -1054,8 +1413,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0jogo", "{n}\u00a0jogos"],
     trophies: ["{n}\u00a0troféu", "{n}\u00a0troféus"],
-    goesTo: "O tempo de jogo e\u00a0os troféus deste PS5 são enviados para o\u00a0gowithme.club.",
-    onPhone: "Abra no\u00a0celular",
     profile: "Abrir perfil",
     popups: "Notificações",
     autoload: "Início automático",
@@ -1067,13 +1424,35 @@ var STRINGS = {
     now: "agora mesmo",
     min: "há\u00a0{n}\u00a0min",
     hour: "há\u00a0{n}\u00a0h",
-    day: ["há\u00a0{n}\u00a0dia", "há\u00a0{n}\u00a0dias"]
+    day: ["há\u00a0{n}\u00a0dia", "há\u00a0{n}\u00a0dias"],
+    welcomeTitle: "Rastreador de tempo de jogo para PS5",
+    welcomeLead: "Registra o que você joga e por quanto tempo, e mostra tudo no seu perfil em gowithme.club. Lá você também pode vincular seus outros consoles e plataformas.",
+    pointBackground: "Funciona sozinho em segundo plano",
+    pointTrophies: "Registra também os troféus",
+    pointFree: "Gratuito e de código aberto",
+    next: "Avançar",
+    stepsTitle: "Três passos",
+    step1Text: "Escaneie o código QR da próxima tela com o celular.",
+    step2: "Faça login",
+    step2Text: "Com Google, Telegram ou Discord.",
+    step3: "Jogue",
+    step3Text: "Jogos e horas aparecem no seu perfil.",
+    codeTtl: "O código muda em {time}",
+    pairAuto: "Faça login no site e esta tela se atualiza sozinha.",
+    recentTitle: "Últimas sessões enviadas",
+    today: "hoje",
+    yesterday: "ontem",
+    yourProfile: "Seu perfil",
+    help: "Ajuda",
+    helpLead: "Tem alguma dúvida ou algo não está funcionando? Escreva para a gente.",
+    supportChannel: "Canal #support",
+    openSource: "Código aberto",
+    notCounted: "Enquanto ele não estiver em execução, nada é registrado.",
+    kept: "Seus jogos continuam sendo registrados e serão enviados quando a conexão voltar."
   },
   tr: {
-    helloTitle: "Platformlar arası oyun istatistikleri takibi",
     helloGo: "Bu PS5'i ilişkilendir",
     update: "{v}\u00a0sürümüne güncelle",
-    intro: "Tüm oyun geçmişiniz tek\u00a0profilde",
     link: "Bu PS5'i profilinizle ilişkilendirin",
     claimName: "{name}, profilinizi ilişkilendirin",
     claim: "Profilinizi ilişkilendirin",
@@ -1092,8 +1471,6 @@ var STRINGS = {
     minutes: "{n}\u00a0dk",
     games: "{n}\u00a0oyun",
     trophies: "{n}\u00a0kupa",
-    goesTo: "Bu PS5'teki oynama süresi ve kupalar gowithme.club profilinize aktarılır.",
-    onPhone: "Telefonunuzda açın",
     profile: "Profili aç",
     popups: "Bildirimler",
     autoload: "Otomatik başlatma",
@@ -1105,13 +1482,35 @@ var STRINGS = {
     now: "az önce",
     min: "{n}\u00a0dk önce",
     hour: "{n}\u00a0sa önce",
-    day: "{n}\u00a0gün önce"
+    day: "{n}\u00a0gün önce",
+    welcomeTitle: "PS5 için oyun süresi takibi",
+    welcomeLead: "Ne oynadığınızı ve ne kadar oynadığınızı kaydeder, gowithme.club profilinizde gösterir. Diğer konsollarınızı ve platformlarınızı da orada ilişkilendirebilirsiniz.",
+    pointBackground: "Arka planda kendi kendine çalışır",
+    pointTrophies: "Kupaları da kaydeder",
+    pointFree: "Ücretsiz ve açık kaynak",
+    next: "İleri",
+    stepsTitle: "Üç adım",
+    step1Text: "Sonraki ekrandaki QR kodunu telefonunuzla tarayın.",
+    step2: "Giriş yapın",
+    step2Text: "Google, Telegram veya Discord ile.",
+    step3: "Oynayın",
+    step3Text: "Oyunlar ve saatler profilinizde görünür.",
+    codeTtl: "Kod {time} sonra değişecek",
+    pairAuto: "Sitede giriş yapın, bu ekran kendiliğinden güncellenir.",
+    recentTitle: "Son gönderilen oturumlar",
+    today: "bugün",
+    yesterday: "dün",
+    yourProfile: "Profiliniz",
+    help: "Yardım",
+    helpLead: "Bir sorunuz mu var ya da bir şey çalışmıyor mu? Bize yazın.",
+    supportChannel: "#support kanalı",
+    openSource: "Açık kaynak",
+    notCounted: "Çalışmadığı sürece oyunlar kaydedilmez.",
+    kept: "Oyunlarınız yine de kaydedilir ve bağlantı geri geldiğinde gönderilir."
   },
   cs: {
-    helloTitle: "Statistiky her napříč platformami",
     helloGo: "Propojit konzoli PS5",
     update: "Aktualizovat na\u00a0{v}",
-    intro: "Celá herní historie v\u00a0jednom\u00a0profilu",
     link: "Propoj konzoli PS5 se\u00a0svým\u00a0profilem",
     claimName: "{name}, propoj svůj profil",
     claim: "Propoj svůj profil",
@@ -1130,8 +1529,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0hra", "{n}\u00a0hry", "{n}\u00a0her"],
     trophies: ["{n}\u00a0trofej", "{n}\u00a0trofeje", "{n}\u00a0trofejí"],
-    goesTo: "Herní čas a\u00a0trofeje z\u00a0této konzole PS5 se odesílají na\u00a0gowithme.club.",
-    onPhone: "Otevři v\u00a0telefonu",
     profile: "Otevřít profil",
     popups: "Oznámení",
     autoload: "Autostart",
@@ -1143,13 +1540,35 @@ var STRINGS = {
     now: "právě teď",
     min: "před\u00a0{n}\u00a0min",
     hour: "před\u00a0{n}\u00a0h",
-    day: ["před\u00a0{n}\u00a0dnem", "před\u00a0{n}\u00a0dny", "před\u00a0{n}\u00a0dny"]
+    day: ["před\u00a0{n}\u00a0dnem", "před\u00a0{n}\u00a0dny", "před\u00a0{n}\u00a0dny"],
+    welcomeTitle: "Sledování herního času pro PS5",
+    welcomeLead: "Zaznamenává, co hraješ a jak dlouho, a ukazuje to ve tvém profilu na gowithme.club. Můžeš tam propojit i své další konzole a platformy.",
+    pointBackground: "Běží sám na pozadí",
+    pointTrophies: "Zaznamenává i trofeje",
+    pointFree: "Zdarma a s otevřeným kódem",
+    next: "Další",
+    stepsTitle: "Tři kroky",
+    step1Text: "Na další obrazovce naskenuj QR kód telefonem.",
+    step2: "Přihlas se",
+    step2Text: "Přes Google, Telegram nebo Discord.",
+    step3: "Hraj",
+    step3Text: "Hry a hodiny se objeví ve tvém profilu.",
+    codeTtl: "Kód se změní za {time}",
+    pairAuto: "Přihlas se na webu a tato obrazovka se sama aktualizuje.",
+    recentTitle: "Poslední odeslané relace",
+    today: "dnes",
+    yesterday: "včera",
+    yourProfile: "Tvůj profil",
+    help: "Nápověda",
+    helpLead: "Máš otázku, nebo něco nefunguje? Napiš nám.",
+    supportChannel: "Kanál #support",
+    openSource: "Otevřený kód",
+    notCounted: "Dokud neběží, hry se nezaznamenávají.",
+    kept: "Hry se dál zaznamenávají a odešlou se, až se spojení obnoví."
   },
   hu: {
-    helloTitle: "Játékstatisztika minden platformról",
     helloGo: "PS5 csatolása",
     update: "Frissítés:\u00a0{v}",
-    intro: "Teljes játékos múltad egyetlen\u00a0profilban",
     link: "Csatold a\u00a0konzolt a\u00a0profilodhoz",
     claimName: "{name}, csatold a\u00a0profilodat",
     claim: "Csatold a\u00a0profilodat",
@@ -1168,8 +1587,6 @@ var STRINGS = {
     minutes: "{n}\u00a0perc",
     games: "{n}\u00a0játék",
     trophies: "{n}\u00a0trófea",
-    goesTo: "A\u00a0konzol játékideje és trófeái a\u00a0gowithme.club oldalra kerülnek.",
-    onPhone: "Nyisd meg a\u00a0telefonodon",
     profile: "Profil megnyitása",
     popups: "Értesítések",
     autoload: "Autoload",
@@ -1181,13 +1598,35 @@ var STRINGS = {
     now: "épp most",
     min: "{n}\u00a0perce",
     hour: "{n}\u00a0órája",
-    day: "{n}\u00a0napja"
+    day: "{n}\u00a0napja",
+    welcomeTitle: "Játékidő-követő PS5-re",
+    welcomeLead: "Rögzíti, mivel és mennyit játszol, és megmutatja a profilodban a gowithme.club oldalon. Ott a többi konzolodat és platformodat is csatolhatod.",
+    pointBackground: "Magától fut a háttérben",
+    pointTrophies: "A trófeákat is rögzíti",
+    pointFree: "Ingyenes és nyílt forráskódú",
+    next: "Tovább",
+    stepsTitle: "Három lépés",
+    step1Text: "Olvasd be a telefonoddal a következő képernyőn lévő QR-kódot.",
+    step2: "Jelentkezz be",
+    step2Text: "Google-, Telegram- vagy Discord-fiókkal.",
+    step3: "Játssz",
+    step3Text: "A játékok és az órák megjelennek a profilodban.",
+    codeTtl: "A kód {time} múlva változik",
+    pairAuto: "Jelentkezz be az oldalon, és ez a képernyő magától frissül.",
+    recentTitle: "Legutóbb elküldött játékmenetek",
+    today: "ma",
+    yesterday: "tegnap",
+    yourProfile: "A profilod",
+    help: "Súgó",
+    helpLead: "Kérdésed van, vagy valami nem működik? Írj nekünk.",
+    supportChannel: "A #support csatorna",
+    openSource: "Nyílt forráskód",
+    notCounted: "Amíg nem fut, a játékok nem kerülnek rögzítésre.",
+    kept: "A játékaidat továbbra is rögzíti, és elküldi, amint helyreáll a kapcsolat."
   },
   el: {
-    helloTitle: "Καταγραφή στατιστικών παιχνιδιού από κάθε πλατφόρμα",
     helloGo: "Σύνδεση αυτού του PS5",
     update: "Ενημέρωση στην έκδοση\u00a0{v}",
-    intro: "Όλο το ιστορικό παιχνιδιού σας σε\u00a0ένα\u00a0προφίλ",
     link: "Συνδέστε αυτό το PS5 με το\u00a0προφίλ σας",
     claimName: "{name}, συνδέστε το προφίλ σας",
     claim: "Συνδέστε το προφίλ σας",
@@ -1206,8 +1645,6 @@ var STRINGS = {
     minutes: "{n}\u00a0λεπ.",
     games: ["{n}\u00a0παιχνίδι", "{n}\u00a0παιχνίδια"],
     trophies: ["{n}\u00a0τρόπαιο", "{n}\u00a0τρόπαια"],
-    goesTo: "Ο χρόνος παιχνιδιού και τα τρόπαια από αυτό το PS5 στέλνονται στο\u00a0gowithme.club.",
-    onPhone: "Ανοίξτε στο τηλέφωνό σας",
     profile: "Άνοιγμα προφίλ",
     popups: "Ειδοποιήσεις",
     autoload: "Αυτόματη εκκίνηση",
@@ -1219,13 +1656,35 @@ var STRINGS = {
     now: "μόλις τώρα",
     min: "πριν από {n}\u00a0λεπ.",
     hour: "πριν από {n}\u00a0ώρ.",
-    day: ["πριν από {n}\u00a0ημέρα", "πριν από {n}\u00a0ημέρες"]
+    day: ["πριν από {n}\u00a0ημέρα", "πριν από {n}\u00a0ημέρες"],
+    welcomeTitle: "Καταγραφή χρόνου παιχνιδιού για PS5",
+    welcomeLead: "Καταγράφει τι παίζετε και για πόσο, και το εμφανίζει στο προφίλ σας στο gowithme.club. Εκεί μπορείτε να συνδέσετε και τις άλλες κονσόλες και πλατφόρμες σας.",
+    pointBackground: "Λειτουργεί μόνη της στο παρασκήνιο",
+    pointTrophies: "Καταγράφει και τα τρόπαια",
+    pointFree: "Δωρεάν και ανοιχτού κώδικα",
+    next: "Επόμενο",
+    stepsTitle: "Τρία βήματα",
+    step1Text: "Σαρώστε με το τηλέφωνό σας τον κωδικό QR στην επόμενη οθόνη.",
+    step2: "Συνδεθείτε",
+    step2Text: "Με Google, Telegram ή Discord.",
+    step3: "Παίξτε",
+    step3Text: "Τα παιχνίδια και οι ώρες εμφανίζονται στο προφίλ σας.",
+    codeTtl: "Ο κωδικός αλλάζει σε {time}",
+    pairAuto: "Συνδεθείτε στον ιστότοπο και αυτή η οθόνη θα ενημερωθεί μόνη της.",
+    recentTitle: "Τελευταίες συνεδρίες που στάλθηκαν",
+    today: "σήμερα",
+    yesterday: "χθες",
+    yourProfile: "Το προφίλ σας",
+    help: "Βοήθεια",
+    helpLead: "Έχετε απορία ή κάτι δεν λειτουργεί; Γράψτε μας.",
+    supportChannel: "Το κανάλι #support",
+    openSource: "Ανοιχτός κώδικας",
+    notCounted: "Όσο δεν είναι ενεργή, τα παιχνίδια δεν καταγράφονται.",
+    kept: "Τα παιχνίδια σας εξακολουθούν να καταγράφονται και θα σταλούν μόλις επανέλθει η σύνδεση."
   },
   ro: {
-    helloTitle: "Tracker de statistici de joc pe toate platformele",
     helloGo: "Legare PS5",
     update: "Actualizare la\u00a0{v}",
-    intro: "Tot istoricul tău de jocuri într-un\u00a0profil",
     link: "Leagă acest PS5 la\u00a0profilul tău",
     claimName: "{name}, leagă-ți profilul",
     claim: "Leagă-ți profilul",
@@ -1244,8 +1703,6 @@ var STRINGS = {
     minutes: "{n}\u00a0min",
     games: ["{n}\u00a0joc", "{n}\u00a0jocuri", "{n}\u00a0de\u00a0jocuri"],
     trophies: ["{n}\u00a0trofeu", "{n}\u00a0trofee", "{n}\u00a0de\u00a0trofee"],
-    goesTo: "Timpul de joc și trofeele de pe acest PS5 ajung pe\u00a0gowithme.club.",
-    onPhone: "Deschide pe\u00a0telefon",
     profile: "Deschidere profil",
     popups: "Notificări",
     autoload: "Pornire automată",
@@ -1257,13 +1714,35 @@ var STRINGS = {
     now: "chiar acum",
     min: "acum {n}\u00a0min",
     hour: "acum {n}\u00a0h",
-    day: ["acum {n}\u00a0zi", "acum {n}\u00a0zile", "acum {n}\u00a0de\u00a0zile"]
+    day: ["acum {n}\u00a0zi", "acum {n}\u00a0zile", "acum {n}\u00a0de\u00a0zile"],
+    welcomeTitle: "Tracker de timp de joc pentru PS5",
+    welcomeLead: "Înregistrează ce joci și cât timp și afișează totul în profilul tău de pe gowithme.club. Tot acolo îți poți lega celelalte console și platforme.",
+    pointBackground: "Rulează singur în fundal",
+    pointTrophies: "Înregistrează și trofeele",
+    pointFree: "Gratuit și open source",
+    next: "Înainte",
+    stepsTitle: "Trei pași",
+    step1Text: "Scanează cu telefonul codul QR de pe ecranul următor.",
+    step2: "Autentifică-te",
+    step2Text: "Cu Google, Telegram sau Discord.",
+    step3: "Joacă",
+    step3Text: "Jocurile și orele apar în profilul tău.",
+    codeTtl: "Codul se schimbă în {time}",
+    pairAuto: "Autentifică-te pe site, iar acest ecran se actualizează singur.",
+    recentTitle: "Ultimele sesiuni trimise",
+    today: "azi",
+    yesterday: "ieri",
+    yourProfile: "Profilul tău",
+    help: "Ajutor",
+    helpLead: "Ai o întrebare sau ceva nu funcționează? Scrie-ne.",
+    supportChannel: "Canalul #support",
+    openSource: "Open source",
+    notCounted: "Cât timp nu rulează, jocurile nu sunt înregistrate.",
+    kept: "Jocurile tale sunt înregistrate în continuare și vor fi trimise când revine conexiunea."
   },
   th: {
-    helloTitle: "ตัวติดตามสถิติเกมข้ามแพลตฟอร์ม",
     helloGo: "เชื่อมโยง PS5\u00a0เครื่องนี้",
     update: "อัปเดตเป็น\u00a0{v}",
-    intro: "ประวัติการเล่นเกมทั้งหมดในโปรไฟล์เดียว",
     link: "เชื่อมโยง PS5\u00a0เครื่องนี้กับโปรไฟล์ของคุณ",
     claimName: "{name} โปรดเชื่อมโยงโปรไฟล์ของคุณ",
     claim: "เชื่อมโยงโปรไฟล์ของคุณ",
@@ -1282,8 +1761,6 @@ var STRINGS = {
     minutes: "{n}\u00a0นาที",
     games: "{n}\u00a0เกม",
     trophies: "{n}\u00a0ถ้วยรางวัล",
-    goesTo: "เวลาเล่นและถ้วยรางวัลจาก PS5\u00a0เครื่องนี้จะส่งไปที่\u00a0gowithme.club",
-    onPhone: "เปิดบนโทรศัพท์",
     profile: "เปิดโปรไฟล์",
     popups: "การแจ้ง",
     autoload: "เริ่มอัตโนมัติ",
@@ -1295,13 +1772,35 @@ var STRINGS = {
     now: "เมื่อสักครู่",
     min: "{n}\u00a0นาทีที่แล้ว",
     hour: "{n}\u00a0ชั่วโมงที่แล้ว",
-    day: "{n}\u00a0วันที่แล้ว"
+    day: "{n}\u00a0วันที่แล้ว",
+    welcomeTitle: "ตัวติดตามเวลาเล่นสำหรับ PS5",
+    welcomeLead: "บันทึกว่าคุณเล่นเกมอะไรและเล่นนานเท่าไร แล้วแสดงในโปรไฟล์ของคุณบน gowithme.club คุณยังเชื่อมโยงคอนโซลและแพลตฟอร์มอื่นๆ ได้ที่นั่นด้วย",
+    pointBackground: "ทำงานเองอยู่เบื้องหลัง",
+    pointTrophies: "บันทึกถ้วยรางวัลด้วย",
+    pointFree: "ฟรีและโอเพนซอร์ส",
+    next: "ถัดไป",
+    stepsTitle: "สามขั้นตอน",
+    step1Text: "สแกน QR โค้ดในหน้าจอถัดไปด้วยโทรศัพท์",
+    step2: "เข้าสู่ระบบ",
+    step2Text: "ด้วย Google, Telegram หรือ Discord",
+    step3: "เล่นเกม",
+    step3Text: "เกมและชั่วโมงเล่นจะปรากฏในโปรไฟล์ของคุณ",
+    codeTtl: "รหัสจะเปลี่ยนใน {time}",
+    pairAuto: "เข้าสู่ระบบบนเว็บไซต์ แล้วหน้าจอนี้จะอัปเดตเอง",
+    recentTitle: "เซสชันล่าสุดที่ส่งแล้ว",
+    today: "วันนี้",
+    yesterday: "เมื่อวาน",
+    yourProfile: "โปรไฟล์ของคุณ",
+    help: "ช่วยเหลือ",
+    helpLead: "มีคำถามหรือมีบางอย่างไม่ทำงานใช่ไหม เขียนถึงเราได้เลย",
+    supportChannel: "ช่อง #support",
+    openSource: "โอเพนซอร์ส",
+    notCounted: "ขณะที่ไม่ได้ทำงาน จะไม่มีการบันทึกเกม",
+    kept: "เกมของคุณยังคงถูกบันทึก และจะส่งเมื่อการเชื่อมต่อกลับมา"
   },
   vi: {
-    helloTitle: "Trình theo dõi thống kê chơi game đa nền tảng",
     helloGo: "Liên kết PS5 này",
     update: "Cập nhật lên\u00a0{v}",
-    intro: "Toàn bộ lịch sử chơi game trong một\u00a0hồ\u00a0sơ",
     link: "Liên kết PS5 này với hồ sơ của\u00a0bạn",
     claimName: "{name}, hãy liên kết hồ sơ của\u00a0bạn",
     claim: "Liên kết hồ sơ của\u00a0bạn",
@@ -1320,8 +1819,6 @@ var STRINGS = {
     minutes: "{n}\u00a0phút",
     games: "{n}\u00a0trò\u00a0chơi",
     trophies: "{n}\u00a0danh\u00a0hiệu",
-    goesTo: "Thời gian chơi và danh hiệu từ PS5 này được gửi lên gowithme.club.",
-    onPhone: "Mở trên điện\u00a0thoại",
     profile: "Mở hồ\u00a0sơ",
     popups: "Thông báo",
     autoload: "Tự khởi chạy",
@@ -1333,13 +1830,35 @@ var STRINGS = {
     now: "vừa\u00a0xong",
     min: "{n}\u00a0phút\u00a0trước",
     hour: "{n}\u00a0giờ\u00a0trước",
-    day: "{n}\u00a0ngày\u00a0trước"
+    day: "{n}\u00a0ngày\u00a0trước",
+    welcomeTitle: "Trình theo dõi thời gian chơi cho PS5",
+    welcomeLead: "Ghi lại bạn chơi gì và chơi bao lâu, rồi hiển thị trong hồ sơ của bạn trên gowithme.club. Tại đó bạn cũng có thể liên kết các máy chơi game và nền tảng khác.",
+    pointBackground: "Tự chạy trong nền",
+    pointTrophies: "Ghi cả danh hiệu",
+    pointFree: "Miễn phí và mã nguồn mở",
+    next: "Tiếp",
+    stepsTitle: "Ba bước",
+    step1Text: "Quét mã QR ở màn hình tiếp theo bằng điện thoại.",
+    step2: "Đăng nhập",
+    step2Text: "Bằng Google, Telegram hoặc Discord.",
+    step3: "Chơi",
+    step3Text: "Trò chơi và số giờ sẽ hiện trong hồ sơ của bạn.",
+    codeTtl: "Mã sẽ đổi sau {time}",
+    pairAuto: "Đăng nhập trên trang web và màn hình này sẽ tự cập nhật.",
+    recentTitle: "Các phiên gửi gần đây",
+    today: "hôm nay",
+    yesterday: "hôm qua",
+    yourProfile: "Hồ sơ của bạn",
+    help: "Trợ giúp",
+    helpLead: "Bạn có câu hỏi hoặc có gì đó không hoạt động? Hãy viết cho chúng tôi.",
+    supportChannel: "Kênh #support",
+    openSource: "Mã nguồn mở",
+    notCounted: "Khi chưa chạy, trò chơi không được ghi lại.",
+    kept: "Trò chơi của bạn vẫn được ghi lại và sẽ được gửi khi có kết nối trở lại."
   },
   id: {
-    helloTitle: "Pelacak statistik game lintas platform",
     helloGo: "Tautkan PS5 ini",
     update: "Perbarui ke\u00a0{v}",
-    intro: "Seluruh riwayat game Anda dalam satu\u00a0profil",
     link: "Tautkan PS5 ini ke profil\u00a0Anda",
     claimName: "{name}, tautkan profil\u00a0Anda",
     claim: "Tautkan profil\u00a0Anda",
@@ -1358,8 +1877,6 @@ var STRINGS = {
     minutes: "{n}\u00a0mnt",
     games: "{n}\u00a0game",
     trophies: "{n}\u00a0trofi",
-    goesTo: "Waktu bermain dan trofi dari PS5 ini dikirim ke\u00a0gowithme.club.",
-    onPhone: "Buka di\u00a0ponsel",
     profile: "Buka profil",
     popups: "Notifikasi",
     autoload: "Mulai otomatis",
@@ -1371,13 +1888,35 @@ var STRINGS = {
     now: "baru\u00a0saja",
     min: "{n}\u00a0mnt lalu",
     hour: "{n}\u00a0jam lalu",
-    day: "{n}\u00a0hari lalu"
+    day: "{n}\u00a0hari lalu",
+    welcomeTitle: "Pelacak waktu bermain untuk PS5",
+    welcomeLead: "Mencatat apa yang Anda mainkan dan berapa lama, lalu menampilkannya di profil Anda di gowithme.club. Di sana Anda juga dapat menautkan konsol dan platform lain.",
+    pointBackground: "Berjalan sendiri di latar belakang",
+    pointTrophies: "Mencatat trofi juga",
+    pointFree: "Gratis dan sumber terbuka",
+    next: "Berikutnya",
+    stepsTitle: "Tiga langkah",
+    step1Text: "Pindai kode QR di layar berikutnya dengan ponsel.",
+    step2: "Masuk",
+    step2Text: "Dengan Google, Telegram, atau Discord.",
+    step3: "Bermain",
+    step3Text: "Game dan jam bermain muncul di profil Anda.",
+    codeTtl: "Kode berganti dalam {time}",
+    pairAuto: "Masuk di situs, dan layar ini diperbarui dengan sendirinya.",
+    recentTitle: "Sesi terakhir yang dikirim",
+    today: "hari ini",
+    yesterday: "kemarin",
+    yourProfile: "Profil Anda",
+    help: "Bantuan",
+    helpLead: "Ada pertanyaan, atau ada yang tidak berfungsi? Hubungi kami.",
+    supportChannel: "Kanal #support",
+    openSource: "Sumber terbuka",
+    notCounted: "Selama tidak berjalan, game tidak dicatat.",
+    kept: "Game Anda tetap dicatat dan akan dikirim saat koneksi kembali."
   },
   uk: {
-    helloTitle: "Кросплатформний трекер ігрової статистики",
     helloGo: "Прив’язати PS5",
     update: "Оновити до\u00a0{v}",
-    intro: "Уся ігрова історія в\u00a0одному\u00a0профілі",
     link: "Прив’яжіть\u00a0PS5 до\u00a0профілю",
     claimName: "{name}, прив’яжіть свій профіль",
     claim: "Прив’яжіть свій профіль",
@@ -1396,8 +1935,6 @@ var STRINGS = {
     minutes: "{n}\u00a0хв",
     games: ["{n}\u00a0гра", "{n}\u00a0гри", "{n}\u00a0ігор"],
     trophies: ["{n}\u00a0трофей", "{n}\u00a0трофеї", "{n}\u00a0трофеїв"],
-    goesTo: "Час гри та\u00a0трофеї з\u00a0цієї PS5 надходять на\u00a0gowithme.club.",
-    onPhone: "Відкрийте на\u00a0телефоні",
     profile: "Відкрити профіль",
     popups: "Сповіщення",
     autoload: "Автозавантаження",
@@ -1409,13 +1946,35 @@ var STRINGS = {
     now: "щойно",
     min: "{n}\u00a0хв тому",
     hour: "{n}\u00a0год тому",
-    day: ["{n}\u00a0день тому", "{n}\u00a0дні тому", "{n}\u00a0днів тому"]
+    day: ["{n}\u00a0день тому", "{n}\u00a0дні тому", "{n}\u00a0днів тому"],
+    welcomeTitle: "Трекер ігрового часу для PS5",
+    welcomeLead: "Записує, у що й скільки ви граєте, і показує це у вашому профілі на gowithme.club. Там само можна підключити інші ваші консолі та платформи.",
+    pointBackground: "Працює сам, у фоні",
+    pointTrophies: "Записує і трофеї",
+    pointFree: "Безкоштовно, код відкритий",
+    next: "Далі",
+    stepsTitle: "Три кроки",
+    step1Text: "Відскануйте QR-код телефоном на наступному екрані.",
+    step2: "Увійдіть на сайт",
+    step2Text: "Через Google, Telegram або Discord.",
+    step3: "Грайте",
+    step3Text: "Ігри й години з’являться в профілі.",
+    codeTtl: "Код зміниться через {time}",
+    pairAuto: "Увійдіть на сайті, і цей екран оновиться сам.",
+    recentTitle: "Останні надіслані сесії",
+    today: "сьогодні",
+    yesterday: "учора",
+    yourProfile: "Ваш профіль",
+    help: "Допомога",
+    helpLead: "Маєте запитання чи щось не працює? Напишіть нам.",
+    supportChannel: "Канал #support",
+    openSource: "Відкритий код",
+    notCounted: "Поки його не запущено, ігри не записуються.",
+    kept: "Ігри все одно записуються й потраплять на сайт, коли зв’язок повернеться."
   },
   ar: {
-    helloTitle: "متتبع إحصاءات الألعاب عبر المنصات",
     helloGo: "ربط جهاز PS5",
     update: "التحديث إلى {v}",
-    intro: "تاريخك الكامل في الألعاب ضمن ملف تعريف واحد",
     link: "اربط جهاز PS5 بملف تعريفك",
     claimName: "{name}، اربط ملف تعريفك",
     claim: "اربط ملف تعريفك",
@@ -1434,8 +1993,6 @@ var STRINGS = {
     minutes: "{n} د",
     games: ["{n} لعبة", "{n} لعبة", "{n} لعبتان", "{n} ألعاب", "{n} لعبة", "{n} لعبة"],
     trophies: ["{n} كأس", "{n} كأس", "{n} كأسان", "{n} كؤوس", "{n} كأسًا", "{n} كأس"],
-    goesTo: "يصل وقت اللعب والكؤوس من جهاز PS5 هذا إلى gowithme.club.",
-    onPhone: "افتحه على هاتفك",
     profile: "فتح ملف التعريف",
     popups: "التنبيهات",
     autoload: "التحميل التلقائي",
@@ -1447,7 +2004,31 @@ var STRINGS = {
     now: "الآن",
     min: "منذ {n} د",
     hour: "منذ {n} س",
-    day: ["منذ {n} يوم", "منذ {n} يوم", "منذ يومين", "منذ {n} أيام", "منذ {n} يومًا", "منذ {n} يوم"]
+    day: ["منذ {n} يوم", "منذ {n} يوم", "منذ يومين", "منذ {n} أيام", "منذ {n} يومًا", "منذ {n} يوم"],
+    welcomeTitle: "متتبع وقت اللعب لجهاز PS5",
+    welcomeLead: "يسجّل ما تلعبه ومدة لعبك، ويعرضه في ملف تعريفك على gowithme.club. يمكنك هناك أيضًا ربط أجهزتك ومنصاتك الأخرى.",
+    pointBackground: "يعمل تلقائيًا في الخلفية",
+    pointTrophies: "يسجّل الكؤوس أيضًا",
+    pointFree: "مجاني ومفتوح المصدر",
+    next: "التالي",
+    stepsTitle: "ثلاث خطوات",
+    step1Text: "امسح رمز QR في الشاشة التالية بهاتفك.",
+    step2: "سجّل الدخول",
+    step2Text: "عبر Google أو Telegram أو Discord.",
+    step3: "العب",
+    step3Text: "ستظهر الألعاب والساعات في ملف تعريفك.",
+    codeTtl: "سيتغير الرمز خلال {time}",
+    pairAuto: "سجّل الدخول على الموقع وستتحدث هذه الشاشة تلقائيًا.",
+    recentTitle: "آخر الجلسات المرسلة",
+    today: "اليوم",
+    yesterday: "أمس",
+    yourProfile: "ملف تعريفك",
+    help: "المساعدة",
+    helpLead: "لديك سؤال أو هناك شيء لا يعمل؟ راسلنا.",
+    supportChannel: "قناة #support",
+    openSource: "مفتوح المصدر",
+    notCounted: "ما دام متوقفًا، لا تُسجَّل الألعاب.",
+    kept: "ما زالت ألعابك تُسجَّل وستُرسل عند عودة الاتصال."
   }
 };
 var PLURAL_RULE = {"en": "one", "ru": "ru", "ja": "none", "fr": "fr", "es": "one", "de": "one", "it": "one", "nl": "one", "pt": "one", "ko": "none", "zh-Hant": "none", "zh-Hans": "none", "fi": "one", "sv": "one", "da": "one", "nb": "one", "pl": "pl", "pt-BR": "fr", "tr": "none", "cs": "cs", "hu": "none", "el": "one", "ro": "ro", "th": "none", "vi": "none", "id": "none", "uk": "ru", "ar": "ar"};
@@ -1478,7 +2059,7 @@ var LANG = langOf(navigator.language || "");
 var RTL = LANG === "ar";
 // A PlayStation name in right-to-left text: a mark after it keeps a trailing
 // "_" or "-" on the name's own side.
-function psName(name) { return RTL ? name + "\u200e" : name; }
+function psName(name) { return RTL ? name + "‎" : name; }
 // The site itself speaks Russian and English.
 var ru = LANG === "ru";
 var T = (function () {
@@ -1491,7 +2072,7 @@ var T = (function () {
   function fill(s, vars) {
     return s.replace(/\{(\w+)\}/g, function (m, k) { return vars.hasOwnProperty(k) ? vars[k] : m; });
   }
-  // A count; shown stands for {n} when given (the number grouped, in bold).
+  // A count; shown stands for {n} when given (the number grouped).
   function count(key) {
     return function (n, shown) { return fill(form(key, n), { n: shown == null ? String(n) : shown }); };
   }
@@ -1500,6 +2081,7 @@ var T = (function () {
   t.update = function (v) { return fill(form("update", 0), { v: v }); };
   t.claim = function (name) { return name ? fill(form("claimName", 0), { name: psName(name) }) : form("claim", 0); };
   t.synced = function (when) { return fill(form("synced", 0), { when: when }); };
+  t.codeTtl = function (time) { return fill(form("codeTtl", 0), { time: time }); };
   ["hours", "minutes", "games", "trophies", "min", "hour", "day"].forEach(function (k) { t[k] = count(k); });
   return t;
 })();
@@ -1508,33 +2090,28 @@ document.documentElement.lang = LANG;
 if (RTL) document.documentElement.dir = "rtl";
 
 var REPO = "github.com/gowithme-club/ps5-playtime-tracker";
-var GITHUB_MARK = '<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>';
-document.getElementById("slogan").textContent = T.intro;
-var source = document.getElementById("source");
-source.href = "https://" + REPO;
-source.insertAdjacentHTML("afterbegin", GITHUB_MARK);
 
 function $(id) { return document.getElementById(id); }
 // Writes only what changed: the page redraws every 3 s, and a screen reader
 // should hear a change, not the same words again.
 function text(id, value) { var el = $(id); el.hidden = !value; if (el.textContent !== (value || "")) el.textContent = value || ""; }
 function html(id, value) { var el = $(id); el.hidden = !value; if (el.innerHTML !== (value || "")) el.innerHTML = value || ""; }
+function esc(v) { return String(v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
-// "73 h · 42 games · 318 trophies", numbers in bold. From an hour on, time
-// is rounded to whole hours; under an hour it is minutes (owner's choice,
-// 2026-11-26). Empty while nothing is recorded or
-// the server sends no totals.
-function recordedHtml(r) {
+// "73 h · 42 games · 318 trophies" and whose they are. From an hour on, time
+// is rounded to whole hours; under an hour it is minutes. Empty while nothing
+// is recorded or the server sends no totals.
+function statsHtml(r) {
   if (!r || !(r.seconds > 0 || r.trophies > 0)) return "";
   var parts = [];
-  function grouped(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0"); }
-  // The count's text with its number grouped and in bold.
-  function num(fn, n) { return fn(n, "<b>" + grouped(n) + "</b>"); }
+  function grouped(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  function num(fn, n) { return esc(fn(n, grouped(n))); }
   if (r.seconds >= 3600) parts.push(num(T.hours, Math.round(r.seconds / 3600)));
   else if (r.seconds > 0) parts.push(num(T.minutes, Math.max(1, Math.floor(r.seconds / 60))));
   if (r.games > 0) parts.push(num(T.games, r.games));
   if (r.trophies > 0) parts.push(num(T.trophies, r.trophies));
-  return parts.join('<span class="sep" aria-hidden="true">·</span>');
+  return '<span class="nums">' + parts.join('<span class="sep" aria-hidden="true">·</span>') +
+    '</span><span class="caption">' + esc(T.recordedLabel) + "</span>";
 }
 
 function ago(s) {
@@ -1542,6 +2119,35 @@ function ago(s) {
   if (s < 3600) return T.min(Math.floor(s / 60));
   if (s < 2 * 86400) return T.hour(Math.floor(s / 3600));
   return T.day(Math.floor(s / 86400));
+}
+
+// 581 seconds is "9:41".
+function clock(s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+
+// How long a listed session ran: "59 min", "1 h 20 min".
+function span(seconds) {
+  var m = Math.max(1, Math.floor(seconds / 60)), h = Math.floor(m / 60);
+  if (!h) return T.minutes(m);
+  return m % 60 ? T.hours(h) + " " + T.minutes(m % 60) : T.hours(h);
+}
+
+// The day a listed session ended, on the console's calendar: today,
+// yesterday, or its date as the language writes one.
+function dayOf(secondsAgo) {
+  var now = new Date(), then = new Date(now.getTime() - secondsAgo * 1000);
+  var days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) -
+    new Date(then.getFullYear(), then.getMonth(), then.getDate())) / 86400000);
+  if (days <= 0) return T.today;
+  if (days === 1) return T.yesterday;
+  try { return then.toLocaleDateString(LANG, { day: "numeric", month: "long" }); }
+  catch (e) { return then.toLocaleDateString(); }
+}
+
+function recentHtml(rows) {
+  return (rows || []).map(function (r) {
+    return '<div class="row"><span class="name" dir="auto">' + esc(r.name) + '</span><span class="caption when">' +
+      esc(span(r.seconds)) + ' <span aria-hidden="true">·</span> ' + esc(dayOf(r.ago)) + "</span></div>";
+  }).join("");
 }
 
 // The nickname is the last part of the profile address.
@@ -1552,7 +2158,7 @@ function nickFrom(url) {
 // Rows of 0 and 1 become one path of horizontal runs, with the quiet zone
 // the code needs around it.
 function qrSvg(rows, label) {
-  var n = rows.length, q = 3, d = "";
+  var n = rows.length, q = 2, d = "";
   for (var y = 0; y < n; y++) {
     var row = rows[y];
     for (var x = 0; x < n; x++) {
@@ -1571,175 +2177,174 @@ function qrSvg(rows, label) {
 
 var shownQr = null;
 
-function showQr(rows, key, caption, label) {
-  var box = $("qrBox"), well = $("qr");
+// The right column: a QR code (big for linking, small for the profile) with
+// its caption, or with rows undefined the gamepad in its place.
+function showQr(rows, key, caption, label, small) {
+  var box = $("qrBox"), well = $("qr"), kind = "qr-well" + (small ? " small" : "");
   box.hidden = rows === undefined;
-  // No QR code to show: the gamepad holds its place.
   $("emblem").hidden = !box.hidden;
-  text("qrCaption", caption);
+  html("qrCaption", caption);
   if (rows && rows.length) {
-    well.className = "qr-well";
+    well.className = kind;
     if (shownQr !== key) {
       well.innerHTML = qrSvg(rows, label);
-      well.className = "qr-well fresh";
+      well.className = kind + " fresh";
       shownQr = key;
     }
   } else {
     // Room kept while the code is on its way, so nothing jumps when it lands.
     well.innerHTML = "";
-    well.className = "qr-well wait";
+    well.className = kind + " wait";
     shownQr = null;
   }
 }
 
-// The landing's diagram (see .flow). It is laid out for a wide page: the frame
-// gets that size and is scaled to the room left under the title. The height
-// leaves some slack for a taller font; the framed page has the same
-// background, so the slack does not show.
-var FLOW_ORIGIN = "https://gowithme.club";
-var FLOW_WIDTH = 1500, FLOW_HEIGHT = 584;
-
-function fitFlow() {
-  var box = $("flow"), frame = $("flowFrame");
-  var room = $("hello").clientHeight - document.querySelector(".hello .copy").offsetHeight - 24;
-  var k = Math.max(0.3, Math.min(box.parentNode.clientWidth / FLOW_WIDTH, room / FLOW_HEIGHT));
-  frame.style.width = FLOW_WIDTH + "px";
-  frame.style.height = FLOW_HEIGHT + "px";
-  frame.style.transform = "scale(" + k + ")";
-  box.style.width = Math.floor(FLOW_WIDTH * k) + "px";
-  box.style.height = Math.floor(FLOW_HEIGHT * k) + "px";
+function showStatus(kind, value) {
+  $("dot").className = "dot" + (kind ? " " + kind : "");
+  $("status").className = "status" + (kind === "late" ? " late" : "");
+  text("statusText", value);
+  $("status").hidden = false;
 }
 
-// Loaded once the server has answered: before that the frame would only fail.
-function loadFlow() {
-  var frame = $("flowFrame");
-  if (frame.getAttribute("src")) return;
-  frame.setAttribute("src", FLOW_ORIGIN + (ru ? "" : "/en") + "/embed/flow");
+// The pairing code and what stands under it; without a code, that one is on
+// its way.
+var codeUntil = 0;
+function showCode(s, timed) {
+  if (!s.code) {
+    text("lead", T.getting);
+    showQr(null);
+    return;
+  }
+  html("lead", T.scan);
+  showQr(s.qr, s.code, "", T.qrCode);
+  // The two groups keep their order in right-to-left text.
+  text("code", s.code.slice(0, 3) + " " + s.code.slice(3));
+  $("code").setAttribute("aria-label", s.code.split("").join(" "));
+  codeUntil = timed && s.codeLeft > 0 ? Date.now() + s.codeLeft * 1000 : 0;
+  tick();
+  text("pairAuto", T.pairAuto);
 }
 
-window.addEventListener("message", function (e) {
-  if (e.origin === FLOW_ORIGIN && e.data === "gwm-flow-ready") $("flowFrame").className = "on";
-});
+// The code's remaining time, counted here between the tracker's answers.
+function tick() {
+  var left = Math.round((codeUntil - Date.now()) / 1000);
+  text("timer", codeUntil && left > 0 && !$("code").hidden && !$("stage").hidden ? T.codeTtl(clock(left)) : "");
+}
+setInterval(tick, 1000);
 
-var welcomed = false, last = null;
+// The screen a person moved to with the footer's buttons: "" for the one the
+// state draws, or steps, help, settings.
+var view = "", welcomed = false, last = null, shown = null, owner = "";
+var SCREENS = ["sWelcome", "sSteps", "stage", "sHelp", "sSettings"];
+var BUTTONS = ["bHelp", "bSettings", "bBack", "bShowCode", "bNext", "bLink", "bOpen"];
+
+function go(next) { view = next; render(shown || { state: "connecting" }); }
 
 function render(s) {
-  var state = s.state;
+  shown = s;
+  var state = s.state, on = {};
   if (s.version) {
     // A newer release shows beside the version, and the link leads to it.
-    $("version").textContent = "v" + s.version;
+    $("version").textContent = s.version;
     text("update", s.latest ? T.update(s.latest) : "");
-    $("source").setAttribute("aria-label", "GitHub, v" + s.version + (s.latest ? ", " + T.update(s.latest) : ""));
-    $("source").href = "https://" + REPO + (s.latest ? "/releases/latest" : "");
+    $("update").href = "https://" + REPO + "/releases/latest";
   }
 
-  // The welcome stays until its button, even while the state changes under it.
+  // The welcome and its steps stay until the steps' button, even while the
+  // state changes under them.
   var welcome = !!s.welcome && !welcomed;
-
-  // The settings belong to a linked console: the footer leads to them, and
-  // they close by themselves when the console is no longer linked.
+  // The settings belong to a linked console, and close by themselves when it
+  // is no longer linked.
   var canSet = !welcome && state === "linked" && typeof s.popups === "boolean";
-  if (!canSet) inSettings = false;
-  $("settings").hidden = !canSet || inSettings;
+  if (view === "settings" && !canSet) view = "";
+  if (welcome && view !== "steps") view = "";
+  if (!welcome && view === "steps") view = "";
+  var screen = welcome ? (view === "steps" ? "sSteps" : "sWelcome")
+    : view === "help" ? "sHelp"
+    : view === "settings" ? "sSettings"
+    : "stage";
+  SCREENS.forEach(function (id) { $(id).hidden = id !== screen; });
+
+  $("dots").hidden = !welcome;
+  $("dot1").className = screen === "sWelcome" ? "on" : "";
+  $("dot2").className = screen === "sSteps" ? "on" : "";
+  $("bBack").className = screen === "sSteps" ? "btn" : "btn primary";
+
   $("popups").hidden = typeof s.popups !== "boolean";
-  if (typeof s.popups === "boolean") setPopups(s.popups);
+  if (typeof s.popups === "boolean") setSwitch("popups", s.popups);
   // Starting with the console is offered only under Payload Manager.
   $("autoload").hidden = typeof s.autoload !== "boolean";
   if (typeof s.autoload === "boolean") setSwitch("autoload", s.autoload);
-  $("settingsView").hidden = !inSettings;
-  // A newer release beside the way to the settings leaves no room for the
-  // platforms' marks.
-  $("marks").hidden = canSet && !!s.latest;
-  $("hello").hidden = !welcome;
-  $("stage").hidden = welcome || inSettings;
-  if (welcome) {
-    document.body.className = "intro";
-    fitFlow();
-    if (state === "code" || state === "linked") loadFlow();
-    return;
-  }
 
-  var open = $("open"), pair = $("pair");
-  document.body.className = "";
-  open.hidden = true;
-  pair.hidden = true;
-  $("status").hidden = true;
-  html("recorded", "");
-  text("recordedLabel", "");
-  text("code", "");
+  if (screen === "sWelcome") on.bNext = 1;
+  else if (screen === "sSteps") on.bBack = on.bLink = 1;
+  else if (screen === "sHelp" || screen === "sSettings") on.bBack = 1;
+  else {
+    on.bHelp = 1;
+    $("status").hidden = true;
+    text("lead", "");
+    text("code", "");
+    text("pairAuto", "");
+    html("stats", "");
+    $("recent").hidden = true;
 
-  if (state === "linked") {
-    document.body.className = "linked";
-    var nick = nickFrom(s.profileUrl);
-    var fresh = s.syncAgo >= 0 && s.syncAgo < 600;
-    var stuck = s.queued > 0 && (s.syncAgo < 0 || s.syncAgo > 300);
-    text("title", nick ? psName(nick) : T.linked);
-    $("dot").className = "dot" + (stuck ? " late" : fresh ? " live" : "");
-    $("status").className = "status" + (stuck ? " late" : "");
-    text("statusText", s.syncAgo >= 0 ? T.synced(ago(s.syncAgo)) : T.first);
-    $("status").hidden = false;
-    var rec = recordedHtml(s.recorded);
-    html("recorded", rec);
-    text("recordedLabel", rec ? T.recordedLabel : "");
-    // The name already says whose profile it is; without one, say where it
-    // goes. A late sync shows in the status line's colour.
-    text("lead", nick ? "" : T.goesTo);
-    open.textContent = s.profileUrl ? T.profile : T.site;
-    open.href = s.profileUrl || "https://gowithme.club";
-    open.hidden = false;
-    if (s.profileQr && s.profileQr.length) showQr(s.profileQr, s.profileUrl, T.onPhone, T.qrProfile);
-    else showQr(undefined);
-  } else if (state === "claim") {
-    // The console is linked, but the profile signed in is nobody's on the
-    // site: someone other than the owner is playing. Their code, as for
-    // linking the console, at the same address.
-    document.body.className = "intro";
-    text("title", T.claim(s.profile));
-    if (s.code) {
-      html("lead", T.scan);
-      showQr(s.qr, s.code, "", T.qrCode);
-      html("code", "<span>" + s.code.slice(0, 3) + "</span><span>" + s.code.slice(3) + "</span>");
-      $("code").setAttribute("aria-label", s.code.split("").join(" "));
-    } else {
-      text("lead", "");
-      showQr(null, "", T.getting);
-    }
-  } else if (state === "offline" || state === "down") {
-    text("title", state === "down" ? T.down : T.offline);
-    text("lead", state === "down" ? T.downText : T.offlineText);
-    showQr(undefined);
-  } else {
-    // Not linked yet, maybe by someone who found the payload in a list:
-    // the step, then what the service is in the footer.
-    document.body.className = "intro";
-    text("title", T.link);
-    if (state === "code" && s.code) {
-      html("lead", T.scan);
-      showQr(s.qr, s.code, "", T.qrCode);
-      html("code", "<span>" + s.code.slice(0, 3) + "</span><span>" + s.code.slice(3) + "</span>");
-      $("code").setAttribute("aria-label", s.code.split("").join(" "));
-    } else if (state === "stopped") {
-      text("lead", "");
-      pair.textContent = T.showCode;
-      pair.hidden = false;
+    if (state === "linked") {
+      var nick = nickFrom(s.profileUrl);
+      var fresh = s.syncAgo >= 0 && s.syncAgo < 600;
+      var stuck = s.queued > 0 && (s.syncAgo < 0 || s.syncAgo > 300);
+      owner = nick;
+      text("title", nick ? psName(nick) : T.linked);
+      showStatus(stuck ? "late" : fresh ? "live" : "", s.syncAgo >= 0 ? T.synced(ago(s.syncAgo)) : T.first);
+      // Late, and something waits to go: nothing is lost meanwhile.
+      text("lead", stuck ? T.kept : "");
+      html("stats", statsHtml(s.recorded));
+      var rows = stuck ? "" : recentHtml(s.recent);
+      html("recentRows", rows);
+      $("recent").hidden = !rows;
+      if (s.profileQr && s.profileQr.length) {
+        showQr(s.profileQr, s.profileUrl, "<b>" + esc(T.yourProfile) + '</b><span dir="ltr">' +
+          esc(String(s.profileUrl).replace(/^https?:\/\//, "")) + "</span>", T.qrProfile, true);
+      } else showQr(undefined);
+      on.bSettings = canSet;
+      on.bOpen = 1;
+      $("bOpen").textContent = s.profileUrl ? T.profile : T.site;
+      $("bOpen").href = s.profileUrl || "https://gowithme.club";
+    } else if (state === "claim") {
+      // The console is linked, but the profile signed in is nobody's on the
+      // site: someone other than the owner is playing. Their code, as for
+      // linking the console, at the same address.
+      text("title", T.claim(s.profile));
+      showCode(s, false);
+    } else if (state === "down") {
+      // The tracker stopped answering: what is known of the owner stays.
+      text("title", owner ? psName(owner) : T.down);
+      if (owner) showStatus("down", T.down);
+      text("lead", T.downText + " " + T.notCounted);
       showQr(undefined);
-      // Opening the tile is the wish to link: ask for a code once, without
-      // making the cursor travel to the button.
-      if (!asked) { asked = true; askForCode(); }
+    } else if (state === "offline") {
+      text("title", T.offline);
+      text("lead", T.offlineText);
+      showQr(undefined);
     } else {
-      text("lead", "");
-      showQr(null, "", T.getting);
+      // Not linked yet.
+      text("title", T.link);
+      if (state === "stopped") {
+        on.bShowCode = 1;
+        showQr(undefined);
+        // Opening the tile is the wish to link: ask for a code once, without
+        // making the cursor travel to the button.
+        if (!asked) { asked = true; askForCode(); }
+      } else showCode(state === "code" ? s : {}, true);
     }
+    tick();
   }
-  $("actions").hidden = open.hidden && pair.hidden;
+  BUTTONS.forEach(function (id) { $(id).hidden = !on[id]; });
 }
 
-var first = true, misses = 0, asked = false, flips = 0, inSettings = false;
+var first = true, misses = 0, asked = false, flips = 0;
 
 function setSwitch(id, on) { $(id).setAttribute("aria-checked", on ? "true" : "false"); }
 function switchOn(id) { return $(id).getAttribute("aria-checked") === "true"; }
-function setPopups(on) { setSwitch("popups", on); }
-function popupsOn() { return switchOn("popups"); }
 
 function load() {
   var url = "/state?lang=" + (ru ? "ru" : "en");
@@ -1750,8 +2355,8 @@ function load() {
   fetch(url, { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (s) {
-      // An answer that left before the switch was pressed keeps the press.
-      if (asOf !== flips && typeof s.popups === "boolean") s.popups = popupsOn();
+      // An answer that left before a switch was pressed keeps the press.
+      if (asOf !== flips && typeof s.popups === "boolean") s.popups = switchOn("popups");
       if (asOf !== flips && typeof s.autoload === "boolean") s.autoload = switchOn("autoload");
       misses = 0; last = s; render(s);
     }, function () {
@@ -1763,54 +2368,60 @@ function load() {
 }
 
 function askForCode() {
-  var pair = $("pair");
-  pair.disabled = true;
+  var button = $("bShowCode");
+  button.disabled = true;
   fetch("/pair", { method: "POST" })
     .catch(function () {})
-    .then(function () { pair.disabled = false; render({ state: "connecting" }); });
+    .then(function () { button.disabled = false; render({ state: "connecting" }); });
 }
 
-$("pair").addEventListener("click", askForCode);
+// The Help screen's QR codes never change: asked for once, when it opens.
+var contacts = false;
+function loadContacts() {
+  if (contacts) return;
+  contacts = true;
+  fetch("/help")
+    .then(function (r) { return r.json(); })
+    .then(function (c) {
+      [["qrTelegram", c.telegram, "Telegram"], ["qrDiscord", c.discord, "Discord"], ["qrGithub", c.github, "GitHub"]].forEach(function (q) {
+        if (!q[1] || !q[1].length) return;
+        $(q[0]).innerHTML = qrSvg(q[1], q[2]);
+        $(q[0]).className = "qr-well contact";
+      });
+    }, function () { contacts = false; });
+}
 
-$("popupsLabel").textContent = T.popups;
-$("popups").addEventListener("click", function () {
-  var on = !popupsOn();
-  flips++;
-  setPopups(on);
-  if (last && typeof last.popups === "boolean") last.popups = on;
-  fetch("/popups?on=" + (on ? 1 : 0), { method: "POST" }).catch(function () {});
-});
+function flip(id, path) {
+  $(id).addEventListener("click", function () {
+    var on = !switchOn(id);
+    flips++;
+    setSwitch(id, on);
+    if (last && typeof last[id] === "boolean") last[id] = on;
+    fetch(path + "?on=" + (on ? 1 : 0), { method: "POST" }).catch(function () {});
+  });
+}
+flip("popups", "/popups");
+flip("autoload", "/autoload");
 
-$("autoloadLabel").textContent = T.autoload;
-$("autoload").addEventListener("click", function () {
-  var on = !switchOn("autoload");
-  flips++;
-  setSwitch("autoload", on);
-  if (last && typeof last.autoload === "boolean") last.autoload = on;
-  fetch("/autoload?on=" + (on ? 1 : 0), { method: "POST" }).catch(function () {});
-});
+[["welcomeTitle", T.welcomeTitle], ["welcomeLead", T.welcomeLead], ["point1", T.pointBackground], ["point2", T.pointTrophies],
+ ["point3", T.pointFree], ["stepsTitle", T.stepsTitle], ["step1", T.link], ["step1Text", T.step1Text], ["step2", T.step2],
+ ["step2Text", T.step2Text], ["step3", T.step3], ["step3Text", T.step3Text], ["recentTitle", T.recentTitle],
+ ["helpTitle", T.help], ["helpLead", T.helpLead], ["supportChannel", T.supportChannel], ["openSource", T.openSource],
+ ["settingsTitle", T.settings], ["popupsLabel", T.popups], ["autoloadLabel", T.autoload], ["bHelp", T.help],
+ ["bSettings", T.settings], ["bBack", T.back], ["bShowCode", T.showCode], ["bNext", T.next], ["bLink", T.helloGo]
+].forEach(function (p) { $(p[0]).textContent = p[1]; });
 
-$("settings").textContent = T.settings;
-$("settingsTitle").textContent = T.settings;
-$("settingsBack").textContent = T.back;
-$("settings").addEventListener("click", function () { inSettings = true; if (last) render(last); });
-$("settingsBack").addEventListener("click", function () { inSettings = false; if (last) render(last); });
-
-$("helloTitle").textContent = T.helloTitle;
-$("helloGo").textContent = T.helloGo;
-window.addEventListener("resize", fitFlow);
-
-// On to linking: the welcome fades and the page it covered rises.
-$("helloGo").addEventListener("click", function () {
+$("bNext").addEventListener("click", function () { go("steps"); });
+$("bBack").addEventListener("click", function () { go(""); });
+$("bHelp").addEventListener("click", function () { loadContacts(); go("help"); });
+$("bSettings").addEventListener("click", function () { go("settings"); });
+$("bShowCode").addEventListener("click", askForCode);
+// On to linking: the welcome is read and is not shown again.
+$("bLink").addEventListener("click", function () {
   if (welcomed) return;
   welcomed = true;
   fetch("/welcome", { method: "POST" }).catch(function () {});
-  $("hello").className = "hello out";
-  setTimeout(function () {
-    $("hello").className = "hello";
-    $("stage").className = "stage enter";
-    render(last || { state: "connecting" });
-  }, 220);
+  go("");
 });
 
 load();
