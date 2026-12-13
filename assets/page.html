@@ -2241,8 +2241,6 @@ var RTL = LANG === "ar";
 // A PlayStation name in right-to-left text: a mark after it keeps a trailing
 // "_" or "-" on the name's own side.
 function psName(name) { return RTL ? name + "‎" : name; }
-// The site itself speaks Russian and English.
-var ru = LANG === "ru";
 var T = (function () {
   var own = STRINGS[LANG], en = STRINGS.en, rule = PLURAL[PLURAL_RULE[LANG]] || PLURAL.one;
   function form(key, n) {
@@ -2542,7 +2540,7 @@ function setSwitch(id, on) { $(id).setAttribute("aria-checked", on ? "true" : "f
 function switchOn(id) { return $(id).getAttribute("aria-checked") === "true"; }
 
 function load() {
-  var url = "/state?lang=" + (ru ? "ru" : "en");
+  var url = "/state?lang=" + LANG;
   // The first request tells the log what the console's browser looks like.
   if (first) url += "&first=1&vw=" + window.innerWidth + "&vh=" + window.innerHeight;
   first = false;

@@ -11,7 +11,7 @@
  *
  *   GET  /                 assets/page.html, which draws everything from /state
  *   GET  /icon.png         the tile icon, for the page header
- *   GET  /state?lang=en|ru the current state as JSON, with "latest" when a
+ *   GET  /state            the current state as JSON, with "latest" when a
  *                          newer payload is out (the header says so)
  *   GET  /help             the Help screen's QR codes
  *   POST /pair             a new pairing window once the old one ran out (pair.h)
@@ -25,10 +25,6 @@
  * Until the console is linked, the page opens on a welcome screen that says
  * what the service does, once: its button sends /welcome, and the main loop
  * keeps the answer in GWM_WELCOME_FILE across runs.
- *
- * The site picks its language from the address, and only / and /ps5 follow
- * the browser's. The page passes the console's language, so the profile link
- * and its QR code open the version the person reads.
  *
  * The server listens on 127.0.0.1 only: the page is for the console's own
  * browser and nothing is exposed to the network. /state carries the pairing
@@ -142,29 +138,12 @@ static int gwm_web_host_ok(const char *host)
 	return 0;
 }
 
-/* "en" when the page asked for English, "ru" otherwise: the site's default. */
-static const char *gwm_web_lang(const char *query)
-{
-	for(const char *p = query; p && *p; p = strchr(p, '&') ? strchr(p, '&') + 1 : NULL)
-		if(!strncmp(p, "lang=en", 7) && (p[7] == 0 || p[7] == '&')) return "en";
-	return "ru";
-}
-
 /* on=1 or on=0 in the query: 1 or 0, -1 for anything else. */
 static int gwm_web_on(const char *query)
 {
 	for(const char *p = query; p && *p; p = strchr(p, '&') ? strchr(p, '&') + 1 : NULL)
 		if(!strncmp(p, "on=", 3) && (p[3] == '0' || p[3] == '1') && (p[4] == 0 || p[4] == '&')) return p[3] - '0';
 	return -1;
-}
-
-/* https://gowithme.club/player/x in English is https://gowithme.club/en/player/x. */
-static void gwm_web_localize(const char *url, const char *lang, char *out, size_t size)
-{
-	const char *path = !strncmp(url, "https://", 8) ? strchr(url + 8, '/') : NULL;
-
-	if(strcmp(lang, "en") || !path) snprintf(out, size, "%s", url);
-	else snprintf(out, size, "%.*s/en%s", (int)(path - url), url, path);
 }
 
 typedef struct
@@ -218,7 +197,7 @@ static char *gwm_web_qr(char *p, const char *end, const char *text)
 	return gwm_lit(p, end, "]");
 }
 
-static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v, const char *lang)
+static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v)
 {
 	char *p = out, *end = out + size, text[320];
 
@@ -250,11 +229,10 @@ static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v
 	p = gwm_i64(p, end, v->queued);
 	if(v->profile_url[0])
 	{
-		gwm_web_localize(v->profile_url, lang, text, sizeof(text));
 		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "profileUrl", text);
+		p = gwm_json_kv(p, end, "profileUrl", v->profile_url);
 		p = gwm_lit(p, end, ",\"profileQr\":");
-		p = gwm_web_qr(p, end, text);
+		p = gwm_web_qr(p, end, v->profile_url);
 	}
 	if(v->rec_seconds >= 0)
 	{
@@ -480,7 +458,7 @@ static void gwm_web_serve(int s)
 		snprintf(v.report_code, sizeof(v.report_code), "%s", gwm_web_report_code);
 		pthread_mutex_unlock(&gwm_web_lock);
 
-		size_t n = gwm_web_state_json(json, sizeof(json), &v, gwm_web_lang(query));
+		size_t n = gwm_web_state_json(json, sizeof(json), &v);
 		if(n) gwm_web_send(s, "200 OK", "application/json", json, n);
 		else  gwm_web_send(s, "500 Internal Server Error", "text/plain", "", 0);
 	}
