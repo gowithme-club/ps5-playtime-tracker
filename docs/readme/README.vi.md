@@ -96,9 +96,8 @@ Không. Payload đọc hoạt động trên máy và gửi thẳng lên gowithme
 Không. Bạn cần một máy đã được jailbreak sẵn và chạy được payload ELF.
 
 **Có phải để nó chạy liên tục không?**
-Không. Các phiên chơi vẫn nằm trong nhật ký hệ thống và được lấy ở lần chạy
-tiếp theo. Thông báo danh hiệu PS4 sẽ biến mất sau một thời gian, nên nếu bạn
-chơi game PS4, hãy chạy payload thường xuyên.
+Không. Các phiên chơi vẫn nằm trong nhật ký hệ thống và được lấy ở lần chạy tiếp
+theo. Danh hiệu cũng vậy.
 
 **Nhiều người chơi chung một máy. Game được ghi vào hồ sơ của ai?**
 Game của mỗi hồ sơ trên máy được ghi vào hồ sơ gowithme.club mà hồ sơ đó đã

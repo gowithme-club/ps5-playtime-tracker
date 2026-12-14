@@ -9,26 +9,26 @@ static void sql(sqlite3 *db, const char *text)
 	if(sqlite3_exec(db, text, NULL, NULL, &err) != SQLITE_OK)
 	{
 		fprintf(stderr, "sql: %s\n", err);
-		gwm_failures++;
+		gowithme_failures++;
 	}
 }
 
 int main(void)
 {
-	static gwm_playtime_t rows[8];
+	static gowithme_playtime_t rows[8];
 	static char body[4096];
 	char tables[4][32];
 	sqlite3 *db = NULL;
 	int uid = 0, n = 0, from = 0;
 
-	CHECK(gwm_playtime_table_uid("tbl_iconinfo_0317125739", &uid) && (unsigned)uid == 0x12e6f46bu);
-	CHECK(!gwm_playtime_table_uid("tbl_iconinfo_", &uid));
-	CHECK(!gwm_playtime_table_uid("tbl_iconinfo_03171x", &uid));
-	CHECK(!gwm_playtime_table_uid("tbl_concepticoninfo_0317125739", &uid));
-	CHECK(!gwm_playtime_table_uid("tbl_iconinfo_99999999999", &uid));
+	CHECK(gowithme_playtime_table_uid("tbl_iconinfo_0317125739", &uid) && (unsigned)uid == 0x12e6f46bu);
+	CHECK(!gowithme_playtime_table_uid("tbl_iconinfo_", &uid));
+	CHECK(!gowithme_playtime_table_uid("tbl_iconinfo_03171x", &uid));
+	CHECK(!gowithme_playtime_table_uid("tbl_concepticoninfo_0317125739", &uid));
+	CHECK(!gowithme_playtime_table_uid("tbl_iconinfo_99999999999", &uid));
 
-	CHECK(gwm_playtime_is_game("PPSA38500") && gwm_playtime_is_game("CUSA07202"));
-	CHECK(!gwm_playtime_is_game("NPXS40082") && !gwm_playtime_is_game("PPSA3850") && !gwm_playtime_is_game("ppsa38500"));
+	CHECK(gowithme_playtime_is_game("PPSA38500") && gowithme_playtime_is_game("CUSA07202"));
+	CHECK(!gowithme_playtime_is_game("NPXS40082") && !gowithme_playtime_is_game("PPSA3850") && !gowithme_playtime_is_game("ppsa38500"));
 
 	sqlite3_open(":memory:", &db);
 	sql(db, "CREATE TABLE tbl_contentinfo(titleId TEXT PRIMARY KEY, titleName TEXT)");
@@ -45,17 +45,17 @@ int main(void)
 	        "('NPXS40082',500,'2026-11-01 00:00:00.000')");  /* a system application */
 	sql(db, "INSERT INTO tbl_iconinfo_0317125740 VALUES('PPSA38500',300,'2026-12-05 10:00:00.000')");
 
-	CHECK(gwm_playtime_tables(db, tables, 4) == 2);
+	CHECK(gowithme_playtime_tables(db, tables, 4) == 2);
 	CHECK_STR(tables[0], "tbl_iconinfo_0317125739");
 	CHECK_STR(tables[1], "tbl_iconinfo_0317125740");
 
-	CHECK(gwm_playtime_any(db, tables[0]) && gwm_playtime_any(db, tables[1]));
-	CHECK(!gwm_playtime_any(db, "tbl_iconinfo_0317125741"));
+	CHECK(gowithme_playtime_any(db, tables[0]) && gowithme_playtime_any(db, tables[1]));
+	CHECK(!gowithme_playtime_any(db, "tbl_iconinfo_0317125741"));
 
 	/* Two profiles, two accounts. */
-	n = gwm_playtime_read(db, tables[0], "Fire", rows, 0, 8);
+	n = gowithme_playtime_read(db, tables[0], "Fire", rows, 0, 8);
 	CHECK(n == 3);
-	n = gwm_playtime_read(db, tables[1], "Mira", rows, n, 8);
+	n = gowithme_playtime_read(db, tables[1], "Mira", rows, n, 8);
 	CHECK(n == 4);
 	CHECK_STR(rows[0].title_id, "CUSA07202");
 	CHECK(rows[0].seconds == 27608 && rows[0].last_played == 0);
@@ -67,33 +67,33 @@ int main(void)
 	CHECK(rows[3].seconds == 300);
 
 	from = 0;
-	size_t len = gwm_playtime_body(body, sizeof(body), rows, 2, &from, -48);
+	size_t len = gowithme_playtime_body(body, sizeof(body), rows, 2, &from, -48);
 	CHECK(len == strlen(body) && from == 2);
 	CHECK_STR(body,
 	          "{\"playtimes\":["
 	          "{\"account\":\"Fire\",\"titleId\":\"CUSA07202\",\"title\":\"ACE COMBAT 7\",\"platform\":\"ps5-cfw\",\"seconds\":27608},"
 	          "{\"account\":\"Fire\",\"titleId\":\"PPSA38500\",\"title\":\"Grand \\\"Theft\\\" Auto VI\",\"platform\":\"ps5-cfw\","
 	          "\"seconds\":46255,\"lastPlayedAt\":\"2026-12-04T22:29:23Z\"}]}");
-	CHECK(gwm_playtime_body(body, sizeof(body), rows, 2, &from, 0) == 0);
+	CHECK(gowithme_playtime_body(body, sizeof(body), rows, 2, &from, 0) == 0);
 
 	/* A body too small for everything takes what fits and says where it stopped. */
 	from = 0;
-	len = gwm_playtime_body(body, 1600, rows, 4, &from, 0);
+	len = gowithme_playtime_body(body, 1600, rows, 4, &from, 0);
 	CHECK(len > 0 && from > 0 && from < 4);
 	int first = from;
-	len = gwm_playtime_body(body, 1600, rows, 4, &from, 0);
+	len = gowithme_playtime_body(body, 1600, rows, 4, &from, 0);
 	CHECK(len > 0 && from > first);
 
 	/* One account for the whole console: the profiles' counters add up. */
-	n = gwm_playtime_read(db, tables[0], "Home", rows, 0, 8);
-	n = gwm_playtime_read(db, tables[1], "Home", rows, n, 8);
+	n = gowithme_playtime_read(db, tables[0], "Home", rows, 0, 8);
+	n = gowithme_playtime_read(db, tables[1], "Home", rows, n, 8);
 	CHECK(n == 3);
 	CHECK(rows[1].seconds == 46555 && rows[1].last_played == 1796464800);
 
 	/* Full: what does not fit is left out, what is there still adds up. */
-	n = gwm_playtime_read(db, tables[0], "Fire", rows, 0, 2);
+	n = gowithme_playtime_read(db, tables[0], "Fire", rows, 0, 2);
 	CHECK(n == 2);
 
 	sqlite3_close(db);
-	return gwm_report("playtime");
+	return gowithme_report("playtime");
 }

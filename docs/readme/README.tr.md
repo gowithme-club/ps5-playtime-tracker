@@ -99,8 +99,7 @@ gerekir.
 
 **Sürekli çalışması gerekir mi?**
 Hayır. Oturumlar sistem günlüğünde kalır ve bir sonraki başlatmada alınır.
-PS4 kupa bildirimleri bir süre sonra silinir; PS4 oyunları oynuyorsanız
-payload'u düzenli olarak çalıştırın.
+Kupalar için de aynısı geçerlidir.
 
 **Bir konsolda birkaç kişi oynuyor. Oyunlar kimin profiline gider?**
 Her konsol profilinin oyunları, ilişkilendirildiği gowithme.club profiline

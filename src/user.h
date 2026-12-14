@@ -18,8 +18,8 @@
  * the first one and the log gets a warning.
  */
 
-#ifndef GWM_USER_H
-#define GWM_USER_H
+#ifndef GOWITHME_USER_H
+#define GOWITHME_USER_H
 
 #include <dirent.h>
 #include <pthread.h>
@@ -31,9 +31,9 @@
 #include "log.h"
 #include "session.h"
 
-#define GWM_USER_HOME   "/user/home"
-#define GWM_USER_NONE   (-1)
-#define GWM_USER_WAIT_S 3
+#define GOWITHME_USER_HOME   "/user/home"
+#define GOWITHME_USER_NONE   (-1)
+#define GOWITHME_USER_WAIT_S 3
 
 int sceUserServiceInitialize(void *params);
 int sceUserServiceGetForegroundUser(int *user_id);
@@ -42,7 +42,7 @@ int sceUserServiceGetUserName(int user_id, char *name, size_t size);
 int sceUserServiceGetLoginUserIdList(int *list);
 
 /* Whether the service responds; cleared after the first hang. */
-static int gwm_usvc_alive = 1;
+static int gowithme_usvc_alive = 1;
 
 typedef struct
 {
@@ -51,17 +51,17 @@ typedef struct
 	int             done;
 	int             user_id;   /* input for the name, output for foreground */
 	int             rc;
-	char            name[GWM_ACCOUNT_LEN];
+	char            name[GOWITHME_ACCOUNT_LEN];
 	int             want_name; /* 0 foreground, 1 name, 2 everyone signed in */
-	int             list[GWM_PLAYERS_MAX];
-} gwm_usvc_call_t;
+	int             list[GOWITHME_PLAYERS_MAX];
+} gowithme_usvc_call_t;
 
-static void *gwm_usvc_worker(void *arg)
+static void *gowithme_usvc_worker(void *arg)
 {
-	gwm_usvc_call_t *c = arg;
+	gowithme_usvc_call_t *c = arg;
 	int rc, uid = c->user_id;
-	int list[GWM_PLAYERS_MAX] = { -1, -1, -1, -1 };
-	char name[GWM_ACCOUNT_LEN] = "";
+	int list[GOWITHME_PLAYERS_MAX] = { -1, -1, -1, -1 };
+	char name[GOWITHME_ACCOUNT_LEN] = "";
 	static int inited = 0;
 
 	/* Without Initialize the service returns 0x80960002 (not initialized);
@@ -71,7 +71,7 @@ static void *gwm_usvc_worker(void *arg)
 	{
 		int irc = sceUserServiceInitialize(NULL);
 		inited = 1;
-		if(irc) gwm_log("user service: Initialize -> 0x%08x", irc);
+		if(irc) gowithme_log("user service: Initialize -> 0x%08x", irc);
 	}
 
 	if(c->want_name == 2)  rc = sceUserServiceGetLoginUserIdList(list);
@@ -91,12 +91,12 @@ static void *gwm_usvc_worker(void *arg)
 
 /* One service call with a timeout. The call struct lives on the heap and is
  * left to the abandoned thread on a hang, so it must not be freed then. For
- * want_name 2, name is the list's place (GWM_PLAYERS_MAX ints). */
-static int gwm_usvc_call(int want_name, int *user_id, char *name, size_t size)
+ * want_name 2, name is the list's place (GOWITHME_PLAYERS_MAX ints). */
+static int gowithme_usvc_call(int want_name, int *user_id, char *name, size_t size)
 {
-	if(!gwm_usvc_alive) return -1;
+	if(!gowithme_usvc_alive) return -1;
 
-	gwm_usvc_call_t *c = calloc(1, sizeof(*c));
+	gowithme_usvc_call_t *c = calloc(1, sizeof(*c));
 	if(!c) return -1;
 
 	pthread_mutex_init(&c->lock, NULL);
@@ -105,12 +105,12 @@ static int gwm_usvc_call(int want_name, int *user_id, char *name, size_t size)
 	c->user_id = *user_id;
 
 	pthread_t th;
-	if(pthread_create(&th, NULL, gwm_usvc_worker, c) != 0) { free(c); return -1; }
+	if(pthread_create(&th, NULL, gowithme_usvc_worker, c) != 0) { free(c); return -1; }
 	pthread_detach(th);
 
 	struct timespec until;
 	clock_gettime(CLOCK_REALTIME, &until);
-	until.tv_sec += GWM_USER_WAIT_S;
+	until.tv_sec += GOWITHME_USER_WAIT_S;
 
 	pthread_mutex_lock(&c->lock);
 	while(!c->done)
@@ -120,8 +120,8 @@ static int gwm_usvc_call(int want_name, int *user_id, char *name, size_t size)
 
 	if(!done)
 	{
-		gwm_usvc_alive = 0;
-		gwm_log("user service: no answer in %d s, continuing without it", GWM_USER_WAIT_S);
+		gowithme_usvc_alive = 0;
+		gowithme_log("user service: no answer in %d s, continuing without it", GOWITHME_USER_WAIT_S);
 		return -1;
 	}
 
@@ -131,19 +131,19 @@ static int gwm_usvc_call(int want_name, int *user_id, char *name, size_t size)
 	free(c);
 
 	if(rc != 0)
-		gwm_log("user service: %s -> 0x%08x",
+		gowithme_log("user service: %s -> 0x%08x",
 		        want_name == 2 ? "GetLoginUserIdList" : want_name ? "GetUserName" : "GetForegroundUser", rc);
 	return rc;
 }
 
 /* Users from the /user/home folders (folder name is the id in hex). */
-static int gwm_user_from_home(void)
+static int gowithme_user_from_home(void)
 {
-	DIR *d = opendir(GWM_USER_HOME);
+	DIR *d = opendir(GOWITHME_USER_HOME);
 	struct dirent *e;
-	int found = GWM_USER_NONE, count = 0;
+	int found = GOWITHME_USER_NONE, count = 0;
 
-	if(!d) return GWM_USER_NONE;
+	if(!d) return GOWITHME_USER_NONE;
 
 	while((e = readdir(d)) != NULL)
 	{
@@ -151,7 +151,7 @@ static int gwm_user_from_home(void)
 		if(e->d_name[0] == '.') continue;
 		unsigned long id = strtoul(e->d_name, &end, 16);
 		if(!end || *end || !id) continue;
-		if(found == GWM_USER_NONE) found = (int)id;
+		if(found == GOWITHME_USER_NONE) found = (int)id;
 		count++;
 	}
 	closedir(d);
@@ -159,87 +159,87 @@ static int gwm_user_from_home(void)
 	if(count > 1)
 	{
 		static int warned = 0;
-		if(!warned++) gwm_log("%d users in /user/home and no user service: using 0x%08x", count, found);
+		if(!warned++) gowithme_log("%d users in /user/home and no user service: using 0x%08x", count, found);
 	}
 	return found;
 }
 
-static int gwm_user_foreground(void)
+static int gowithme_user_foreground(void)
 {
-	int uid = GWM_USER_NONE;
+	int uid = GOWITHME_USER_NONE;
 
-	if(gwm_usvc_call(0, &uid, NULL, 0) == 0 && uid != GWM_USER_NONE && uid != 0)
+	if(gowithme_usvc_call(0, &uid, NULL, 0) == 0 && uid != GOWITHME_USER_NONE && uid != 0)
 		return uid;
 
-	return gwm_user_from_home();
+	return gowithme_user_from_home();
 }
 
 /* Everyone signed in on the console: the profile on each controller, Remote
  * Play included. Switching users signs the last one out (ConsoleLogout
  * "switchUser" in the journal), so a second profile here is a second player.
  * Returns how many, 0 without the service. */
-static int gwm_user_signed_in_all(int *out)
+static int gowithme_user_signed_in_all(int *out)
 {
-	int list[GWM_PLAYERS_MAX], uid = GWM_USER_NONE, n = 0;
+	int list[GOWITHME_PLAYERS_MAX], uid = GOWITHME_USER_NONE, n = 0;
 
-	if(gwm_usvc_call(2, &uid, (char *)list, sizeof(list)) != 0) return 0;
-	for(int i = 0; i < GWM_PLAYERS_MAX; i++)
-		if(list[i] != GWM_USER_NONE && list[i] != 0) out[n++] = list[i];
+	if(gowithme_usvc_call(2, &uid, (char *)list, sizeof(list)) != 0) return 0;
+	for(int i = 0; i < GOWITHME_PLAYERS_MAX; i++)
+		if(list[i] != GOWITHME_USER_NONE && list[i] != 0) out[n++] = list[i];
 	return n;
 }
 
-/* The user signed in on the console as the service says, or GWM_USER_NONE.
- * Unlike gwm_user_foreground there is no guess from /user/home: the console
+/* The user signed in on the console as the service says, or GOWITHME_USER_NONE.
+ * Unlike gowithme_user_foreground there is no guess from /user/home: the console
  * page names this profile to the person in front of it. */
-static int gwm_user_signed_in(void)
+static int gowithme_user_signed_in(void)
 {
-	int uid = GWM_USER_NONE;
+	int uid = GOWITHME_USER_NONE;
 
-	if(gwm_usvc_call(0, &uid, NULL, 0) == 0 && uid != GWM_USER_NONE && uid != 0) return uid;
-	return GWM_USER_NONE;
+	if(gowithme_usvc_call(0, &uid, NULL, 0) == 0 && uid != GOWITHME_USER_NONE && uid != 0) return uid;
+	return GOWITHME_USER_NONE;
 }
 
 /* Name cache: a profile name does not change mid-run, and there is no need
  * to ask the service on every poll. */
-#define GWM_USER_CACHE 8
+#define GOWITHME_USER_CACHE 8
 
-static struct { int uid; char name[GWM_ACCOUNT_LEN]; } gwm_user_cache[GWM_USER_CACHE];
-static int gwm_user_cached = 0;
+static struct { int uid; char name[GOWITHME_ACCOUNT_LEN]; } gowithme_user_cache[GOWITHME_USER_CACHE];
+static int gowithme_user_cached = 0;
 
 /* The user whose name is account, as this run has looked it up, or
- * GWM_USER_NONE. */
-static int gwm_user_id_of(const char *account)
+ * GOWITHME_USER_NONE. */
+static int gowithme_user_id_of(const char *account)
 {
-	for(int i = 0; i < gwm_user_cached; i++)
-		if(!strcmp(gwm_user_cache[i].name, account)) return gwm_user_cache[i].uid;
-	return GWM_USER_NONE;
+	for(int i = 0; i < gowithme_user_cached; i++)
+		if(!strcmp(gowithme_user_cache[i].name, account)) return gowithme_user_cache[i].uid;
+	return GOWITHME_USER_NONE;
 }
 
 /* account for data of user uid. */
-static void gwm_user_account(const char *cfg_account, int uid, char *out, size_t size)
+static void gowithme_user_account(const char *cfg_account, int uid, char *out, size_t size)
 {
 	if(cfg_account && cfg_account[0]) { snprintf(out, size, "%s", cfg_account); return; }
 
-	for(int i = 0; i < gwm_user_cached; i++)
-		if(gwm_user_cache[i].uid == uid) { snprintf(out, size, "%s", gwm_user_cache[i].name); return; }
+	for(int i = 0; i < gowithme_user_cached; i++)
+		if(gowithme_user_cache[i].uid == uid) { snprintf(out, size, "%s", gowithme_user_cache[i].name); return; }
 
-	char name[GWM_ACCOUNT_LEN] = "";
+	char name[GOWITHME_ACCOUNT_LEN] = "";
 	int id = uid;
 
-	if(uid == GWM_USER_NONE || gwm_usvc_call(1, &id, name, sizeof(name)) != 0 || !name[0])
+	if(uid == GOWITHME_USER_NONE || gowithme_usvc_call(1, &id, name, sizeof(name)) != 0 || !name[0])
 		snprintf(name, sizeof(name), "%08x", (unsigned)uid);
 
 	/* The fallback is cached too: otherwise every call would wait for the
 	 * timeout again, and the name must not change within a run anyway. */
-	if(gwm_user_cached < GWM_USER_CACHE)
+	if(gowithme_user_cached < GOWITHME_USER_CACHE)
 	{
-		gwm_user_cache[gwm_user_cached].uid = uid;
-		snprintf(gwm_user_cache[gwm_user_cached].name, GWM_ACCOUNT_LEN, "%s", name);
-		gwm_user_cached++;
-		gwm_log("user 0x%08x -> account \"%s\"", (unsigned)uid, name);
+		gowithme_user_cache[gowithme_user_cached].uid = uid;
+		snprintf(gowithme_user_cache[gowithme_user_cached].name, GOWITHME_ACCOUNT_LEN, "%s", name);
+		gowithme_user_cached++;
+		gowithme_log("user 0x%08x -> account \"%s\"", (unsigned)uid, name);
 	}
 
 	snprintf(out, size, "%s", name);
 }
 
-#endif /* GWM_USER_H */
+#endif /* GOWITHME_USER_H */

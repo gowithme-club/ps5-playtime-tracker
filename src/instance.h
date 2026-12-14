@@ -12,8 +12,8 @@
  * kernel releases the lock when the process dies, so it never goes stale.
  */
 
-#ifndef GWM_INSTANCE_H
-#define GWM_INSTANCE_H
+#ifndef GOWITHME_INSTANCE_H
+#define GOWITHME_INSTANCE_H
 
 #include <fcntl.h>
 #include <sys/file.h>
@@ -23,47 +23,47 @@
 #include "config.h"
 #include "log.h"
 
-#define GWM_LOCK_FILE GWM_DATA_DIR "/lock"
-#define GWM_STOP_FILE GWM_DATA_DIR "/stop"
+#define GOWITHME_LOCK_FILE GOWITHME_DATA_DIR "/lock"
+#define GOWITHME_STOP_FILE GOWITHME_DATA_DIR "/stop"
 
-#define GWM_TAKEOVER_WAIT_S 30
+#define GOWITHME_TAKEOVER_WAIT_S 30
 
-static int gwm_lock_fd = -1;
+static int gowithme_lock_fd = -1;
 
-static int gwm_instance_acquire(void)
+static int gowithme_instance_acquire(void)
 {
-	gwm_lock_fd = open(GWM_LOCK_FILE, O_CREAT | O_RDWR, 0666);
-	if(gwm_lock_fd < 0) return 0;
+	gowithme_lock_fd = open(GOWITHME_LOCK_FILE, O_CREAT | O_RDWR, 0666);
+	if(gowithme_lock_fd < 0) return 0;
 
-	if(flock(gwm_lock_fd, LOCK_EX | LOCK_NB) == 0)
+	if(flock(gowithme_lock_fd, LOCK_EX | LOCK_NB) == 0)
 	{
-		unlink(GWM_STOP_FILE);
+		unlink(GOWITHME_STOP_FILE);
 		return 1;
 	}
 
-	gwm_log("another copy is running, asking it to exit");
-	int fd = open(GWM_STOP_FILE, O_CREAT | O_WRONLY | O_TRUNC, 0666);
+	gowithme_log("another copy is running, asking it to exit");
+	int fd = open(GOWITHME_STOP_FILE, O_CREAT | O_WRONLY | O_TRUNC, 0666);
 	if(fd >= 0) close(fd);
 
-	for(int i = 0; i < GWM_TAKEOVER_WAIT_S; i++)
+	for(int i = 0; i < GOWITHME_TAKEOVER_WAIT_S; i++)
 	{
 		sleep(1);
-		if(flock(gwm_lock_fd, LOCK_EX | LOCK_NB) == 0)
+		if(flock(gowithme_lock_fd, LOCK_EX | LOCK_NB) == 0)
 		{
-			unlink(GWM_STOP_FILE);
+			unlink(GOWITHME_STOP_FILE);
 			return 1;
 		}
 	}
 
-	unlink(GWM_STOP_FILE);
+	unlink(GOWITHME_STOP_FILE);
 	return 0;
 }
 
 /* Whether a newer copy asked us to step aside. */
-static int gwm_instance_stop_requested(void)
+static int gowithme_instance_stop_requested(void)
 {
 	struct stat st;
-	return stat(GWM_STOP_FILE, &st) == 0;
+	return stat(GOWITHME_STOP_FILE, &st) == 0;
 }
 
-#endif /* GWM_INSTANCE_H */
+#endif /* GOWITHME_INSTANCE_H */

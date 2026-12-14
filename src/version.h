@@ -2,17 +2,17 @@
  * for the artifact name, http.h for X-Client-Version and User-Agent.
  * Bump it with every change in behaviour on the console. */
 
-#ifndef GWM_VERSION_H
-#define GWM_VERSION_H
+#ifndef GOWITHME_VERSION_H
+#define GOWITHME_VERSION_H
 
-#define GWM_VERSION "1.6.0"
+#define GOWITHME_VERSION "1.6.0"
 
 /* The name people see: in Payload Manager (which splits
  * gowithme.club_v<version>.elf into a name and a version), in notifications,
  * in the process list and in the data folder on the console. */
-#define GWM_PRODUCT "gowithme.club"
+#define GOWITHME_PRODUCT "gowithme.club"
 
 /* "gowithme.club v1.0.0", as the payload introduces itself in the log. */
-#define GWM_PRODUCT_VERSION GWM_PRODUCT " v" GWM_VERSION
+#define GOWITHME_PRODUCT_VERSION GOWITHME_PRODUCT " v" GOWITHME_VERSION
 
-#endif /* GWM_VERSION_H */
+#endif /* GOWITHME_VERSION_H */

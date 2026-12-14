@@ -26,8 +26,8 @@
  * Hashing and the firmware's format are pure, covered by a host test.
  */
 
-#ifndef GWM_CONSOLE_H
-#define GWM_CONSOLE_H
+#ifndef GOWITHME_CONSOLE_H
+#define GOWITHME_CONSOLE_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -35,27 +35,27 @@
 
 #include "sha256.h"
 
-#define GWM_OPENPSID_LEN   16
+#define GOWITHME_OPENPSID_LEN   16
 /* 32 hex characters and the terminator. */
-#define GWM_CONSOLE_ID_LEN 33
+#define GOWITHME_CONSOLE_ID_LEN 33
 
 /* The prefix keeps the hash from matching one another service might compute
  * from the same OpenPSID. An all-zero id means the system gave none: then
  * there is no identifier. Returns 1 if out holds one. */
-static int gwm_console_id_hash(const uint8_t psid[GWM_OPENPSID_LEN], char out[GWM_CONSOLE_ID_LEN])
+static int gowithme_console_id_hash(const uint8_t psid[GOWITHME_OPENPSID_LEN], char out[GOWITHME_CONSOLE_ID_LEN])
 {
 	static const char prefix[] = "gowithme.club/ps5-console/v1:";
 	static const char hex[] = "0123456789abcdef";
-	uint8_t in[sizeof(prefix) - 1 + GWM_OPENPSID_LEN], digest[GWM_SHA256_LEN];
+	uint8_t in[sizeof(prefix) - 1 + GOWITHME_OPENPSID_LEN], digest[GOWITHME_SHA256_LEN];
 	int any = 0;
 
 	out[0] = 0;
-	for(int i = 0; i < GWM_OPENPSID_LEN; i++) any |= psid[i];
+	for(int i = 0; i < GOWITHME_OPENPSID_LEN; i++) any |= psid[i];
 	if(!any) return 0;
 
 	memcpy(in, prefix, sizeof(prefix) - 1);
-	memcpy(in + sizeof(prefix) - 1, psid, GWM_OPENPSID_LEN);
-	gwm_sha256(in, sizeof(in), digest);
+	memcpy(in + sizeof(prefix) - 1, psid, GOWITHME_OPENPSID_LEN);
+	gowithme_sha256(in, sizeof(in), digest);
 
 	for(int i = 0; i < 16; i++)
 	{
@@ -67,64 +67,64 @@ static int gwm_console_id_hash(const uint8_t psid[GWM_OPENPSID_LEN], char out[GW
 }
 
 /* "13.40" and the terminator, with room to spare. */
-#define GWM_FIRMWARE_LEN 8
+#define GOWITHME_FIRMWARE_LEN 8
 
 /* The firmware as people name it, from the kernel's version word: binary-
  * coded decimal, the major version in the top byte and the minor in the next
  * (0x13400000 is 13.40, 0x04030000 is 4.03). A word that is not such a
  * version gives no firmware. Returns 1 if out holds one. */
-static int gwm_firmware_format(uint32_t version, char out[GWM_FIRMWARE_LEN])
+static int gowithme_firmware_format(uint32_t version, char out[GOWITHME_FIRMWARE_LEN])
 {
 	unsigned major = (version >> 24) & 0xFF, minor = (version >> 16) & 0xFF;
 
 	out[0] = 0;
 	if(!major || (major >> 4) > 9 || (major & 0xF) > 9 || (minor >> 4) > 9 || (minor & 0xF) > 9) return 0;
-	snprintf(out, GWM_FIRMWARE_LEN, "%x.%02x", major, minor);
+	snprintf(out, GOWITHME_FIRMWARE_LEN, "%x.%02x", major, minor);
 	return 1;
 }
 
-#ifndef GWM_HOST_TEST
+#ifndef GOWITHME_HOST_TEST
 
 #include <ps5/kernel.h>
 
 #include "log.h"
 
-#define GWM_SYSTEM_PARAM_NAME 6
+#define GOWITHME_SYSTEM_PARAM_NAME 6
 
 int sceSystemServiceParamGetString(int id, char *buf, size_t size);
 
-#define GWM_CONSOLE_NAME_MAX 128
+#define GOWITHME_CONSOLE_NAME_MAX 128
 
-static char gwm_console_name_cache[GWM_CONSOLE_NAME_MAX];
+static char gowithme_console_name_cache[GOWITHME_CONSOLE_NAME_MAX];
 
-static const char *gwm_console_name(void)
+static const char *gowithme_console_name(void)
 {
 	static int attempts = 0;
 
-	if(gwm_console_name_cache[0] || attempts >= 30) return gwm_console_name_cache;
+	if(gowithme_console_name_cache[0] || attempts >= 30) return gowithme_console_name_cache;
 
-	char name[sizeof(gwm_console_name_cache)] = "";
-	int rc = sceSystemServiceParamGetString(GWM_SYSTEM_PARAM_NAME, name, sizeof(name));
+	char name[sizeof(gowithme_console_name_cache)] = "";
+	int rc = sceSystemServiceParamGetString(GOWITHME_SYSTEM_PARAM_NAME, name, sizeof(name));
 	attempts++;
 
 	if(rc == 0 && name[0])
 	{
-		snprintf(gwm_console_name_cache, sizeof(gwm_console_name_cache), "%s", name);
-		gwm_log("console name: %s (attempt %d)", gwm_console_name_cache, attempts);
+		snprintf(gowithme_console_name_cache, sizeof(gowithme_console_name_cache), "%s", name);
+		gowithme_log("console name: %s (attempt %d)", gowithme_console_name_cache, attempts);
 	}
 	else if(attempts == 1 || attempts == 30)
 	{
-		gwm_log("console name unavailable (0x%08x, attempt %d)", rc, attempts);
+		gowithme_log("console name unavailable (0x%08x, attempt %d)", rc, attempts);
 	}
-	return gwm_console_name_cache;
+	return gowithme_console_name_cache;
 }
 
 int sceKernelGetOpenPsId(uint8_t *psid);
 
 /* An empty string if the system gives no id; asked once per run. */
-static const char *gwm_console_id(void)
+static const char *gowithme_console_id(void)
 {
-	static char id[GWM_CONSOLE_ID_LEN];
+	static char id[GOWITHME_CONSOLE_ID_LEN];
 	static int asked = 0;
 
 	if(asked) return id;
@@ -134,26 +134,26 @@ static const char *gwm_console_id(void)
 	uint8_t psid[64] = { 0 };
 	int rc = sceKernelGetOpenPsId(psid);
 
-	if(rc == 0 && gwm_console_id_hash(psid, id)) gwm_log("console id: %s", id);
-	else gwm_log("console id unavailable (0x%08x)", rc);
+	if(rc == 0 && gowithme_console_id_hash(psid, id)) gowithme_log("console id: %s", id);
+	else gowithme_log("console id unavailable (0x%08x)", rc);
 	return id;
 }
 
 /* An empty string if the version is not one; read once per run. */
-static const char *gwm_console_firmware(void)
+static const char *gowithme_console_firmware(void)
 {
-	static char firmware[GWM_FIRMWARE_LEN];
+	static char firmware[GOWITHME_FIRMWARE_LEN];
 	static int asked = 0;
 
 	if(asked) return firmware;
 	asked = 1;
 
 	uint32_t version = kernel_get_fw_version();
-	if(gwm_firmware_format(version, firmware)) gwm_log("firmware: %s", firmware);
-	else gwm_log("firmware unknown (0x%08x)", version);
+	if(gowithme_firmware_format(version, firmware)) gowithme_log("firmware: %s", firmware);
+	else gowithme_log("firmware unknown (0x%08x)", version);
 	return firmware;
 }
 
-#endif /* GWM_HOST_TEST */
+#endif /* GOWITHME_HOST_TEST */
 
-#endif /* GWM_CONSOLE_H */
+#endif /* GOWITHME_CONSOLE_H */

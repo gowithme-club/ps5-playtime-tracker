@@ -12,11 +12,11 @@
  * several times a second, so copying it every poll is out. It is opened in
  * place, read-only, through the unix-none VFS, again without locks, and
  * SQLite reads only the pages a query needs. The caller checks such a read:
- * the file's stamp (gwm_db_stamp) must match before and after.
+ * the file's stamp (gowithme_db_stamp) must match before and after.
  */
 
-#ifndef GWM_DB_H
-#define GWM_DB_H
+#ifndef GOWITHME_DB_H
+#define GOWITHME_DB_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -25,11 +25,11 @@
 
 #include "sqlite3.h"
 
-#define GWM_DB_MAX_BYTES (16 * 1024 * 1024)
+#define GOWITHME_DB_MAX_BYTES (16 * 1024 * 1024)
 
 /* Whether a write is in progress: in rollback journal mode SQLite keeps a
  * -journal file next to the database until the transaction ends. */
-static int gwm_db_busy(const char *path)
+static int gowithme_db_busy(const char *path)
 {
 	char journal[256];
 	struct stat st;
@@ -38,13 +38,13 @@ static int gwm_db_busy(const char *path)
 	return stat(journal, &st) == 0 && st.st_size > 0;
 }
 
-static sqlite3 *gwm_db_open_copy(const char *path)
+static sqlite3 *gowithme_db_open_copy(const char *path)
 {
 	struct stat st;
 	sqlite3 *db = NULL;
 
-	if(stat(path, &st) != 0 || st.st_size <= 0 || st.st_size > GWM_DB_MAX_BYTES) return NULL;
-	if(gwm_db_busy(path)) return NULL;
+	if(stat(path, &st) != 0 || st.st_size <= 0 || st.st_size > GOWITHME_DB_MAX_BYTES) return NULL;
+	if(gowithme_db_busy(path)) return NULL;
 
 	FILE *f = fopen(path, "rb");
 	if(!f) return NULL;
@@ -82,14 +82,14 @@ typedef struct
 	uint32_t counter;
 	off_t    size;
 	time_t   mtime;
-} gwm_db_stamp_t;
+} gowithme_db_stamp_t;
 
-static int gwm_db_stamp(const char *path, gwm_db_stamp_t *s)
+static int gowithme_db_stamp(const char *path, gowithme_db_stamp_t *s)
 {
 	struct stat st;
 	unsigned char h[28];
 
-	if(gwm_db_busy(path) || stat(path, &st) != 0) return 0;
+	if(gowithme_db_busy(path) || stat(path, &st) != 0) return 0;
 
 	FILE *f = fopen(path, "rb");
 	if(!f) return 0;
@@ -103,14 +103,14 @@ static int gwm_db_stamp(const char *path, gwm_db_stamp_t *s)
 	return 1;
 }
 
-static int gwm_db_stamp_same(const gwm_db_stamp_t *a, const gwm_db_stamp_t *b)
+static int gowithme_db_stamp_same(const gowithme_db_stamp_t *a, const gowithme_db_stamp_t *b)
 {
 	return a->counter == b->counter && a->size == b->size && a->mtime == b->mtime;
 }
 
 /* A database in place, read-only and without locks. The page cache is small:
  * journal queries touch hundreds of one-kilobyte pages. */
-static sqlite3 *gwm_db_open_inplace(const char *path)
+static sqlite3 *gowithme_db_open_inplace(const char *path)
 {
 	sqlite3 *db = NULL;
 
@@ -124,4 +124,4 @@ static sqlite3 *gwm_db_open_inplace(const char *path)
 	return db;
 }
 
-#endif /* GWM_DB_H */
+#endif /* GOWITHME_DB_H */

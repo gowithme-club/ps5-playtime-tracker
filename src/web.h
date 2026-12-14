@@ -1,4 +1,4 @@
-/* The page the tile opens: http://127.0.0.1:GWM_WEB_PORT/ (tile.h).
+/* The page the tile opens: http://127.0.0.1:GOWITHME_WEB_PORT/ (tile.h).
  *
  * For someone who has only the television in front of them: not linked yet,
  * it shows the code and a QR code for gowithme.club/ps5?code=..., so a phone
@@ -25,7 +25,7 @@
  *
  * Until the console is linked, the page opens on a welcome screen that says
  * what the service does, once: its button sends /welcome, and the main loop
- * keeps the answer in GWM_WELCOME_FILE across runs.
+ * keeps the answer in GOWITHME_WELCOME_FILE across runs.
  *
  * The server listens on 127.0.0.1 only: the page is for the console's own
  * browser and nothing is exposed to the network. /state carries the pairing
@@ -34,10 +34,10 @@
  * 127.0.0.1 or localhost.
  *
  * It runs in its own thread with one connection at a time. The main loop
- * publishes a copy of what the page shows (gwm_web_publish) and reads the
- * page's requests (gwm_web_pair_wanted, gwm_web_welcome_read,
- * gwm_web_popups_wanted, gwm_web_autoload_wanted, gwm_web_report_wanted) and whether it is open (gwm_web_opened,
- * gwm_web_open: the page asks for /state every 3 s); the thread copies that
+ * publishes a copy of what the page shows (gowithme_web_publish) and reads the
+ * page's requests (gowithme_web_pair_wanted, gowithme_web_welcome_read,
+ * gowithme_web_popups_wanted, gowithme_web_autoload_wanted, gowithme_web_report_wanted) and whether it is open (gowithme_web_opened,
+ * gowithme_web_open: the page asks for /state every 3 s); the thread copies that
  * view under a lock and builds the JSON from the copy, so the loop stays the
  * single owner of everything else, the config included. A switch the loop
  * has not written yet already shows in the view, so the page never sees it
@@ -47,8 +47,8 @@
  * covered by a host test.
  */
 
-#ifndef GWM_WEB_H
-#define GWM_WEB_H
+#ifndef GOWITHME_WEB_H
+#define GOWITHME_WEB_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -61,29 +61,29 @@
 #include "record.h"
 #include "version.h"
 
-#define GWM_WEB_STATE_MAX 8192
-#define GWM_WEB_REQ_MAX 2048
+#define GOWITHME_WEB_STATE_MAX 8192
+#define GOWITHME_WEB_REQ_MAX 2048
 /* Up to version 10 at medium correction: 213 bytes, a profile address with
  * room to spare. */
-#define GWM_WEB_QR_MAX_VERSION 10
-#define GWM_WEB_RECENT_MAX 3
+#define GOWITHME_WEB_QR_MAX_VERSION 10
+#define GOWITHME_WEB_RECENT_MAX 3
 
 /* Where to write to us, as the Help screen's QR codes: the site's support
  * contacts and this repository. */
-#define GWM_WEB_TELEGRAM "https://t.me/gowithme_club_support"
-#define GWM_WEB_DISCORD  "https://discord.gg/Zyn8TFWPEv"
-#define GWM_WEB_GITHUB   "https://github.com/gowithme-club/ps5-playtime-tracker"
+#define GOWITHME_WEB_TELEGRAM "https://t.me/gowithme_club_support"
+#define GOWITHME_WEB_DISCORD  "https://discord.gg/Zyn8TFWPEv"
+#define GOWITHME_WEB_GITHUB   "https://github.com/gowithme-club/ps5-playtime-tracker"
 
 /* What the QR code opens: the pairing page with the code filled in. The site
  * fills it in but never sends it by itself. */
-#define GWM_WEB_QR_PREFIX "https://gowithme.club/ps5?code="
+#define GOWITHME_WEB_QR_PREFIX "https://gowithme.club/ps5?code="
 
 /* Present once the welcome screen was read. */
-#define GWM_WELCOME_FILE GWM_DATA_DIR "/welcome.txt"
+#define GOWITHME_WELCOME_FILE GOWITHME_DATA_DIR "/welcome.txt"
 
 /* Method, path, query and Host from a request head. Returns 1 once the head
  * is complete (an empty line), 0 if more is needed or it is malformed. */
-static int gwm_web_parse(const char *req, size_t len, char *method, size_t msize,
+static int gowithme_web_parse(const char *req, size_t len, char *method, size_t msize,
                          char *path, size_t psize, char *query, size_t qsize,
                          char *host, size_t hsize)
 {
@@ -127,7 +127,7 @@ static int gwm_web_parse(const char *req, size_t len, char *method, size_t msize
 
 /* The console's own browser asks for 127.0.0.1 or localhost, with or without
  * the port; anything else is a name someone else chose. */
-static int gwm_web_host_ok(const char *host)
+static int gowithme_web_host_ok(const char *host)
 {
 	static const char *names[] = { "127.0.0.1", "localhost" };
 
@@ -140,7 +140,7 @@ static int gwm_web_host_ok(const char *host)
 }
 
 /* on=1 or on=0 in the query: 1 or 0, -1 for anything else. */
-static int gwm_web_on(const char *query)
+static int gowithme_web_on(const char *query)
 {
 	for(const char *p = query; p && *p; p = strchr(p, '&') ? strchr(p, '&') + 1 : NULL)
 		if(!strncmp(p, "on=", 3) && (p[3] == '0' || p[3] == '1') && (p[4] == 0 || p[4] == '&')) return p[3] - '0';
@@ -161,9 +161,9 @@ typedef struct
 	/* The last sessions the site received, newest first (recent.h). */
 	struct
 	{
-		char    name[GWM_TITLE_LEN];
+		char    name[GOWITHME_TITLE_LEN];
 		int64_t seconds, ago;
-	} recent[GWM_WEB_RECENT_MAX];
+	} recent[GOWITHME_WEB_RECENT_MAX];
 	int     recent_count;
 	int     history;        /* percent of the play history read so far, -1 when all of it is */
 	int     welcome;        /* open on the welcome screen */
@@ -176,135 +176,135 @@ typedef struct
 	 * "sending", "sent" with the code to quote, "failed". */
 	char    report[8];
 	char    report_code[12];
-} gwm_web_view_t;
+} gowithme_web_view_t;
 
 /* The QR code for text as rows of 0 and 1, the way the page draws it. */
-static char *gwm_web_qr(char *p, const char *end, const char *text)
+static char *gowithme_web_qr(char *p, const char *end, const char *text)
 {
-	uint8_t qr[qrcodegen_BUFFER_LEN_FOR_VERSION(GWM_WEB_QR_MAX_VERSION)];
-	uint8_t tmp[qrcodegen_BUFFER_LEN_FOR_VERSION(GWM_WEB_QR_MAX_VERSION)];
+	uint8_t qr[qrcodegen_BUFFER_LEN_FOR_VERSION(GOWITHME_WEB_QR_MAX_VERSION)];
+	uint8_t tmp[qrcodegen_BUFFER_LEN_FOR_VERSION(GOWITHME_WEB_QR_MAX_VERSION)];
 
-	if(!qrcodegen_encodeText(text, tmp, qr, qrcodegen_Ecc_MEDIUM, 1, GWM_WEB_QR_MAX_VERSION, qrcodegen_Mask_AUTO, 1))
-		return gwm_lit(p, end, "[]");
+	if(!qrcodegen_encodeText(text, tmp, qr, qrcodegen_Ecc_MEDIUM, 1, GOWITHME_WEB_QR_MAX_VERSION, qrcodegen_Mask_AUTO, 1))
+		return gowithme_lit(p, end, "[]");
 
 	int size = qrcodegen_getSize(qr);
-	p = gwm_lit(p, end, "[");
+	p = gowithme_lit(p, end, "[");
 	for(int y = 0; y < size; y++)
 	{
-		p = gwm_lit(p, end, y ? ",\"" : "\"");
+		p = gowithme_lit(p, end, y ? ",\"" : "\"");
 		for(int x = 0; x < size && p < end - 1; x++) *p++ = qrcodegen_getModule(qr, x, y) ? '1' : '0';
 		*p = 0;
-		p = gwm_lit(p, end, "\"");
+		p = gowithme_lit(p, end, "\"");
 	}
-	return gwm_lit(p, end, "]");
+	return gowithme_lit(p, end, "]");
 }
 
-static size_t gwm_web_state_json(char *out, size_t size, const gwm_web_view_t *v)
+static size_t gowithme_web_state_json(char *out, size_t size, const gowithme_web_view_t *v)
 {
 	char *p = out, *end = out + size, text[320];
 
-	p = gwm_lit(p, end, "{");
-	p = gwm_json_kv(p, end, "version", GWM_VERSION);
-	p = gwm_lit(p, end, ",");
-	p = gwm_json_kv(p, end, "state", v->state);
+	p = gowithme_lit(p, end, "{");
+	p = gowithme_json_kv(p, end, "version", GOWITHME_VERSION);
+	p = gowithme_lit(p, end, ",");
+	p = gowithme_json_kv(p, end, "state", v->state);
 	if(v->profile[0])
 	{
-		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "profile", v->profile);
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "profile", v->profile);
 	}
 	if(v->code[0])
 	{
-		snprintf(text, sizeof(text), GWM_WEB_QR_PREFIX "%s", v->code);
-		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "code", v->code);
-		p = gwm_lit(p, end, ",\"qr\":");
-		p = gwm_web_qr(p, end, text);
+		snprintf(text, sizeof(text), GOWITHME_WEB_QR_PREFIX "%s", v->code);
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "code", v->code);
+		p = gowithme_lit(p, end, ",\"qr\":");
+		p = gowithme_web_qr(p, end, text);
 		if(v->code_left >= 0)
 		{
-			p = gwm_lit(p, end, ",\"codeLeft\":");
-			p = gwm_i64(p, end, v->code_left);
+			p = gowithme_lit(p, end, ",\"codeLeft\":");
+			p = gowithme_i64(p, end, v->code_left);
 		}
 	}
-	p = gwm_lit(p, end, ",\"syncAgo\":");
-	p = gwm_i64(p, end, v->sync_ago);
-	p = gwm_lit(p, end, ",\"queued\":");
-	p = gwm_i64(p, end, v->queued);
+	p = gowithme_lit(p, end, ",\"syncAgo\":");
+	p = gowithme_i64(p, end, v->sync_ago);
+	p = gowithme_lit(p, end, ",\"queued\":");
+	p = gowithme_i64(p, end, v->queued);
 	if(v->profile_url[0])
 	{
-		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "profileUrl", v->profile_url);
-		p = gwm_lit(p, end, ",\"profileQr\":");
-		p = gwm_web_qr(p, end, v->profile_url);
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "profileUrl", v->profile_url);
+		p = gowithme_lit(p, end, ",\"profileQr\":");
+		p = gowithme_web_qr(p, end, v->profile_url);
 	}
 	if(v->rec_seconds >= 0)
 	{
-		p = gwm_lit(p, end, ",\"recorded\":{\"seconds\":");
-		p = gwm_i64(p, end, v->rec_seconds);
-		p = gwm_lit(p, end, ",\"games\":");
-		p = gwm_i64(p, end, v->rec_games);
-		p = gwm_lit(p, end, ",\"trophies\":");
-		p = gwm_i64(p, end, v->rec_trophies);
-		p = gwm_lit(p, end, "}");
+		p = gowithme_lit(p, end, ",\"recorded\":{\"seconds\":");
+		p = gowithme_i64(p, end, v->rec_seconds);
+		p = gowithme_lit(p, end, ",\"games\":");
+		p = gowithme_i64(p, end, v->rec_games);
+		p = gowithme_lit(p, end, ",\"trophies\":");
+		p = gowithme_i64(p, end, v->rec_trophies);
+		p = gowithme_lit(p, end, "}");
 	}
 	if(v->recent_count > 0)
 	{
-		p = gwm_lit(p, end, ",\"recent\":[");
-		for(int i = 0; i < v->recent_count && i < GWM_WEB_RECENT_MAX; i++)
+		p = gowithme_lit(p, end, ",\"recent\":[");
+		for(int i = 0; i < v->recent_count && i < GOWITHME_WEB_RECENT_MAX; i++)
 		{
-			p = gwm_lit(p, end, i ? ",{" : "{");
-			p = gwm_json_kv(p, end, "name", v->recent[i].name);
-			p = gwm_lit(p, end, ",\"seconds\":");
-			p = gwm_i64(p, end, v->recent[i].seconds);
-			p = gwm_lit(p, end, ",\"ago\":");
-			p = gwm_i64(p, end, v->recent[i].ago);
-			p = gwm_lit(p, end, "}");
+			p = gowithme_lit(p, end, i ? ",{" : "{");
+			p = gowithme_json_kv(p, end, "name", v->recent[i].name);
+			p = gowithme_lit(p, end, ",\"seconds\":");
+			p = gowithme_i64(p, end, v->recent[i].seconds);
+			p = gowithme_lit(p, end, ",\"ago\":");
+			p = gowithme_i64(p, end, v->recent[i].ago);
+			p = gowithme_lit(p, end, "}");
 		}
-		p = gwm_lit(p, end, "]");
+		p = gowithme_lit(p, end, "]");
 	}
 	if(v->history >= 0)
 	{
-		p = gwm_lit(p, end, ",\"history\":");
-		p = gwm_i64(p, end, v->history);
+		p = gowithme_lit(p, end, ",\"history\":");
+		p = gowithme_i64(p, end, v->history);
 	}
-	if(v->welcome) p = gwm_lit(p, end, ",\"welcome\":true");
+	if(v->welcome) p = gowithme_lit(p, end, ",\"welcome\":true");
 	if(v->latest[0])
 	{
-		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "latest", v->latest);
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "latest", v->latest);
 	}
-	p = gwm_lit(p, end, v->popups ? ",\"popups\":true" : ",\"popups\":false");
-	if(v->autoload_known) p = gwm_lit(p, end, v->autoload ? ",\"autoload\":true" : ",\"autoload\":false");
+	p = gowithme_lit(p, end, v->popups ? ",\"popups\":true" : ",\"popups\":false");
+	if(v->autoload_known) p = gowithme_lit(p, end, v->autoload ? ",\"autoload\":true" : ",\"autoload\":false");
 	if(v->report[0])
 	{
-		p = gwm_lit(p, end, ",\"report\":{");
-		p = gwm_json_kv(p, end, "state", v->report);
+		p = gowithme_lit(p, end, ",\"report\":{");
+		p = gowithme_json_kv(p, end, "state", v->report);
 		if(v->report_code[0])
 		{
-			p = gwm_lit(p, end, ",");
-			p = gwm_json_kv(p, end, "code", v->report_code);
+			p = gowithme_lit(p, end, ",");
+			p = gowithme_json_kv(p, end, "code", v->report_code);
 		}
-		p = gwm_lit(p, end, "}");
+		p = gowithme_lit(p, end, "}");
 	}
-	p = gwm_lit(p, end, "}");
+	p = gowithme_lit(p, end, "}");
 	return (size_t)(p - out) < size - 1 ? (size_t)(p - out) : 0;
 }
 
 /* The Help screen's QR codes: they never change, so the page asks once. */
-static size_t gwm_web_help_json(char *out, size_t size)
+static size_t gowithme_web_help_json(char *out, size_t size)
 {
 	char *p = out, *end = out + size;
 
-	p = gwm_lit(p, end, "{\"telegram\":");
-	p = gwm_web_qr(p, end, GWM_WEB_TELEGRAM);
-	p = gwm_lit(p, end, ",\"discord\":");
-	p = gwm_web_qr(p, end, GWM_WEB_DISCORD);
-	p = gwm_lit(p, end, ",\"github\":");
-	p = gwm_web_qr(p, end, GWM_WEB_GITHUB);
-	p = gwm_lit(p, end, "}");
+	p = gowithme_lit(p, end, "{\"telegram\":");
+	p = gowithme_web_qr(p, end, GOWITHME_WEB_TELEGRAM);
+	p = gowithme_lit(p, end, ",\"discord\":");
+	p = gowithme_web_qr(p, end, GOWITHME_WEB_DISCORD);
+	p = gowithme_lit(p, end, ",\"github\":");
+	p = gowithme_web_qr(p, end, GOWITHME_WEB_GITHUB);
+	p = gowithme_lit(p, end, "}");
 	return (size_t)(p - out) < size - 1 ? (size_t)(p - out) : 0;
 }
 
-#ifndef GWM_HOST_TEST
+#ifndef GOWITHME_HOST_TEST
 
 #include <netinet/in.h>
 #include <pthread.h>
@@ -316,86 +316,86 @@ static size_t gwm_web_help_json(char *out, size_t size)
 #include "clock.h"
 #include "log.h"
 
-static pthread_mutex_t gwm_web_lock = PTHREAD_MUTEX_INITIALIZER;
-static gwm_web_view_t gwm_web_view = { .state = "connecting", .code_left = -1, .sync_ago = -1, .rec_seconds = -1,
+static pthread_mutex_t gowithme_web_lock = PTHREAD_MUTEX_INITIALIZER;
+static gowithme_web_view_t gowithme_web_view = { .state = "connecting", .code_left = -1, .sync_ago = -1, .rec_seconds = -1,
                                        .rec_games = -1, .rec_trophies = -1, .history = -1, .popups = 1 };
-static int gwm_web_pair_flag = 0;
-static int gwm_web_welcome_flag = 0;
+static int gowithme_web_pair_flag = 0;
+static int gowithme_web_welcome_flag = 0;
 /* The switch's last press, 1 or 0, until the loop takes it; -1 none. */
-static int gwm_web_popups_req = -1;
-static int gwm_web_autoload_req = -1;
-static int gwm_web_opened_flag = 0;
+static int gowithme_web_popups_req = -1;
+static int gowithme_web_autoload_req = -1;
+static int gowithme_web_opened_flag = 0;
 /* The report: asked for, and how it went. The loop's view does not carry
  * it, so a refresh never wipes it. */
-static int gwm_web_report_flag = 0;
-static char gwm_web_report_state[8] = "";
-static char gwm_web_report_code[12] = "";
+static int gowithme_web_report_flag = 0;
+static char gowithme_web_report_state[8] = "";
+static char gowithme_web_report_code[12] = "";
 /* Raw time of the page's last /state request. */
-static int64_t gwm_web_seen_at = 0;
+static int64_t gowithme_web_seen_at = 0;
 
 /* 1 once each time the page is opened. */
-static int gwm_web_opened(void)
+static int gowithme_web_opened(void)
 {
-	return __atomic_exchange_n(&gwm_web_opened_flag, 0, __ATOMIC_ACQ_REL);
+	return __atomic_exchange_n(&gowithme_web_opened_flag, 0, __ATOMIC_ACQ_REL);
 }
 
 /* The page is on screen: it asked for /state within the last few seconds. */
-static int gwm_web_open(void)
+static int gowithme_web_open(void)
 {
-	return gwm_now_raw() - __atomic_load_n(&gwm_web_seen_at, __ATOMIC_ACQUIRE) < 10;
+	return gowithme_now_raw() - __atomic_load_n(&gowithme_web_seen_at, __ATOMIC_ACQUIRE) < 10;
 }
 
-static void gwm_web_publish(const gwm_web_view_t *v)
+static void gowithme_web_publish(const gowithme_web_view_t *v)
 {
-	pthread_mutex_lock(&gwm_web_lock);
-	gwm_web_view = *v;
-	int want = __atomic_load_n(&gwm_web_popups_req, __ATOMIC_ACQUIRE);
-	if(want >= 0) gwm_web_view.popups = want;
-	want = __atomic_load_n(&gwm_web_autoload_req, __ATOMIC_ACQUIRE);
-	if(want >= 0) gwm_web_view.autoload = want;
-	pthread_mutex_unlock(&gwm_web_lock);
+	pthread_mutex_lock(&gowithme_web_lock);
+	gowithme_web_view = *v;
+	int want = __atomic_load_n(&gowithme_web_popups_req, __ATOMIC_ACQUIRE);
+	if(want >= 0) gowithme_web_view.popups = want;
+	want = __atomic_load_n(&gowithme_web_autoload_req, __ATOMIC_ACQUIRE);
+	if(want >= 0) gowithme_web_view.autoload = want;
+	pthread_mutex_unlock(&gowithme_web_lock);
 }
 
 /* 1 once per press of the page's button. */
-static int gwm_web_pair_wanted(void)
+static int gowithme_web_pair_wanted(void)
 {
-	return __atomic_exchange_n(&gwm_web_pair_flag, 0, __ATOMIC_ACQ_REL);
+	return __atomic_exchange_n(&gowithme_web_pair_flag, 0, __ATOMIC_ACQ_REL);
 }
 
 /* The switch's new position, 1 or 0, once per press; -1 if not pressed. */
-static int gwm_web_popups_wanted(void)
+static int gowithme_web_popups_wanted(void)
 {
-	return __atomic_exchange_n(&gwm_web_popups_req, -1, __ATOMIC_ACQ_REL);
+	return __atomic_exchange_n(&gowithme_web_popups_req, -1, __ATOMIC_ACQ_REL);
 }
 
 /* The same for the autoload switch. */
-static int gwm_web_autoload_wanted(void)
+static int gowithme_web_autoload_wanted(void)
 {
-	return __atomic_exchange_n(&gwm_web_autoload_req, -1, __ATOMIC_ACQ_REL);
+	return __atomic_exchange_n(&gowithme_web_autoload_req, -1, __ATOMIC_ACQ_REL);
 }
 
 /* 1 once per press of "Send a report". */
-static int gwm_web_report_wanted(void)
+static int gowithme_web_report_wanted(void)
 {
-	return __atomic_exchange_n(&gwm_web_report_flag, 0, __ATOMIC_ACQ_REL);
+	return __atomic_exchange_n(&gowithme_web_report_flag, 0, __ATOMIC_ACQ_REL);
 }
 
 /* How the report went: its code, or NULL if it was not taken. */
-static void gwm_web_report_done(const char *code)
+static void gowithme_web_report_done(const char *code)
 {
-	pthread_mutex_lock(&gwm_web_lock);
-	snprintf(gwm_web_report_state, sizeof(gwm_web_report_state), "%s", code ? "sent" : "failed");
-	snprintf(gwm_web_report_code, sizeof(gwm_web_report_code), "%s", code ? code : "");
-	pthread_mutex_unlock(&gwm_web_lock);
+	pthread_mutex_lock(&gowithme_web_lock);
+	snprintf(gowithme_web_report_state, sizeof(gowithme_web_report_state), "%s", code ? "sent" : "failed");
+	snprintf(gowithme_web_report_code, sizeof(gowithme_web_report_code), "%s", code ? code : "");
+	pthread_mutex_unlock(&gowithme_web_lock);
 }
 
 /* 1 once the welcome screen's button was pressed. */
-static int gwm_web_welcome_read(void)
+static int gowithme_web_welcome_read(void)
 {
-	return __atomic_exchange_n(&gwm_web_welcome_flag, 0, __ATOMIC_ACQ_REL);
+	return __atomic_exchange_n(&gowithme_web_welcome_flag, 0, __ATOMIC_ACQ_REL);
 }
 
-static void gwm_web_send(int s, const char *status, const char *type, const void *body, size_t len)
+static void gowithme_web_send(int s, const char *status, const char *type, const void *body, size_t len)
 {
 	char head[256];
 	int n = snprintf(head, sizeof(head),
@@ -413,9 +413,9 @@ static void gwm_web_send(int s, const char *status, const char *type, const void
 	}
 }
 
-static void gwm_web_serve(int s)
+static void gowithme_web_serve(int s)
 {
-	char req[GWM_WEB_REQ_MAX], method[8], path[64], query[64], host[64];
+	char req[GOWITHME_WEB_REQ_MAX], method[8], path[64], query[64], host[64];
 	size_t got = 0;
 
 	while(got < sizeof(req) - 1)
@@ -424,113 +424,113 @@ static void gwm_web_serve(int s)
 		if(r <= 0) return;
 		got += (size_t)r;
 		req[got] = 0;
-		if(gwm_web_parse(req, got, method, sizeof(method), path, sizeof(path), query, sizeof(query), host, sizeof(host))) break;
+		if(gowithme_web_parse(req, got, method, sizeof(method), path, sizeof(path), query, sizeof(query), host, sizeof(host))) break;
 	}
 	if(!path[0]) return;
 
-	if(!gwm_web_host_ok(host))
+	if(!gowithme_web_host_ok(host))
 	{
-		gwm_log("page: refused a request for host \"%s\"", host);
-		gwm_web_send(s, "403 Forbidden", "text/plain", "", 0);
+		gowithme_log("page: refused a request for host \"%s\"", host);
+		gowithme_web_send(s, "403 Forbidden", "text/plain", "", 0);
 		return;
 	}
 
 	if(!strcmp(method, "GET") && !strcmp(path, "/"))
 	{
-		gwm_web_send(s, "200 OK", "text/html; charset=utf-8", gwm_page_html, (size_t)(gwm_page_html_end - gwm_page_html));
+		gowithme_web_send(s, "200 OK", "text/html; charset=utf-8", gowithme_page_html, (size_t)(gowithme_page_html_end - gowithme_page_html));
 	}
 	else if(!strcmp(method, "GET") && !strcmp(path, "/icon.png"))
 	{
-		gwm_web_send(s, "200 OK", "image/png", gwm_icon_png, (size_t)(gwm_icon_png_end - gwm_icon_png));
+		gowithme_web_send(s, "200 OK", "image/png", gowithme_icon_png, (size_t)(gowithme_icon_png_end - gowithme_icon_png));
 	}
 	else if(!strcmp(method, "GET") && !strcmp(path, "/state"))
 	{
-		static char json[GWM_WEB_STATE_MAX];
-		gwm_web_view_t v;
+		static char json[GOWITHME_WEB_STATE_MAX];
+		gowithme_web_view_t v;
 
 		/* The page's first request names its language and window size. */
 		if(strstr(query, "first=1"))
 		{
-			gwm_log("page: shown (%s)", query);
-			__atomic_store_n(&gwm_web_opened_flag, 1, __ATOMIC_RELEASE);
+			gowithme_log("page: shown (%s)", query);
+			__atomic_store_n(&gowithme_web_opened_flag, 1, __ATOMIC_RELEASE);
 		}
-		__atomic_store_n(&gwm_web_seen_at, gwm_now_raw(), __ATOMIC_RELEASE);
+		__atomic_store_n(&gowithme_web_seen_at, gowithme_now_raw(), __ATOMIC_RELEASE);
 
-		pthread_mutex_lock(&gwm_web_lock);
-		v = gwm_web_view;
+		pthread_mutex_lock(&gowithme_web_lock);
+		v = gowithme_web_view;
 		/* A page opened anew starts without the last report's outcome. */
-		if(strstr(query, "first=1") && strcmp(gwm_web_report_state, "sending"))
-			gwm_web_report_state[0] = gwm_web_report_code[0] = 0;
-		snprintf(v.report, sizeof(v.report), "%s", gwm_web_report_state);
-		snprintf(v.report_code, sizeof(v.report_code), "%s", gwm_web_report_code);
-		pthread_mutex_unlock(&gwm_web_lock);
+		if(strstr(query, "first=1") && strcmp(gowithme_web_report_state, "sending"))
+			gowithme_web_report_state[0] = gowithme_web_report_code[0] = 0;
+		snprintf(v.report, sizeof(v.report), "%s", gowithme_web_report_state);
+		snprintf(v.report_code, sizeof(v.report_code), "%s", gowithme_web_report_code);
+		pthread_mutex_unlock(&gowithme_web_lock);
 
-		size_t n = gwm_web_state_json(json, sizeof(json), &v);
-		if(n) gwm_web_send(s, "200 OK", "application/json", json, n);
-		else  gwm_web_send(s, "500 Internal Server Error", "text/plain", "", 0);
+		size_t n = gowithme_web_state_json(json, sizeof(json), &v);
+		if(n) gowithme_web_send(s, "200 OK", "application/json", json, n);
+		else  gowithme_web_send(s, "500 Internal Server Error", "text/plain", "", 0);
 	}
 	else if(!strcmp(method, "GET") && !strcmp(path, "/help"))
 	{
-		static char json[GWM_WEB_STATE_MAX];
-		size_t n = gwm_web_help_json(json, sizeof(json));
+		static char json[GOWITHME_WEB_STATE_MAX];
+		size_t n = gowithme_web_help_json(json, sizeof(json));
 
-		if(n) gwm_web_send(s, "200 OK", "application/json", json, n);
-		else  gwm_web_send(s, "500 Internal Server Error", "text/plain", "", 0);
+		if(n) gowithme_web_send(s, "200 OK", "application/json", json, n);
+		else  gowithme_web_send(s, "500 Internal Server Error", "text/plain", "", 0);
 	}
 	else if(!strcmp(method, "POST") && !strcmp(path, "/pair"))
 	{
-		__atomic_store_n(&gwm_web_pair_flag, 1, __ATOMIC_RELEASE);
-		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
+		__atomic_store_n(&gowithme_web_pair_flag, 1, __ATOMIC_RELEASE);
+		gowithme_web_send(s, "202 Accepted", "application/json", "{}", 2);
 	}
 	else if(!strcmp(method, "POST") && !strcmp(path, "/report"))
 	{
-		pthread_mutex_lock(&gwm_web_lock);
-		if(strcmp(gwm_web_report_state, "sending"))
+		pthread_mutex_lock(&gowithme_web_lock);
+		if(strcmp(gowithme_web_report_state, "sending"))
 		{
-			snprintf(gwm_web_report_state, sizeof(gwm_web_report_state), "sending");
-			gwm_web_report_code[0] = 0;
-			__atomic_store_n(&gwm_web_report_flag, 1, __ATOMIC_RELEASE);
+			snprintf(gowithme_web_report_state, sizeof(gowithme_web_report_state), "sending");
+			gowithme_web_report_code[0] = 0;
+			__atomic_store_n(&gowithme_web_report_flag, 1, __ATOMIC_RELEASE);
 		}
-		pthread_mutex_unlock(&gwm_web_lock);
-		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
+		pthread_mutex_unlock(&gowithme_web_lock);
+		gowithme_web_send(s, "202 Accepted", "application/json", "{}", 2);
 	}
 	else if(!strcmp(method, "POST") && !strcmp(path, "/welcome"))
 	{
-		__atomic_store_n(&gwm_web_welcome_flag, 1, __ATOMIC_RELEASE);
-		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
+		__atomic_store_n(&gowithme_web_welcome_flag, 1, __ATOMIC_RELEASE);
+		gowithme_web_send(s, "202 Accepted", "application/json", "{}", 2);
 	}
 	else if(!strcmp(method, "POST") && !strcmp(path, "/popups"))
 	{
-		int on = gwm_web_on(query);
+		int on = gowithme_web_on(query);
 		if(on < 0)
 		{
-			gwm_web_send(s, "400 Bad Request", "text/plain", "", 0);
+			gowithme_web_send(s, "400 Bad Request", "text/plain", "", 0);
 			return;
 		}
-		pthread_mutex_lock(&gwm_web_lock);
-		gwm_web_view.popups = on;
-		__atomic_store_n(&gwm_web_popups_req, on, __ATOMIC_RELEASE);
-		pthread_mutex_unlock(&gwm_web_lock);
-		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
+		pthread_mutex_lock(&gowithme_web_lock);
+		gowithme_web_view.popups = on;
+		__atomic_store_n(&gowithme_web_popups_req, on, __ATOMIC_RELEASE);
+		pthread_mutex_unlock(&gowithme_web_lock);
+		gowithme_web_send(s, "202 Accepted", "application/json", "{}", 2);
 	}
 	else if(!strcmp(method, "POST") && !strcmp(path, "/autoload"))
 	{
-		int on = gwm_web_on(query);
+		int on = gowithme_web_on(query);
 		if(on < 0)
 		{
-			gwm_web_send(s, "400 Bad Request", "text/plain", "", 0);
+			gowithme_web_send(s, "400 Bad Request", "text/plain", "", 0);
 			return;
 		}
-		pthread_mutex_lock(&gwm_web_lock);
-		gwm_web_view.autoload = on;
-		__atomic_store_n(&gwm_web_autoload_req, on, __ATOMIC_RELEASE);
-		pthread_mutex_unlock(&gwm_web_lock);
-		gwm_web_send(s, "202 Accepted", "application/json", "{}", 2);
+		pthread_mutex_lock(&gowithme_web_lock);
+		gowithme_web_view.autoload = on;
+		__atomic_store_n(&gowithme_web_autoload_req, on, __ATOMIC_RELEASE);
+		pthread_mutex_unlock(&gowithme_web_lock);
+		gowithme_web_send(s, "202 Accepted", "application/json", "{}", 2);
 	}
-	else gwm_web_send(s, "404 Not Found", "text/plain", "", 0);
+	else gowithme_web_send(s, "404 Not Found", "text/plain", "", 0);
 }
 
-static void *gwm_web_worker(void *arg)
+static void *gowithme_web_worker(void *arg)
 {
 	(void)arg;
 	int logged = 0;
@@ -543,7 +543,7 @@ static void *gwm_web_worker(void *arg)
 
 		memset(&a, 0, sizeof(a));
 		a.sin_family = AF_INET;
-		a.sin_port = htons(GWM_WEB_PORT);
+		a.sin_port = htons(GOWITHME_WEB_PORT);
 		a.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 
 		if(ls < 0) { sleep(5); continue; }
@@ -552,12 +552,12 @@ static void *gwm_web_worker(void *arg)
 		/* A copy being replaced may hold the port for a moment. */
 		if(bind(ls, (struct sockaddr *)&a, sizeof(a)) != 0 || listen(ls, 4) != 0)
 		{
-			if(!logged++) gwm_log("page: port %d busy, retrying", GWM_WEB_PORT);
+			if(!logged++) gowithme_log("page: port %d busy, retrying", GOWITHME_WEB_PORT);
 			close(ls);
 			sleep(5);
 			continue;
 		}
-		gwm_log("page: http://127.0.0.1:%d/", GWM_WEB_PORT);
+		gowithme_log("page: http://127.0.0.1:%d/", GOWITHME_WEB_PORT);
 
 		for(;;)
 		{
@@ -567,20 +567,20 @@ static void *gwm_web_worker(void *arg)
 			struct timeval tv = { 3, 0 };
 			setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 			setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
-			gwm_web_serve(s);
+			gowithme_web_serve(s);
 			close(s);
 		}
 	}
 	return NULL;
 }
 
-static void gwm_web_start(void)
+static void gowithme_web_start(void)
 {
 	pthread_t th;
-	if(pthread_create(&th, NULL, gwm_web_worker, NULL) == 0) pthread_detach(th);
-	else gwm_log("page: no thread");
+	if(pthread_create(&th, NULL, gowithme_web_worker, NULL) == 0) pthread_detach(th);
+	else gowithme_log("page: no thread");
 }
 
-#endif /* GWM_HOST_TEST */
+#endif /* GOWITHME_HOST_TEST */
 
-#endif /* GWM_WEB_H */
+#endif /* GOWITHME_WEB_H */

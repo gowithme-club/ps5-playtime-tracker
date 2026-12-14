@@ -99,8 +99,7 @@ ELF-payloader.
 
 **Må den kjøre hele tiden?**
 Nei. Øktene blir liggende i systemloggen og hentes inn neste gang den starter.
-Trofevarsler fra PS4 forsvinner etter en stund, så kjør payloaden jevnlig hvis
-du spiller PS4-spill.
+Det samme gjelder trofeer.
 
 **Flere spiller på samme konsoll. Hvilken profil får spillene?**
 Spillene til hver profil på konsollen havner på den profilen på gowithme.club

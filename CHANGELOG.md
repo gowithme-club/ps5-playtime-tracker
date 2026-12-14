@@ -4,6 +4,7 @@
 
 - Added hours played before the tracker was installed, for games still installed.
 - Added names for sessions of games deleted from the console.
+- Added PS4 trophies earned while the tracker was not running.
 - Added autoload under Payload Manager.
 - Added a Settings screen to the tile, with Notifications and Autoload.
 - Added the latest sessions sent to the tile.

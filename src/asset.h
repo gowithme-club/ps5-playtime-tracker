@@ -1,15 +1,15 @@
 /* Files built into the payload: the tile icon and background, and the
  * console page.
  *
- * GWM_ASSET(name, "assets/file") puts the file's bytes in .rodata as name[],
+ * GOWITHME_ASSET(name, "assets/file") puts the file's bytes in .rodata as name[],
  * ending at name_end[]. The path is relative to the repository root, where
  * the Makefile runs the compiler.
  */
 
-#ifndef GWM_ASSET_H
-#define GWM_ASSET_H
+#ifndef GOWITHME_ASSET_H
+#define GOWITHME_ASSET_H
 
-#define GWM_ASSET(name, file)                                              \
+#define GOWITHME_ASSET(name, file)                                              \
 	__asm__(".section .rodata\n"                                           \
 	        ".balign 16\n"                                                 \
 	        #name ":\n"                                                    \
@@ -21,8 +21,8 @@
 	extern const unsigned char name##_end[] __asm__(#name "_end");
 
 /* Each file is defined once here; tile.h and web.h both use the icon. */
-GWM_ASSET(gwm_icon_png, "assets/icon0.png")
-GWM_ASSET(gwm_page_html, "assets/page.html")
-GWM_ASSET(gwm_pic0, "assets/pic0.dds.rle")
+GOWITHME_ASSET(gowithme_icon_png, "assets/icon0.png")
+GOWITHME_ASSET(gowithme_page_html, "assets/page.html")
+GOWITHME_ASSET(gowithme_pic0, "assets/pic0.dds.rle")
 
-#endif /* GWM_ASSET_H */
+#endif /* GOWITHME_ASSET_H */

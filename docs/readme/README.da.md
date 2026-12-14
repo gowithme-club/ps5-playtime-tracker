@@ -98,9 +98,8 @@ Nej. Den kræver en konsol, der allerede er jailbreaket og kan indlæse
 ELF-payloads.
 
 **Skal den køre hele tiden?**
-Nej. Sessionerne bliver liggende i systemloggen og hentes ved næste start.
-Meddelelser om PS4-trofæer forsvinder efter et stykke tid, så kør payloaden
-jævnligt, hvis du spiller PS4-spil.
+Nej. Sessionerne bliver liggende i systemloggen og hentes ved næste start. Det
+gælder også trofæer.
 
 **Flere spiller på samme konsol. Hvis profil får spillene?**
 Spillene fra hver profil på konsollen går til den profil på gowithme.club, som

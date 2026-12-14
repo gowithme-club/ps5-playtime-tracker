@@ -98,8 +98,7 @@ Não. É preciso um console que já tenha jailbreak e consiga carregar payloads 
 
 **Ele precisa ficar rodando o tempo todo?**
 Não. As sessões ficam no registro do sistema e são lidas na próxima vez que ele
-for iniciado. As notificações de troféus de PS4 somem depois de um tempo; por
-isso, se você joga títulos de PS4, carregue o payload com frequência.
+for iniciado. O mesmo vale para os troféus.
 
 **Várias pessoas jogam no mesmo console. Para qual perfil vão os jogos?**
 Os jogos de cada perfil do console vão para o perfil do gowithme.club ao qual

@@ -98,8 +98,7 @@ Nej. Den kräver en konsol som redan är jailbreakad och kan köra ELF-payloads.
 
 **Måste den köras hela tiden?**
 Nej. Spelpassen finns kvar i systemloggen och hämtas nästa gång den startar.
-Trophy-aviseringar för PS4 försvinner efter ett tag, så kör payloaden
-regelbundet om du spelar PS4-spel.
+Detsamma gäller trophies.
 
 **Flera personer spelar på samma konsol. Vems profil får spelen?**
 Varje konsolprofils spel hamnar på den profil på gowithme.club som den är

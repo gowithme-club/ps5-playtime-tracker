@@ -101,10 +101,8 @@ gowithme.club.
 No. Necesita una consola que ya tenga jailbreak y pueda cargar payloads ELF.
 
 **¿Tiene que estar siempre en ejecución?**
-No. Las sesiones se quedan en el registro del sistema y el payload las recoge
-la próxima vez que se inicia. Las notificaciones de trofeos de PS4 desaparecen
-pasado un tiempo, así que, si juegas a juegos de PS4, carga el payload con
-regularidad.
+No. Las sesiones se quedan en el registro del sistema y el payload las recoge la
+próxima vez que se inicia. Lo mismo ocurre con los trofeos.
 
 **Varias personas juegan en una misma consola. ¿A qué perfil van los juegos?**
 Los juegos de cada perfil de la consola van al perfil de gowithme.club con el

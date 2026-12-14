@@ -14,7 +14,7 @@ PS5_PORT        ?= 9021
 
 export LLVM_CONFIG
 
-VERSION := $(shell sed -n 's/.*GWM_VERSION "\(.*\)".*/\1/p' src/version.h)
+VERSION := $(shell sed -n 's/.*GOWITHME_VERSION "\(.*\)".*/\1/p' src/version.h)
 
 # Payload Manager shows the file as "gowithme.club" with version "v<version>",
 # parsed from the _v<version> suffix.
@@ -69,22 +69,22 @@ deploy: $(ELF)
 
 # Pure-logic tests, built with the host cc. Run from the repository root:
 # some tests read tests/fixtures/.
-TESTS := json time http_config queue session trophy pair reply recent report lang journal trophy2 web autoload
+TESTS := json time http_config queue session trophy pair reply recent report lang journal trophy2 trophy1 web autoload
 
 test: $(BUILD)/tests/sqlite3.o $(BUILD)/tests/qrcodegen.o
 	@mkdir -p $(BUILD)/tests
 	@set -e; for t in $(TESTS); do \
-		cc -std=gnu11 -Wall -Wextra -Werror -Wno-unused-function -DGWM_HOST_TEST -Isrc -I$(QR_DIR) \
+		cc -std=gnu11 -Wall -Wextra -Werror -Wno-unused-function -DGOWITHME_HOST_TEST -Isrc -I$(QR_DIR) \
 		   -o $(BUILD)/tests/$$t tests/$${t}_test.c $(BUILD)/tests/qrcodegen.o; \
 		./$(BUILD)/tests/$$t; \
 	done
 	cc -std=gnu11 -Wall -Wextra -Werror -Wno-unused-function -Isrc -I$(SQLITE_DIR) \
 	   -o $(BUILD)/tests/journal_io tests/journal_io_test.c $(BUILD)/tests/sqlite3.o
 	./$(BUILD)/tests/journal_io
-	cc -std=gnu11 -Wall -Wextra -Werror -Wno-unused-function -DGWM_HOST_TEST -Isrc -I$(SQLITE_DIR) \
+	cc -std=gnu11 -Wall -Wextra -Werror -Wno-unused-function -DGOWITHME_HOST_TEST -Isrc -I$(SQLITE_DIR) \
 	   -o $(BUILD)/tests/playtime tests/playtime_test.c $(BUILD)/tests/sqlite3.o
 	./$(BUILD)/tests/playtime
-	cc -std=gnu11 -Wall -Wextra -Werror -Wno-unused-function -DGWM_HOST_TEST -Isrc -I$(SQLITE_DIR) \
+	cc -std=gnu11 -Wall -Wextra -Werror -Wno-unused-function -DGOWITHME_HOST_TEST -Isrc -I$(SQLITE_DIR) \
 	   -o $(BUILD)/tests/tilename tests/tilename_test.c $(BUILD)/tests/sqlite3.o
 	./$(BUILD)/tests/tilename
 

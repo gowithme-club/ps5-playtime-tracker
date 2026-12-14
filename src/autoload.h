@@ -25,22 +25,22 @@
  * Editing the list is pure, covered by a host test.
  */
 
-#ifndef GWM_AUTOLOAD_H
-#define GWM_AUTOLOAD_H
+#ifndef GOWITHME_AUTOLOAD_H
+#define GOWITHME_AUTOLOAD_H
 
 #include <stdio.h>
 #include <string.h>
 
 #include "json.h"
 
-#define GWM_AUTOLOAD_LIST_MAX 2048
-#define GWM_AUTOLOAD_SLOT_MAX 128
+#define GOWITHME_AUTOLOAD_LIST_MAX 2048
+#define GOWITHME_AUTOLOAD_SLOT_MAX 128
 
 /* The pause Payload Manager's page puts between two payloads. */
-#define GWM_AUTOLOAD_PAUSE "!1000"
+#define GOWITHME_AUTOLOAD_PAUSE "!1000"
 
 /* Whether slot is an entry of the comma-separated list. */
-static int gwm_autoload_has(const char *list, const char *slot)
+static int gowithme_autoload_has(const char *list, const char *slot)
 {
 	size_t sl = strlen(slot);
 
@@ -57,16 +57,16 @@ static int gwm_autoload_has(const char *list, const char *slot)
 
 /* The list with slot at its end, after a pause when something runs before
  * it. Returns the length, 0 if it does not fit. */
-static size_t gwm_autoload_with(const char *list, const char *slot, char *out, size_t size)
+static size_t gowithme_autoload_with(const char *list, const char *slot, char *out, size_t size)
 {
-	int n = list[0] ? snprintf(out, size, "%s," GWM_AUTOLOAD_PAUSE ",%s", list, slot)
+	int n = list[0] ? snprintf(out, size, "%s," GOWITHME_AUTOLOAD_PAUSE ",%s", list, slot)
 	                : snprintf(out, size, "%s", slot);
 	return n < 0 || (size_t)n >= size ? 0 : (size_t)n;
 }
 
 /* The list without slot and without the pause that led to it. Returns the
  * length; out is at least as large as the list. */
-static size_t gwm_autoload_without(const char *list, const char *slot, char *out, size_t size)
+static size_t gowithme_autoload_without(const char *list, const char *slot, char *out, size_t size)
 {
 	size_t sl = strlen(slot), n = 0, last = 0;
 	int last_pause = 0;
@@ -102,35 +102,35 @@ static size_t gwm_autoload_without(const char *list, const char *slot, char *out
 
 /* Payload Manager's answer to /get_config. Returns 1 if it names the list
  * and the list fits: one cut short would be written back short. */
-static int gwm_autoload_parse(const char *json, int *enabled, char *list, size_t size)
+static int gowithme_autoload_parse(const char *json, int *enabled, char *list, size_t size)
 {
 	*enabled = 0;
-	if(!gwm_json_get_str(json, "AUTOLOAD_LIST", list, size)) return 0;
+	if(!gowithme_json_get_str(json, "AUTOLOAD_LIST", list, size)) return 0;
 	if(strlen(list) + 8 >= size) return 0;
-	gwm_json_get_bool(json, "AUTOLOAD_ENABLED", enabled);
+	gowithme_json_get_bool(json, "AUTOLOAD_ENABLED", enabled);
 	return 1;
 }
 
 /* The body for /set_config: the list, and autoload turned on if enable. */
-static size_t gwm_autoload_body(char *out, size_t size, const char *list, int enable)
+static size_t gowithme_autoload_body(char *out, size_t size, const char *list, int enable)
 {
 	char *p = out, *end = out + size;
 
-	p = gwm_lit(p, end, "{");
-	p = gwm_json_kv(p, end, "AUTOLOAD_LIST", list);
-	if(enable) p = gwm_lit(p, end, ",\"AUTOLOAD_ENABLED\":true");
-	p = gwm_lit(p, end, "}");
+	p = gowithme_lit(p, end, "{");
+	p = gowithme_json_kv(p, end, "AUTOLOAD_LIST", list);
+	if(enable) p = gowithme_lit(p, end, ",\"AUTOLOAD_ENABLED\":true");
+	p = gowithme_lit(p, end, "}");
 	return p < end ? (size_t)(p - out) : 0;
 }
 
 /* Whether a file in a slot's folder is the tracker's. */
-static int gwm_autoload_is_ours(const char *name)
+static int gowithme_autoload_is_ours(const char *name)
 {
 	size_t len = strlen(name);
-	return !strncmp(name, GWM_PRODUCT, sizeof(GWM_PRODUCT) - 1) && len > 4 && !strcmp(name + len - 4, ".elf");
+	return !strncmp(name, GOWITHME_PRODUCT, sizeof(GOWITHME_PRODUCT) - 1) && len > 4 && !strcmp(name + len - 4, ".elf");
 }
 
-#ifndef GWM_HOST_TEST
+#ifndef GOWITHME_HOST_TEST
 
 #include <arpa/inet.h>
 #include <dirent.h>
@@ -142,44 +142,44 @@ static int gwm_autoload_is_ours(const char *name)
 #include "http.h"
 #include "log.h"
 
-#define GWM_PLDMGR_PORT     8084
-#define GWM_PLDMGR_PAYLOADS "/data/pldmgr/payloads"
+#define GOWITHME_PLDMGR_PORT     8084
+#define GOWITHME_PLDMGR_PAYLOADS "/data/pldmgr/payloads"
 
 /* The file that says the tracker has put itself on the list once. */
-#define GWM_AUTOLOAD_FILE GWM_DATA_DIR "/autoload.txt"
+#define GOWITHME_AUTOLOAD_FILE GOWITHME_DATA_DIR "/autoload.txt"
 
 /* One request to Payload Manager on this console; body NULL for a GET. The
- * answer's body goes to out. Returns the HTTP status or GWM_HTTP_ERR_*.
+ * answer's body goes to out. Returns the HTTP status or GOWITHME_HTTP_ERR_*.
  * Apart from http.h on purpose: that one sets the clock by the answer. */
-static int gwm_pldmgr_request(const char *path, const char *body, char *out, size_t size)
+static int gowithme_pldmgr_request(const char *path, const char *body, char *out, size_t size)
 {
-	static char resp[GWM_AUTOLOAD_LIST_MAX + 2048];
+	static char resp[GOWITHME_AUTOLOAD_LIST_MAX + 2048];
 	char head[256];
 	struct sockaddr_in to;
 	struct timeval tv = { 3, 0 };
 	size_t body_len = body ? strlen(body) : 0, got = 0;
 
 	int s = socket(AF_INET, SOCK_STREAM, 0);
-	if(s < 0) return GWM_HTTP_ERR_SOCKET;
+	if(s < 0) return GOWITHME_HTTP_ERR_SOCKET;
 
 	memset(&to, 0, sizeof(to));
 	to.sin_family = AF_INET;
-	to.sin_port = htons(GWM_PLDMGR_PORT);
+	to.sin_port = htons(GOWITHME_PLDMGR_PORT);
 	to.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
 	setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
 	setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
 
-	if(connect(s, (struct sockaddr *)&to, sizeof(to)) < 0) { close(s); return GWM_HTTP_ERR_CONNECT; }
+	if(connect(s, (struct sockaddr *)&to, sizeof(to)) < 0) { close(s); return GOWITHME_HTTP_ERR_CONNECT; }
 
 	int n = snprintf(head, sizeof(head),
 	                 "%s %s HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nX-PLDMGR-Request: 1\r\n"
 	                 "Content-Type: application/json\r\nContent-Length: %zu\r\nConnection: close\r\n\r\n",
-	                 body ? "POST" : "GET", path, GWM_PLDMGR_PORT, body_len);
+	                 body ? "POST" : "GET", path, GOWITHME_PLDMGR_PORT, body_len);
 
-	if(gwm_send_all(s, head, (size_t)n, 0) < 0 || (body_len && gwm_send_all(s, body, body_len, 0) < 0))
+	if(gowithme_send_all(s, head, (size_t)n, 0) < 0 || (body_len && gowithme_send_all(s, body, body_len, 0) < 0))
 	{
 		close(s);
-		return GWM_HTTP_ERR_SEND;
+		return GOWITHME_HTTP_ERR_SEND;
 	}
 
 	while(got < sizeof(resp) - 1)
@@ -190,19 +190,19 @@ static int gwm_pldmgr_request(const char *path, const char *body, char *out, siz
 	}
 	close(s);
 	resp[got] = 0;
-	if(!got) return GWM_HTTP_ERR_RECV;
+	if(!got) return GOWITHME_HTTP_ERR_RECV;
 
 	if(out && size)
 	{
 		const char *b = strstr(resp, "\r\n\r\n");
 		snprintf(out, size, "%s", b ? b + 4 : "");
 	}
-	return gwm_parse_status(resp, got);
+	return gowithme_parse_status(resp, got);
 }
 
 /* The slot the tracker was installed to: "local/<folder>" or
  * "repo/<folder>". Returns 1 if found. */
-static int gwm_autoload_slot(char *out, size_t size)
+static int gowithme_autoload_slot(char *out, size_t size)
 {
 	static const char *kinds[] = { "local", "repo" };
 
@@ -211,7 +211,7 @@ static int gwm_autoload_slot(char *out, size_t size)
 		char dir[256];
 		struct dirent *e;
 
-		snprintf(dir, sizeof(dir), "%s/%s", GWM_PLDMGR_PAYLOADS, kinds[k]);
+		snprintf(dir, sizeof(dir), "%s/%s", GOWITHME_PLDMGR_PAYLOADS, kinds[k]);
 		DIR *d = opendir(dir);
 		if(!d) continue;
 
@@ -225,7 +225,7 @@ static int gwm_autoload_slot(char *out, size_t size)
 			snprintf(sub, sizeof(sub), "%s/%s", dir, e->d_name);
 			DIR *sd = opendir(sub);
 			if(!sd) continue;
-			while(!ours && (f = readdir(sd)) != NULL) ours = gwm_autoload_is_ours(f->d_name);
+			while(!ours && (f = readdir(sd)) != NULL) ours = gowithme_autoload_is_ours(f->d_name);
 			closedir(sd);
 
 			if(ours && (size_t)snprintf(out, size, "%s/%s", kinds[k], e->d_name) < size)
@@ -241,83 +241,83 @@ static int gwm_autoload_slot(char *out, size_t size)
 
 /* Where the tracker stands: 1 on the list with autoload on, 0 not, -1 when
  * there is no telling. slot, list and enabled are filled when it is not -1. */
-static int gwm_autoload_read(char *slot, char *list, int *enabled)
+static int gowithme_autoload_read(char *slot, char *list, int *enabled)
 {
-	static char json[GWM_AUTOLOAD_LIST_MAX + 1024];
+	static char json[GOWITHME_AUTOLOAD_LIST_MAX + 1024];
 
-	if(!gwm_autoload_slot(slot, GWM_AUTOLOAD_SLOT_MAX)) return -1;
-	if(gwm_pldmgr_request("/get_config", NULL, json, sizeof(json)) != 200) return -1;
+	if(!gowithme_autoload_slot(slot, GOWITHME_AUTOLOAD_SLOT_MAX)) return -1;
+	if(gowithme_pldmgr_request("/get_config", NULL, json, sizeof(json)) != 200) return -1;
 	/* An answer cut by the buffer does not end as JSON does. */
 	if(!json[0] || json[strlen(json) - 1] != '}') return -1;
-	if(!gwm_autoload_parse(json, enabled, list, GWM_AUTOLOAD_LIST_MAX)) return -1;
-	return *enabled && gwm_autoload_has(list, slot);
+	if(!gowithme_autoload_parse(json, enabled, list, GOWITHME_AUTOLOAD_LIST_MAX)) return -1;
+	return *enabled && gowithme_autoload_has(list, slot);
 }
 
-static int gwm_autoload_state(void)
+static int gowithme_autoload_state(void)
 {
-	char slot[GWM_AUTOLOAD_SLOT_MAX], list[GWM_AUTOLOAD_LIST_MAX];
+	char slot[GOWITHME_AUTOLOAD_SLOT_MAX], list[GOWITHME_AUTOLOAD_LIST_MAX];
 	int enabled;
 
-	return gwm_autoload_read(slot, list, &enabled);
+	return gowithme_autoload_read(slot, list, &enabled);
 }
 
 /* Puts the tracker at the end of the list, turning autoload on, or takes it
- * off the list. Returns the state after, as gwm_autoload_state. */
-static int gwm_autoload_set(int on)
+ * off the list. Returns the state after, as gowithme_autoload_state. */
+static int gowithme_autoload_set(int on)
 {
-	static char next[GWM_AUTOLOAD_LIST_MAX + GWM_AUTOLOAD_SLOT_MAX + 16], body[2 * GWM_AUTOLOAD_LIST_MAX];
-	char slot[GWM_AUTOLOAD_SLOT_MAX], list[GWM_AUTOLOAD_LIST_MAX];
-	int enabled, state = gwm_autoload_read(slot, list, &enabled);
+	static char next[GOWITHME_AUTOLOAD_LIST_MAX + GOWITHME_AUTOLOAD_SLOT_MAX + 16], body[2 * GOWITHME_AUTOLOAD_LIST_MAX];
+	char slot[GOWITHME_AUTOLOAD_SLOT_MAX], list[GOWITHME_AUTOLOAD_LIST_MAX];
+	int enabled, state = gowithme_autoload_read(slot, list, &enabled);
 
 	if(state < 0 || state == !!on) return state;
 
-	if(!on) gwm_autoload_without(list, slot, next, sizeof(next));
-	else if(gwm_autoload_has(list, slot)) snprintf(next, sizeof(next), "%s", list);
-	else if(!gwm_autoload_with(list, slot, next, sizeof(next))) return state;
+	if(!on) gowithme_autoload_without(list, slot, next, sizeof(next));
+	else if(gowithme_autoload_has(list, slot)) snprintf(next, sizeof(next), "%s", list);
+	else if(!gowithme_autoload_with(list, slot, next, sizeof(next))) return state;
 
-	if(!gwm_autoload_body(body, sizeof(body), next, on)) return state;
+	if(!gowithme_autoload_body(body, sizeof(body), next, on)) return state;
 
-	int code = gwm_pldmgr_request("/set_config", body, NULL, 0);
-	gwm_log("autoload: %s %s -> %d", on ? "added" : "removed", slot, code);
-	return gwm_autoload_state();
+	int code = gowithme_pldmgr_request("/set_config", body, NULL, 0);
+	gowithme_log("autoload: %s %s -> %d", on ? "added" : "removed", slot, code);
+	return gowithme_autoload_state();
 }
 
-static int gwm_autoload_marked(void)
+static int gowithme_autoload_marked(void)
 {
 	struct stat st;
-	return stat(GWM_AUTOLOAD_FILE, &st) == 0;
+	return stat(GOWITHME_AUTOLOAD_FILE, &st) == 0;
 }
 
-static void gwm_autoload_mark(void)
+static void gowithme_autoload_mark(void)
 {
-	FILE *f = fopen(GWM_AUTOLOAD_FILE, "w");
+	FILE *f = fopen(GOWITHME_AUTOLOAD_FILE, "w");
 	if(f) fclose(f);
 }
 
 /* The first run under Payload Manager with autoload on: joins the list.
  * *state is where the tracker stands after; returns 1 if it has just added
  * itself. */
-static int gwm_autoload_first_run(int *state)
+static int gowithme_autoload_first_run(int *state)
 {
-	char slot[GWM_AUTOLOAD_SLOT_MAX], list[GWM_AUTOLOAD_LIST_MAX];
+	char slot[GOWITHME_AUTOLOAD_SLOT_MAX], list[GOWITHME_AUTOLOAD_LIST_MAX];
 	int enabled, added = 0;
 
-	*state = gwm_autoload_read(slot, list, &enabled);
-	if(*state < 0 || gwm_autoload_marked()) return 0;
+	*state = gowithme_autoload_read(slot, list, &enabled);
+	if(*state < 0 || gowithme_autoload_marked()) return 0;
 
 	/* Autoload off is the person's choice; ask again at the next start. */
 	if(!enabled) return 0;
 
 	if(!*state)
 	{
-		*state = gwm_autoload_set(1);
+		*state = gowithme_autoload_set(1);
 		added = *state == 1;
 		if(!added) return 0;
 	}
-	gwm_autoload_mark();
+	gowithme_autoload_mark();
 	return added;
 }
 
-#endif /* GWM_HOST_TEST */
+#endif /* GOWITHME_HOST_TEST */
 
-#endif /* GWM_AUTOLOAD_H */
+#endif /* GOWITHME_AUTOLOAD_H */

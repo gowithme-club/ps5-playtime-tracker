@@ -102,9 +102,7 @@ ELF-Payloads laden kann.
 
 **Muss der Tracker ständig laufen?**
 Nein. Sitzungen bleiben im Systemprotokoll erhalten und werden beim nächsten
-Start übernommen. Trophäen-Mitteilungen von PS4-Spielen verschwinden nach
-einer Weile; starten Sie den Payload daher regelmäßig, wenn Sie PS4-Spiele
-spielen.
+Start übernommen. Das gilt auch für Trophäen.
 
 **Mehrere Personen spielen auf einer Konsole. Wessen Profil bekommt die Spiele?**
 Die Spiele jedes Konsolenprofils gehen an das Profil auf gowithme.club, mit dem

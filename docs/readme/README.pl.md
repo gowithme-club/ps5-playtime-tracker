@@ -97,8 +97,7 @@ Nie. Wymaga konsoli, która ma już jailbreak i potrafi uruchamiać payloady ELF
 
 **Czy musi działać cały czas?**
 Nie. Sesje zostają w dzienniku systemu i zostaną odczytane przy następnym
-uruchomieniu. Powiadomienia o trofeach PS4 po pewnym czasie znikają, więc jeśli
-grasz w gry na PS4, uruchamiaj payload regularnie.
+uruchomieniu. To samo dotyczy trofeów.
 
 **Na jednej konsoli gra kilka osób. Do czyjego profilu trafiają gry?**
 Gry z każdego profilu konsoli trafiają do profilu na gowithme.club, z którym

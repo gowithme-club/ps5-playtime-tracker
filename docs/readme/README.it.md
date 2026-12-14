@@ -99,8 +99,7 @@ No. Serve una console che abbia già il jailbreak e possa caricare payload ELF.
 
 **Deve restare sempre in esecuzione?**
 No. Le sessioni restano nel registro di sistema e vengono recuperate all’avvio
-successivo. Le notifiche dei trofei PS4 spariscono dopo un po’, quindi se giochi
-a titoli PS4 avvia il payload regolarmente.
+successivo. Lo stesso vale per i trofei.
 
 **Sulla stessa console giocano più persone. A quale profilo vanno i giochi?**
 I giochi di ogni profilo della console vanno al profilo gowithme.club a cui è

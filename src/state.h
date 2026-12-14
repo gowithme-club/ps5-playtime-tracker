@@ -9,8 +9,8 @@
  * moved by even a second the server would see new sessions.
  */
 
-#ifndef GWM_STATE_H
-#define GWM_STATE_H
+#ifndef GOWITHME_STATE_H
+#define GOWITHME_STATE_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -20,19 +20,19 @@
 
 #include "config.h"
 
-#define GWM_STATE_FILE GWM_DATA_DIR "/state.txt"
+#define GOWITHME_STATE_FILE GOWITHME_DATA_DIR "/state.txt"
 
 typedef struct
 {
 	int64_t notif_last_id;
 	int64_t journal_last_row;
 	char journal_epoch[32];
-} gwm_state_t;
+} gowithme_state_t;
 
-static void gwm_state_load(gwm_state_t *s)
+static void gowithme_state_load(gowithme_state_t *s)
 {
 	char line[128];
-	FILE *f = fopen(GWM_STATE_FILE, "r");
+	FILE *f = fopen(GOWITHME_STATE_FILE, "r");
 
 	memset(s, 0, sizeof(*s));
 	if(!f) return;
@@ -51,9 +51,9 @@ static void gwm_state_load(gwm_state_t *s)
 	fclose(f);
 }
 
-static void gwm_state_save(const gwm_state_t *s)
+static void gowithme_state_save(const gowithme_state_t *s)
 {
-	const char *tmp = GWM_STATE_FILE ".tmp";
+	const char *tmp = GOWITHME_STATE_FILE ".tmp";
 	FILE *f = fopen(tmp, "w");
 
 	if(!f) return;
@@ -65,7 +65,7 @@ static void gwm_state_save(const gwm_state_t *s)
 	fclose(f);
 
 	if(failed) unlink(tmp);
-	else rename(tmp, GWM_STATE_FILE);
+	else rename(tmp, GOWITHME_STATE_FILE);
 }
 
-#endif /* GWM_STATE_H */
+#endif /* GOWITHME_STATE_H */

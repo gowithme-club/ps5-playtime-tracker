@@ -13,8 +13,8 @@
  * Date parsing and hysteresis are pure logic, covered by a host test.
  */
 
-#ifndef GWM_CLOCK_H
-#define GWM_CLOCK_H
+#ifndef GOWITHME_CLOCK_H
+#define GOWITHME_CLOCK_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -23,9 +23,9 @@
 typedef struct
 {
 	int year, month, day, hour, minute, second;
-} gwm_date_t;
+} gowithme_date_t;
 
-static int gwm_month_by_name(const char *m)
+static int gowithme_month_by_name(const char *m)
 {
 	static const char names[] = "JanFebMarAprMayJunJulAugSepOctNovDec";
 
@@ -36,7 +36,7 @@ static int gwm_month_by_name(const char *m)
 	return 0;
 }
 
-static int gwm_num(const char *s, int len)
+static int gowithme_num(const char *s, int len)
 {
 	int v = 0;
 	for(int i = 0; i < len; i++)
@@ -49,7 +49,7 @@ static int gwm_num(const char *s, int len)
 
 /* Finds the Date header in a response: "Date: Sat, 16 Aug 2026 21:45:00 GMT"
  * (RFC 7231). Matches only at the start of a header line. */
-static int gwm_parse_http_date(const char *resp, size_t len, gwm_date_t *out)
+static int gowithme_parse_http_date(const char *resp, size_t len, gowithme_date_t *out)
 {
 	const char *p = NULL;
 
@@ -78,12 +78,12 @@ static int gwm_parse_http_date(const char *resp, size_t len, gwm_date_t *out)
 
 	if(p + 20 > stop) return 0;                      /* DD Mon YYYY HH:MM:SS */
 
-	out->day = gwm_num(p, 2);
-	out->month = gwm_month_by_name(p + 3);
-	out->year = gwm_num(p + 7, 4);
-	out->hour = gwm_num(p + 12, 2);
-	out->minute = gwm_num(p + 15, 2);
-	out->second = gwm_num(p + 18, 2);
+	out->day = gowithme_num(p, 2);
+	out->month = gowithme_month_by_name(p + 3);
+	out->year = gowithme_num(p + 7, 4);
+	out->hour = gowithme_num(p + 12, 2);
+	out->minute = gowithme_num(p + 15, 2);
+	out->second = gowithme_num(p + 18, 2);
 
 	if(!out->month || out->day < 1 || out->day > 31 || out->year < 2000 ||
 	   out->hour < 0 || out->hour > 23 || out->minute < 0 || out->minute > 59 ||
@@ -93,7 +93,7 @@ static int gwm_parse_http_date(const char *resp, size_t len, gwm_date_t *out)
 	return 1;
 }
 
-static int64_t gwm_unix_from_date(const gwm_date_t *d)
+static int64_t gowithme_unix_from_date(const gowithme_date_t *d)
 {
 	struct tm tm = { 0 };
 	tm.tm_year = d->year - 1900;
@@ -106,8 +106,8 @@ static int64_t gwm_unix_from_date(const gwm_date_t *d)
 }
 
 /* Offset "server minus console", in seconds. */
-static int64_t gwm_clock_offset = 0;
-static int gwm_clock_synced = 0;
+static int64_t gowithme_clock_offset = 0;
+static int gowithme_clock_synced = 0;
 
 /* Both Date and the console clock have one-second resolution and are read
  * a moment apart, so even perfect clocks give an offset that flips between
@@ -115,40 +115,40 @@ static int gwm_clock_synced = 0;
  * of a short session could drift apart until the end comes before the start.
  * Real drift is still caught, because the comparison is against the adopted
  * value, not the previous reading. */
-#define GWM_CLOCK_HYSTERESIS_SEC 1
+#define GOWITHME_CLOCK_HYSTERESIS_SEC 1
 
-static void gwm_clock_adopt(int64_t new_offset)
+static void gowithme_clock_adopt(int64_t new_offset)
 {
-	if(gwm_clock_synced)
+	if(gowithme_clock_synced)
 	{
-		int64_t delta = new_offset - gwm_clock_offset;
+		int64_t delta = new_offset - gowithme_clock_offset;
 		if(delta < 0) delta = -delta;
-		if(delta <= GWM_CLOCK_HYSTERESIS_SEC) return;
+		if(delta <= GOWITHME_CLOCK_HYSTERESIS_SEC) return;
 	}
 
-	gwm_clock_offset = new_offset;
-	gwm_clock_synced = 1;
+	gowithme_clock_offset = new_offset;
+	gowithme_clock_synced = 1;
 }
 
 /* Called with the start of a server response and the raw clock at that moment. */
-static void gwm_clock_sync(const char *resp, size_t len, int64_t local_now)
+static void gowithme_clock_sync(const char *resp, size_t len, int64_t local_now)
 {
-	gwm_date_t d;
+	gowithme_date_t d;
 
-	if(!gwm_parse_http_date(resp, len, &d)) return;
-	gwm_clock_adopt(gwm_unix_from_date(&d) - local_now);
+	if(!gowithme_parse_http_date(resp, len, &d)) return;
+	gowithme_clock_adopt(gowithme_unix_from_date(&d) - local_now);
 }
 
 /* The console's raw clock. */
-static int64_t gwm_now_raw(void)
+static int64_t gowithme_now_raw(void)
 {
 	return (int64_t)time(NULL);
 }
 
 /* Corrected time, for what goes to the server right now. */
-static int64_t gwm_now(void)
+static int64_t gowithme_now(void)
 {
-	return gwm_now_raw() + gwm_clock_offset;
+	return gowithme_now_raw() + gowithme_clock_offset;
 }
 
-#endif /* GWM_CLOCK_H */
+#endif /* GOWITHME_CLOCK_H */

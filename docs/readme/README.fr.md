@@ -97,9 +97,8 @@ Non. Le payload lit l’activité de la console et l’envoie directement à gow
 Non. Il faut une console déjà jailbreakée, capable de charger des payloads ELF.
 
 **Doit-il tourner en permanence ?**
-Non. Les sessions restent dans le journal système et sont récupérées au
-prochain lancement. Les notifications de trophées PS4 disparaissent au bout
-d’un moment : si vous jouez à des jeux PS4, lancez le payload régulièrement.
+Non. Les sessions restent dans le journal système et sont récupérées au prochain
+lancement. Il en va de même pour les trophées.
 
 **Plusieurs personnes jouent sur la même console. À quel profil vont les jeux ?**
 Les jeux de chaque profil de la console vont au profil gowithme.club auquel il

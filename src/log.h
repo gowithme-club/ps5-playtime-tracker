@@ -7,8 +7,8 @@
  * never loses all the context.
  */
 
-#ifndef GWM_LOG_H
-#define GWM_LOG_H
+#ifndef GOWITHME_LOG_H
+#define GOWITHME_LOG_H
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -21,28 +21,28 @@
 #include "json.h"
 #include "lang.h"
 
-#define GWM_LOG_FILE     GWM_DATA_DIR "/log.txt"
-#define GWM_LOG_OLD_FILE GWM_DATA_DIR "/log.old.txt"
-#define GWM_LOG_MAX      (256 * 1024)
+#define GOWITHME_LOG_FILE     GOWITHME_DATA_DIR "/log.txt"
+#define GOWITHME_LOG_OLD_FILE GOWITHME_DATA_DIR "/log.old.txt"
+#define GOWITHME_LOG_MAX      (256 * 1024)
 
-static void gwm_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void gowithme_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
-static void gwm_log(const char *fmt, ...)
+static void gowithme_log(const char *fmt, ...)
 {
-	char line[1024], iso[GWM_ISO_LEN];
+	char line[1024], iso[GOWITHME_ISO_LEN];
 	va_list ap;
 
-	gwm_iso_from_unix(iso, (int64_t)time(NULL));
+	gowithme_iso_from_unix(iso, (int64_t)time(NULL));
 
 	va_start(ap, fmt);
 	vsnprintf(line, sizeof(line), fmt, ap);
 	va_end(ap);
 
 	struct stat st;
-	if(stat(GWM_LOG_FILE, &st) == 0 && st.st_size > GWM_LOG_MAX)
-		rename(GWM_LOG_FILE, GWM_LOG_OLD_FILE);
+	if(stat(GOWITHME_LOG_FILE, &st) == 0 && st.st_size > GOWITHME_LOG_MAX)
+		rename(GOWITHME_LOG_FILE, GOWITHME_LOG_OLD_FILE);
 
-	FILE *f = fopen(GWM_LOG_FILE, "a");
+	FILE *f = fopen(GOWITHME_LOG_FILE, "a");
 	if(f)
 	{
 		fprintf(f, "%s %s\n", iso, line);
@@ -70,9 +70,9 @@ static void gwm_log(const char *fmt, ...)
  * "Open" action to the tile's page, as a trophy
  * toast carries "View trophies": pressing PS while it shows opens it.
  *
- * Two kinds. gwm_toast is news (started, minutes recorded, a new version),
+ * Two kinds. gowithme_toast is news (started, minutes recorded, a new version),
  * which the switch on the tile's page turns off (popups in the config).
- * gwm_alert needs the person (the pairing code, an unlinked console or
+ * gowithme_alert needs the person (the pairing code, an unlinked console or
  * profile) and shows regardless: without it nothing would say that nothing
  * is being recorded. */
 
@@ -80,101 +80,101 @@ typedef struct
 {
 	char useless[45];
 	char message[3075];
-} gwm_notify_request_t;
+} gowithme_notify_request_t;
 
-int sceKernelSendNotificationRequest(int, gwm_notify_request_t *, size_t, int);
+int sceKernelSendNotificationRequest(int, gowithme_notify_request_t *, size_t, int);
 int sceNotificationSend(int user_id, _Bool is_logged, const char *payload);
 
-#define GWM_NOTIFY_SYSTEM_USER 0xFE
+#define GOWITHME_NOTIFY_SYSTEM_USER 0xFE
 /* Written at start (main.c) from the tile icon, so a toast has it even
  * when the tile was deleted. */
-#define GWM_NOTIFY_ICON GWM_DATA_DIR "/icon.png"
+#define GOWITHME_NOTIFY_ICON GOWITHME_DATA_DIR "/icon.png"
 /* The same file as the shell sees it: /data is /user/data, and the shell
  * draws a placeholder for the short path. */
-#define GWM_NOTIFY_ICON_URL "/user" GWM_NOTIFY_ICON
+#define GOWITHME_NOTIFY_ICON_URL "/user" GOWITHME_NOTIFY_ICON
 
 /* Routine notifications on; the config's popups (main.c). */
-static int gwm_popups = 1;
+static int gowithme_popups = 1;
 
-static int gwm_toast_rich(const char *message)
+static int gowithme_toast_rich(const char *message)
 {
 	static unsigned seq = 0;
-	char head[256], sub[256], json[2048], iso[GWM_ISO_LEN];
+	char head[256], sub[256], json[2048], iso[GOWITHME_ISO_LEN];
 	char *p = json, *end = json + sizeof(json);
 	const char *text = message, *nl;
 
 	nl = strchr(text, '\n');
 	snprintf(head, sizeof(head), "%.*s", nl ? (int)(nl - text) : (int)strlen(text), text);
-	snprintf(sub, sizeof(sub), "%s", nl ? nl + 1 : GWM_PRODUCT);
-	gwm_iso_from_unix(iso, (int64_t)time(NULL));
+	snprintf(sub, sizeof(sub), "%s", nl ? nl + 1 : GOWITHME_PRODUCT);
+	gowithme_iso_from_unix(iso, (int64_t)time(NULL));
 
-	p = gwm_lit(p, end, "{\"rawData\":{\"viewTemplateType\":\"InteractiveToastTemplateB\","
+	p = gowithme_lit(p, end, "{\"rawData\":{\"viewTemplateType\":\"InteractiveToastTemplateB\","
 	                    "\"channelType\":\"Downloads\",\"useCaseId\":\"IDC\",\"toastOverwriteType\":\"No\","
 	                    "\"isImmediate\":true,\"priority\":100,\"viewData\":{"
-	                    "\"icon\":{\"type\":\"Url\",\"parameters\":{\"url\":\"" GWM_NOTIFY_ICON_URL "\"}},"
+	                    "\"icon\":{\"type\":\"Url\",\"parameters\":{\"url\":\"" GOWITHME_NOTIFY_ICON_URL "\"}},"
 	                    "\"message\":{\"body\":\"");
-	p = gwm_json_str(p, end, head);
-	p = gwm_lit(p, end, "\"}");
+	p = gowithme_json_str(p, end, head);
+	p = gowithme_lit(p, end, "\"}");
 	if(sub[0])
 	{
-		p = gwm_lit(p, end, ",\"subMessage\":{\"body\":\"");
-		p = gwm_json_str(p, end, sub);
-		p = gwm_lit(p, end, "\"}");
+		p = gowithme_lit(p, end, ",\"subMessage\":{\"body\":\"");
+		p = gowithme_json_str(p, end, sub);
+		p = gowithme_lit(p, end, "\"}");
 	}
-	p = gwm_lit(p, end, ",\"actions\":[{\"actionName\":\"");
-	p = gwm_json_str(p, end, GWM_TR(OPEN));
-	p = gwm_lit(p, end, "\",\"actionType\":\"DeepLink\",\"defaultFocus\":true,"
-	                    "\"parameters\":{\"actionUrl\":\"" GWM_WEB_URL "\"}}]");
-	p = gwm_lit(p, end, "}},\"createdDateTime\":\"");
-	p = gwm_lit(p, end, iso);
-	p = gwm_lit(p, end, "\",\"localNotificationId\":\"");
-	p = gwm_i64(p, end, (int64_t)time(NULL) % 100000000 * 10 + (seq++ % 10));
-	p = gwm_lit(p, end, "\"}");
+	p = gowithme_lit(p, end, ",\"actions\":[{\"actionName\":\"");
+	p = gowithme_json_str(p, end, GOWITHME_TR(OPEN));
+	p = gowithme_lit(p, end, "\",\"actionType\":\"DeepLink\",\"defaultFocus\":true,"
+	                    "\"parameters\":{\"actionUrl\":\"" GOWITHME_WEB_URL "\"}}]");
+	p = gowithme_lit(p, end, "}},\"createdDateTime\":\"");
+	p = gowithme_lit(p, end, iso);
+	p = gowithme_lit(p, end, "\",\"localNotificationId\":\"");
+	p = gowithme_i64(p, end, (int64_t)time(NULL) % 100000000 * 10 + (seq++ % 10));
+	p = gowithme_lit(p, end, "\"}");
 	if(p >= end - 1) return -1;
 
-	return sceNotificationSend(GWM_NOTIFY_SYSTEM_USER, 1, json);
+	return sceNotificationSend(GOWITHME_NOTIFY_SYSTEM_USER, 1, json);
 }
 
-static void gwm_toast_show(int always, const char *fmt, va_list ap)
+static void gowithme_toast_show(int always, const char *fmt, va_list ap)
 {
-	gwm_notify_request_t req;
+	gowithme_notify_request_t req;
 
 	memset(&req, 0, sizeof(req));
 	vsnprintf(req.message, sizeof(req.message), fmt, ap);
 
-	if(!always && !gwm_popups)
+	if(!always && !gowithme_popups)
 	{
-		gwm_log("toast (off): %s", req.message);
+		gowithme_log("toast (off): %s", req.message);
 		return;
 	}
-	gwm_log("toast: %s", req.message);
+	gowithme_log("toast: %s", req.message);
 
-	int rc = gwm_toast_rich(req.message);
+	int rc = gowithme_toast_rich(req.message);
 	if(rc != 0)
 	{
 		static int logged = 0;
-		if(!logged++) gwm_log("toast: sceNotificationSend -> 0x%08x, using the plain one", rc);
+		if(!logged++) gowithme_log("toast: sceNotificationSend -> 0x%08x, using the plain one", rc);
 		sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
 	}
 }
 
-static void gwm_toast(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
-static void gwm_alert(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void gowithme_toast(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
+static void gowithme_alert(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 
-static void gwm_toast(const char *fmt, ...)
+static void gowithme_toast(const char *fmt, ...)
 {
 	va_list ap;
 	va_start(ap, fmt);
-	gwm_toast_show(0, fmt, ap);
+	gowithme_toast_show(0, fmt, ap);
 	va_end(ap);
 }
 
-static void gwm_alert(const char *fmt, ...)
+static void gowithme_alert(const char *fmt, ...)
 {
 	va_list ap;
 	va_start(ap, fmt);
-	gwm_toast_show(1, fmt, ap);
+	gowithme_toast_show(1, fmt, ap);
 	va_end(ap);
 }
 
-#endif /* GWM_LOG_H */
+#endif /* GOWITHME_LOG_H */

@@ -19,16 +19,16 @@ int main(void)
 	sqlite3 *db = NULL;
 	sqlite3_stmt *q = NULL;
 
-	CHECK(gwm_tile_name_in(LIST, "PPSA28465", name, sizeof(name)));
+	CHECK(gowithme_tile_name_in(LIST, "PPSA28465", name, sizeof(name)));
 	CHECK_STR(name, "Trails in the \"Sky\" 1st");
-	CHECK(gwm_tile_name_in(LIST, "NPXS40047", name, sizeof(name)));
+	CHECK(gowithme_tile_name_in(LIST, "NPXS40047", name, sizeof(name)));
 	CHECK_STR(name, "PlayStation Store");
 
 	/* No such tile; a tile with no name must not take its neighbour's. */
-	CHECK(!gwm_tile_name_in(LIST, "PPSA99999", name, sizeof(name)));
-	CHECK(!gwm_tile_name_in(LIST, "PPSA00001", name, sizeof(name)));
-	CHECK(!gwm_tile_name_in(LIST, "PPSA00002", name, sizeof(name)));
-	CHECK(!gwm_tile_name_in(LIST, "PPSA00003", name, sizeof(name)));
+	CHECK(!gowithme_tile_name_in(LIST, "PPSA99999", name, sizeof(name)));
+	CHECK(!gowithme_tile_name_in(LIST, "PPSA00001", name, sizeof(name)));
+	CHECK(!gowithme_tile_name_in(LIST, "PPSA00002", name, sizeof(name)));
+	CHECK(!gowithme_tile_name_in(LIST, "PPSA00003", name, sizeof(name)));
 
 	sqlite3_open(":memory:", &db);
 	sqlite3_exec(db, "CREATE TABLE table_key_value (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)", NULL, NULL, NULL);
@@ -46,15 +46,15 @@ int main(void)
 	CHECK(sqlite3_step(q) == SQLITE_DONE);
 	sqlite3_finalize(q);
 
-	CHECK(gwm_tile_name_db(db, "PPSA28465", name, sizeof(name)));
+	CHECK(gowithme_tile_name_db(db, "PPSA28465", name, sizeof(name)));
 	CHECK_STR(name, "Trails in the \"Sky\" 1st");
-	CHECK(!gwm_tile_name_db(db, "PPSA77777", name, sizeof(name)));
+	CHECK(!gowithme_tile_name_db(db, "PPSA77777", name, sizeof(name)));
 	sqlite3_close(db);
 
 	/* A database that is not the home screen's. */
 	sqlite3_open(":memory:", &db);
-	CHECK(!gwm_tile_name_db(db, "PPSA28465", name, sizeof(name)));
+	CHECK(!gowithme_tile_name_db(db, "PPSA28465", name, sizeof(name)));
 	sqlite3_close(db);
 
-	return gwm_report("tilename");
+	return gowithme_report("tilename");
 }

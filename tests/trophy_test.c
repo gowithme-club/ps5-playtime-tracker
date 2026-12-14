@@ -16,14 +16,14 @@ static char *slurp(const char *path)
 
 int main(void)
 {
-	gwm_trophy_t t;
-	char out[GWM_RECORD_MAX];
+	gowithme_trophy_t t;
+	char out[GOWITHME_RECORD_MAX];
 
 	/* A real notification from the console: BioShock Infinite, first bronze */
 	char *raw = slurp("tests/fixtures/trophy_ps4.json");
 	CHECK(raw != NULL);
 
-	CHECK(gwm_trophy_parse(raw, &t));
+	CHECK(gowithme_trophy_parse(raw, &t));
 	CHECK_STR(t.set_id, "NPWR10824_00");
 	CHECK(t.id == 1);
 	CHECK(t.legacy == 1);
@@ -32,7 +32,7 @@ int main(void)
 	CHECK_STR(t.detail, "In the Main Campaign, completed Lighthouse.");
 	CHECK_STR(t.set_name, "BioShock Infinite: The Complete Edition");
 
-	size_t n = gwm_build_trophy(out, sizeof(out), "Player", &t, "2026-10-07T17:45:52Z");
+	size_t n = gowithme_build_trophy(out, sizeof(out), "Player", &t, "2026-10-07T17:45:52Z");
 	CHECK(n == strlen(out));
 	CHECK_STR(out, "{\"account\":\"Player\",\"platform\":\"ps5-cfw\",\"setId\":\"NPWR10824_00\","
 	               "\"title\":\"BioShock Infinite: The Complete Edition\","
@@ -46,21 +46,21 @@ int main(void)
 	                  "\"isTrophyLegacy\":false,\"trophyGrade\":\"Gold\"}},"
 	                  "\"viewData\":{\"actions\":[{\"parameters\":{\"actionUrl\":"
 	                  "\"pstc:browse?comm=NPWR20188_00&gen=2&trophy=12\"}}]}}";
-	CHECK(gwm_trophy_parse(ps5, &t));
+	CHECK(gowithme_trophy_parse(ps5, &t));
 	CHECK_STR(t.set_id, "NPWR20188_00");
 	CHECK(t.id == 12 && t.legacy == 0);
 	CHECK_STR(t.grade, "gold");
 
 	/* not an unlock, or a garbage set: not a trophy */
-	CHECK(!gwm_trophy_parse("{\"isTrophyAttained\":false,\"trophyId\":\"1\","
+	CHECK(!gowithme_trophy_parse("{\"isTrophyAttained\":false,\"trophyId\":\"1\","
 	                        "\"trophyNpCommIdLegacy\":\"NPWR10824_00\"}", &t));
-	CHECK(!gwm_trophy_parse("{\"trophyId\":\"1\",\"trophyNpCommIdLegacy\":\"../etc\"}", &t));
-	CHECK(!gwm_trophy_parse("{\"channelType\":\"Downloads\"}", &t));
+	CHECK(!gowithme_trophy_parse("{\"trophyId\":\"1\",\"trophyNpCommIdLegacy\":\"../etc\"}", &t));
+	CHECK(!gowithme_trophy_parse("{\"channelType\":\"Downloads\"}", &t));
 
 	/* an unknown grade is not sent */
-	CHECK(gwm_trophy_parse("{\"trophyId\":2,\"trophyNpCommId\":\"NPWR00001_00\","
+	CHECK(gowithme_trophy_parse("{\"trophyId\":2,\"trophyNpCommId\":\"NPWR00001_00\","
 	                       "\"trophyGrade\":\"Mythic\"}", &t));
 	CHECK(t.grade[0] == 0);
 
-	return gwm_report("trophy");
+	return gowithme_report("trophy");
 }

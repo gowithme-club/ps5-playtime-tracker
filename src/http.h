@@ -8,8 +8,8 @@
  * Request building and status parsing are pure, covered by a host test.
  */
 
-#ifndef GWM_HTTP_H
-#define GWM_HTTP_H
+#ifndef GOWITHME_HTTP_H
+#define GOWITHME_HTTP_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -20,25 +20,25 @@
 
 /* The server shows this value next to the device. It knows the platform
  * from the token, so this is the bare version. */
-#define GWM_CLIENT_ID  GWM_VERSION
-#define GWM_USER_AGENT GWM_PRODUCT "-ps5/" GWM_VERSION
+#define GOWITHME_CLIENT_ID  GOWITHME_VERSION
+#define GOWITHME_USER_AGENT GOWITHME_PRODUCT "-ps5/" GOWITHME_VERSION
 
-#define GWM_HTTP_HEAD_MAX 768
-#define GWM_TOKEN_HEADER_MAX 192
+#define GOWITHME_HTTP_HEAD_MAX 768
+#define GOWITHME_TOKEN_HEADER_MAX 192
 
 /* The poll loop is single-threaded: while it waits on the network, nothing
  * watches the game. Ten seconds is enough even for slow Wi-Fi. */
-#define GWM_HTTP_TIMEOUT_SEC 10
+#define GOWITHME_HTTP_TIMEOUT_SEC 10
 
 /* Negative codes are ours, not the server's. */
-#define GWM_HTTP_ERR_SOCKET  (-1)
-#define GWM_HTTP_ERR_RESOLVE (-2)
-#define GWM_HTTP_ERR_CONNECT (-3)
-#define GWM_HTTP_ERR_SEND    (-4)
-#define GWM_HTTP_ERR_RECV    (-5)
-#define GWM_HTTP_ERR_PARSE   (-6)
+#define GOWITHME_HTTP_ERR_SOCKET  (-1)
+#define GOWITHME_HTTP_ERR_RESOLVE (-2)
+#define GOWITHME_HTTP_ERR_CONNECT (-3)
+#define GOWITHME_HTTP_ERR_SEND    (-4)
+#define GOWITHME_HTTP_ERR_RECV    (-5)
+#define GOWITHME_HTTP_ERR_PARSE   (-6)
 
-static size_t gwm_build_request(char *out, size_t out_size,
+static size_t gowithme_build_request(char *out, size_t out_size,
                                 const char *path, const char *host,
                                 uint16_t port, const char *token,
                                 size_t body_len)
@@ -51,15 +51,15 @@ static size_t gwm_build_request(char *out, size_t out_size,
 
 	/* No token means a pairing request (pair.h): the server takes those
 	 * without Authorization and would treat an empty Bearer as a bad token. */
-	char auth[GWM_TOKEN_HEADER_MAX] = "";
+	char auth[GOWITHME_TOKEN_HEADER_MAX] = "";
 	if(token && token[0]) snprintf(auth, sizeof(auth), "Authorization: Bearer %s\r\n", token);
 
 	int n = snprintf(out, out_size,
 	                 "POST %s HTTP/1.1\r\n"
 	                 "Host: %s\r\n"
 	                 "%s"
-	                 "User-Agent: " GWM_USER_AGENT "\r\n"
-	                 "X-Client-Version: " GWM_CLIENT_ID "\r\n"
+	                 "User-Agent: " GOWITHME_USER_AGENT "\r\n"
+	                 "X-Client-Version: " GOWITHME_CLIENT_ID "\r\n"
 	                 "Content-Type: application/json\r\n"
 	                 "Content-Length: %zu\r\n"
 	                 "Connection: close\r\n"
@@ -71,9 +71,9 @@ static size_t gwm_build_request(char *out, size_t out_size,
 }
 
 /* "HTTP/1.1 200 OK" -> 200. */
-static int gwm_parse_status(const char *resp, size_t len)
+static int gowithme_parse_status(const char *resp, size_t len)
 {
-	if(len < 12 || strncmp(resp, "HTTP/", 5) != 0) return GWM_HTTP_ERR_PARSE;
+	if(len < 12 || strncmp(resp, "HTTP/", 5) != 0) return GOWITHME_HTTP_ERR_PARSE;
 
 	const char *p = resp, *stop = resp + len;
 
@@ -87,10 +87,10 @@ static int gwm_parse_status(const char *resp, size_t len)
 		digits++;
 	}
 
-	return (digits == 3) ? code : GWM_HTTP_ERR_PARSE;
+	return (digits == 3) ? code : GOWITHME_HTTP_ERR_PARSE;
 }
 
-#ifndef GWM_HOST_TEST
+#ifndef GOWITHME_HOST_TEST
 
 #include <netdb.h>
 #include <sys/socket.h>
@@ -102,11 +102,11 @@ static int gwm_parse_status(const char *resp, size_t len)
 #include "config.h"
 
 /* `until` is the raw time the whole request must be over by; 0 for none. */
-static int gwm_send_all(int s, const char *buf, size_t len, int64_t until)
+static int gowithme_send_all(int s, const char *buf, size_t len, int64_t until)
 {
 	while(len)
 	{
-		if(until && gwm_now_raw() > until) return -1;
+		if(until && gowithme_now_raw() > until) return -1;
 		/* In pieces, so a slow link is noticed between them. */
 		ssize_t n = send(s, buf, len > 16384 ? 16384 : len, 0);
 		if(n <= 0) return -1;
@@ -116,18 +116,18 @@ static int gwm_send_all(int s, const char *buf, size_t len, int64_t until)
 	return 0;
 }
 
-/* Sends the body and returns the HTTP status or GWM_HTTP_ERR_*. If out is
+/* Sends the body and returns the HTTP status or GOWITHME_HTTP_ERR_*. If out is
  * given, the response body goes there (cut to the buffer size). Headers are
  * always read in full, since Date comes from them. timeout_sec is for one
  * socket call, total_sec for the whole request (0: no such limit). */
-static int gwm_http_request_in(const gwm_config_t *cfg, const char *path,
+static int gowithme_http_request_in(const gowithme_config_t *cfg, const char *path,
                                const char *body, size_t body_len,
                                const char *token, char *out, size_t out_size, int timeout_sec, int total_sec)
 {
 	struct addrinfo hints, *res = NULL;
-	int64_t until = total_sec ? gwm_now_raw() + total_sec : 0;
+	int64_t until = total_sec ? gowithme_now_raw() + total_sec : 0;
 	char port[8];
-	char head[GWM_HTTP_HEAD_MAX];
+	char head[GOWITHME_HTTP_HEAD_MAX];
 	char resp[8192];
 
 	memset(&hints, 0, sizeof(hints));
@@ -136,10 +136,10 @@ static int gwm_http_request_in(const gwm_config_t *cfg, const char *path,
 	snprintf(port, sizeof(port), "%u", (unsigned)cfg->port);
 
 	if(getaddrinfo(cfg->host, port, &hints, &res) != 0 || !res)
-		return GWM_HTTP_ERR_RESOLVE;
+		return GOWITHME_HTTP_ERR_RESOLVE;
 
 	int s = socket(res->ai_family, res->ai_socktype, res->ai_protocol);
-	if(s < 0) { freeaddrinfo(res); return GWM_HTTP_ERR_SOCKET; }
+	if(s < 0) { freeaddrinfo(res); return GOWITHME_HTTP_ERR_SOCKET; }
 
 	struct timeval tv = { timeout_sec, 0 };
 	setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, &tv, sizeof(tv));
@@ -147,16 +147,16 @@ static int gwm_http_request_in(const gwm_config_t *cfg, const char *path,
 
 	int rc = connect(s, res->ai_addr, res->ai_addrlen);
 	freeaddrinfo(res);
-	if(rc < 0) { close(s); return GWM_HTTP_ERR_CONNECT; }
+	if(rc < 0) { close(s); return GOWITHME_HTTP_ERR_CONNECT; }
 
-	size_t head_len = gwm_build_request(head, sizeof(head), path, cfg->host,
+	size_t head_len = gowithme_build_request(head, sizeof(head), path, cfg->host,
 	                                    cfg->port, token, body_len);
 
-	if(!head_len || gwm_send_all(s, head, head_len, until) < 0 ||
-	   (body_len && gwm_send_all(s, body, body_len, until) < 0))
+	if(!head_len || gowithme_send_all(s, head, head_len, until) < 0 ||
+	   (body_len && gowithme_send_all(s, body, body_len, until) < 0))
 	{
 		close(s);
-		return GWM_HTTP_ERR_SEND;
+		return GOWITHME_HTTP_ERR_SEND;
 	}
 
 	/* With Connection: close the server closes the connection itself, so the
@@ -168,12 +168,12 @@ static int gwm_http_request_in(const gwm_config_t *cfg, const char *path,
 		if(n <= 0) break;
 		got += (size_t)n;
 		resp[got] = 0;
-		if(until && gwm_now_raw() > until) break;
+		if(until && gowithme_now_raw() > until) break;
 		if(!out && strstr(resp, "\r\n\r\n")) break;
 	}
 	close(s);
 
-	if(!got) return GWM_HTTP_ERR_RECV;
+	if(!got) return GOWITHME_HTTP_ERR_RECV;
 	resp[got] = 0;
 
 	if(out && out_size)
@@ -182,23 +182,23 @@ static int gwm_http_request_in(const gwm_config_t *cfg, const char *path,
 		snprintf(out, out_size, "%s", b ? b + 4 : "");
 	}
 
-	gwm_clock_sync(resp, got, gwm_now_raw());
-	return gwm_parse_status(resp, got);
+	gowithme_clock_sync(resp, got, gowithme_now_raw());
+	return gowithme_parse_status(resp, got);
 }
 
-static int gwm_http_request(const gwm_config_t *cfg, const char *path,
+static int gowithme_http_request(const gowithme_config_t *cfg, const char *path,
                             const char *body, size_t body_len,
                             const char *token, char *out, size_t out_size)
 {
-	return gwm_http_request_in(cfg, path, body, body_len, token, out, out_size, GWM_HTTP_TIMEOUT_SEC, 0);
+	return gowithme_http_request_in(cfg, path, body, body_len, token, out, out_size, GOWITHME_HTTP_TIMEOUT_SEC, 0);
 }
 
-static int gwm_http_post(const gwm_config_t *cfg, const char *path,
+static int gowithme_http_post(const gowithme_config_t *cfg, const char *path,
                          const char *body, size_t body_len)
 {
-	return gwm_http_request(cfg, path, body, body_len, cfg->token, NULL, 0);
+	return gowithme_http_request(cfg, path, body, body_len, cfg->token, NULL, 0);
 }
 
-#endif /* GWM_HOST_TEST */
+#endif /* GOWITHME_HOST_TEST */
 
-#endif /* GWM_HTTP_H */
+#endif /* GOWITHME_HTTP_H */

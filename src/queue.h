@@ -12,8 +12,8 @@
  * Paths are parameters so the host test can run a queue in a temp folder.
  */
 
-#ifndef GWM_QUEUE_H
-#define GWM_QUEUE_H
+#ifndef GOWITHME_QUEUE_H
+#define GOWITHME_QUEUE_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -25,15 +25,15 @@
  * megabyte is thousands of sessions, years of play. At the cap the queue
  * stops accepting new lines rather than dropping old ones: what is already
  * queued has survived power cycles and deserves delivery more. */
-#define GWM_QUEUE_MAX_BYTES (1024 * 1024)
+#define GOWITHME_QUEUE_MAX_BYTES (1024 * 1024)
 
-static long gwm_file_size(const char *path)
+static long gowithme_file_size(const char *path)
 {
 	struct stat st;
 	return stat(path, &st) == 0 ? (long)st.st_size : 0;
 }
 
-static int gwm_queue_append(const char *path, const char *line, size_t len)
+static int gowithme_queue_append(const char *path, const char *line, size_t len)
 {
 	FILE *f = fopen(path, "a+b");
 	if(!f) return -1;
@@ -54,7 +54,7 @@ static int gwm_queue_append(const char *path, const char *line, size_t len)
 		complete = from;
 	}
 	if(complete < 0 || (complete != total && ftruncate(fileno(f), complete) != 0) ||
-	   complete + (long)len > GWM_QUEUE_MAX_BYTES || fseek(f, 0, SEEK_END) != 0)
+	   complete + (long)len > GOWITHME_QUEUE_MAX_BYTES || fseek(f, 0, SEEK_END) != 0)
 	{ fclose(f); return -1; }
 
 	size_t put = fwrite(line, 1, len, f);
@@ -68,7 +68,7 @@ static int gwm_queue_append(const char *path, const char *line, size_t len)
 
 /* Reads the head of the queue up to the last complete newline, so an
  * unfinished line never goes into a batch. Returns the byte count. */
-static size_t gwm_queue_read(const char *path, char *buf, size_t size)
+static size_t gowithme_queue_read(const char *path, char *buf, size_t size)
 {
 	FILE *f = fopen(path, "r");
 	if(!f) { buf[0] = 0; return 0; }
@@ -84,14 +84,14 @@ static size_t gwm_queue_read(const char *path, char *buf, size_t size)
 /* Drops the first consumed bytes and keeps everything appended since. The
  * rest moves through a temp file and rename, so a power cut mid-way cannot
  * damage what is still unsent. */
-static int gwm_queue_consume(const char *path, size_t consumed)
+static int gowithme_queue_consume(const char *path, size_t consumed)
 {
 	char tmp[256];
 	char chunk[4096];
 
 	if(!consumed) return 0;
 
-	if((long)consumed >= gwm_file_size(path))
+	if((long)consumed >= gowithme_file_size(path))
 		return unlink(path);
 
 	FILE *src = fopen(path, "r");
@@ -115,4 +115,4 @@ static int gwm_queue_consume(const char *path, size_t consumed)
 	return rename(tmp, path);
 }
 
-#endif /* GWM_QUEUE_H */
+#endif /* GOWITHME_QUEUE_H */

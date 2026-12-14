@@ -13,8 +13,8 @@
  * test.
  */
 
-#ifndef GWM_TILENAME_H
-#define GWM_TILENAME_H
+#ifndef GOWITHME_TILENAME_H
+#define GOWITHME_TILENAME_H
 
 #include <stdio.h>
 #include <string.h>
@@ -26,7 +26,7 @@
 /* The name of title_id's tile in one cached list. Within a tile's object the
  * name comes before the id, so the name is the last one before the id with
  * no other tile's id in between. Returns 1 if found. */
-static int gwm_tile_name_in(const char *json, const char *title_id, char *out, size_t size)
+static int gowithme_tile_name_in(const char *json, const char *title_id, char *out, size_t size)
 {
 	static const char name_key[] = "\"experienceName\"", id_key[] = "\"titleId\":\"";
 	char needle[40];
@@ -42,12 +42,12 @@ static int gwm_tile_name_in(const char *json, const char *title_id, char *out, s
 	if(p != id) return 0;
 
 	/* A tile without a name falls back to its id in the caller. */
-	return gwm_json_get_str(name, "experienceName", out, size) && out[0] && strcmp(out, title_id);
+	return gowithme_json_get_str(name, "experienceName", out, size) && out[0] && strcmp(out, title_id);
 }
 
 /* The same over every cached list of one profile's home screen, the newest
  * first. */
-static int gwm_tile_name_db(sqlite3 *db, const char *title_id, char *out, size_t size)
+static int gowithme_tile_name_db(sqlite3 *db, const char *title_id, char *out, size_t size)
 {
 	sqlite3_stmt *q = NULL;
 	int found = 0;
@@ -59,27 +59,27 @@ static int gwm_tile_name_db(sqlite3 *db, const char *title_id, char *out, size_t
 	while(!found && sqlite3_step(q) == SQLITE_ROW)
 	{
 		const char *value = (const char *)sqlite3_column_text(q, 0);
-		if(value) found = gwm_tile_name_in(value, title_id, out, size);
+		if(value) found = gowithme_tile_name_in(value, title_id, out, size);
 	}
 
 	sqlite3_finalize(q);
 	return found;
 }
 
-#ifndef GWM_HOST_TEST
+#ifndef GOWITHME_HOST_TEST
 
 #include <dirent.h>
 
 #include "db.h"
 
-#define GWM_TILE_HOME  "/system_data/priv/home"
-#define GWM_TILE_CACHE "nobackup/rnps/NPXS40002/asi_sqlite.db"
+#define GOWITHME_TILE_HOME  "/system_data/priv/home"
+#define GOWITHME_TILE_CACHE "nobackup/rnps/NPXS40002/asi_sqlite.db"
 
 /* Every profile's home screen is asked: the game may have been deleted by
  * another profile than the one that played it. */
-static int gwm_tile_name(const char *title_id, char *out, size_t size)
+static int gowithme_tile_name(const char *title_id, char *out, size_t size)
 {
-	DIR *d = opendir(GWM_TILE_HOME);
+	DIR *d = opendir(GOWITHME_TILE_HOME);
 	struct dirent *e;
 	int found = 0;
 
@@ -92,9 +92,9 @@ static int gwm_tile_name(const char *title_id, char *out, size_t size)
 		sqlite3 *db;
 
 		if(e->d_name[0] == '.') continue;
-		snprintf(path, sizeof(path), "%s/%s/%s", GWM_TILE_HOME, e->d_name, GWM_TILE_CACHE);
-		if(!(db = gwm_db_open_copy(path))) continue;
-		found = gwm_tile_name_db(db, title_id, out, size);
+		snprintf(path, sizeof(path), "%s/%s/%s", GOWITHME_TILE_HOME, e->d_name, GOWITHME_TILE_CACHE);
+		if(!(db = gowithme_db_open_copy(path))) continue;
+		found = gowithme_tile_name_db(db, title_id, out, size);
 		sqlite3_close(db);
 	}
 
@@ -102,6 +102,6 @@ static int gwm_tile_name(const char *title_id, char *out, size_t size)
 	return found;
 }
 
-#endif /* GWM_HOST_TEST */
+#endif /* GOWITHME_HOST_TEST */
 
-#endif /* GWM_TILENAME_H */
+#endif /* GOWITHME_TILENAME_H */

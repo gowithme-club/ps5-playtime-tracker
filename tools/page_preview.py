@@ -68,7 +68,7 @@ def real_qr(text):
     # screenshot's code opens the page it names. Without a compiler, a stand-in.
     if text not in QR_CACHE:
         lib = os.path.join(ROOT, "third_party", "qrcodegen")
-        tool = os.path.join(tempfile.gettempdir(), "gwm-page-preview-qr")
+        tool = os.path.join(tempfile.gettempdir(), "gowithme-page-preview-qr")
         try:
             if not os.path.exists(tool):
                 subprocess.run(["cc", "-O1", "-I" + lib, "-o", tool, "-x", "c", "-", "-x", "none",

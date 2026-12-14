@@ -5,23 +5,23 @@
  * inside queue lines once the clock offset is known (see upload.h).
  */
 
-#ifndef GWM_ISOTIME_H
-#define GWM_ISOTIME_H
+#ifndef GOWITHME_ISOTIME_H
+#define GOWITHME_ISOTIME_H
 
 #include <stdint.h>
 #include <stdio.h>
 #include <time.h>
 
 /* "2026-07-05T18:30:00Z" plus the terminator */
-#define GWM_ISO_LEN 21
+#define GOWITHME_ISO_LEN 21
 
-static void gwm_iso_from_unix(char out[GWM_ISO_LEN], int64_t t)
+static void gowithme_iso_from_unix(char out[GOWITHME_ISO_LEN], int64_t t)
 {
 	struct tm tm;
 	time_t tt = (time_t)t;
 
 	gmtime_r(&tt, &tm);
-	snprintf(out, GWM_ISO_LEN, "%04d-%02d-%02dT%02d:%02d:%02dZ",
+	snprintf(out, GOWITHME_ISO_LEN, "%04d-%02d-%02dT%02d:%02d:%02dZ",
 	         tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday,
 	         tm.tm_hour, tm.tm_min, tm.tm_sec);
 }
@@ -29,7 +29,7 @@ static void gwm_iso_from_unix(char out[GWM_ISO_LEN], int64_t t)
 /* Parses a timestamp in our own format. Strict: fields are read at fixed
  * offsets and separators are checked, so garbage in a queue is never
  * shifted. */
-static int gwm_iso_to_unix(const char *s, int64_t *out)
+static int gowithme_iso_to_unix(const char *s, int64_t *out)
 {
 	static const int pos[6] = { 0, 5, 8, 11, 14, 17 };
 	static const int wid[6] = { 4, 2, 2, 2, 2, 2 };
@@ -69,17 +69,17 @@ static int gwm_iso_to_unix(const char *s, int64_t *out)
  * the middle of a JSON line (a quote follows it), and the formatter writes
  * the terminator as the 21st byte, so that byte is saved and restored.
  * Returns 0 if the timestamp does not parse; the buffer is then untouched. */
-static int gwm_iso_shift(char *iso, int64_t sec)
+static int gowithme_iso_shift(char *iso, int64_t sec)
 {
 	int64_t t;
 
-	if(!gwm_iso_to_unix(iso, &t)) return 0;
+	if(!gowithme_iso_to_unix(iso, &t)) return 0;
 	if(t + sec <= 0) return 0;
 
-	char after = iso[GWM_ISO_LEN - 1];
-	gwm_iso_from_unix(iso, t + sec);
-	iso[GWM_ISO_LEN - 1] = after;
+	char after = iso[GOWITHME_ISO_LEN - 1];
+	gowithme_iso_from_unix(iso, t + sec);
+	iso[GOWITHME_ISO_LEN - 1] = after;
 	return 1;
 }
 
-#endif /* GWM_ISOTIME_H */
+#endif /* GOWITHME_ISOTIME_H */

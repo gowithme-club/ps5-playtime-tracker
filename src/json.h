@@ -8,8 +8,8 @@
  * Pure string code, covered by tests/json_test.c.
  */
 
-#ifndef GWM_JSON_H
-#define GWM_JSON_H
+#ifndef GOWITHME_JSON_H
+#define GOWITHME_JSON_H
 
 #include <stdint.h>
 #include <stddef.h>
@@ -17,14 +17,14 @@
 
 /* ---------------------------------------------------------------- build */
 
-static char *gwm_lit(char *dst, const char *end, const char *src)
+static char *gowithme_lit(char *dst, const char *end, const char *src)
 {
 	while(*src && dst < end - 1) *dst++ = *src++;
 	*dst = 0;
 	return dst;
 }
 
-static char *gwm_i64(char *dst, const char *end, int64_t v)
+static char *gowithme_i64(char *dst, const char *end, int64_t v)
 {
 	char tmp[24];
 	int n = 0;
@@ -40,7 +40,7 @@ static char *gwm_i64(char *dst, const char *end, int64_t v)
 
 /* JSON escaping. Game and trophy names come from system databases and may
  * contain quotes; UTF-8 passes through as is. */
-static char *gwm_json_str(char *dst, const char *end, const char *src)
+static char *gowithme_json_str(char *dst, const char *end, const char *src)
 {
 	static const char hex[] = "0123456789abcdef";
 
@@ -64,13 +64,13 @@ static char *gwm_json_str(char *dst, const char *end, const char *src)
 }
 
 /* A "key":"value" pair with the value escaped. */
-static char *gwm_json_kv(char *dst, const char *end, const char *key, const char *val)
+static char *gowithme_json_kv(char *dst, const char *end, const char *key, const char *val)
 {
-	dst = gwm_lit(dst, end, "\"");
-	dst = gwm_lit(dst, end, key);
-	dst = gwm_lit(dst, end, "\":\"");
-	dst = gwm_json_str(dst, end, val);
-	return gwm_lit(dst, end, "\"");
+	dst = gowithme_lit(dst, end, "\"");
+	dst = gowithme_lit(dst, end, key);
+	dst = gowithme_lit(dst, end, "\":\"");
+	dst = gowithme_json_str(dst, end, val);
+	return gowithme_lit(dst, end, "\"");
 }
 
 /* ----------------------------------------------------------------- read */
@@ -78,7 +78,7 @@ static char *gwm_json_kv(char *dst, const char *end, const char *key, const char
 /* Pointer to the value after "key":, or NULL. Only a quoted string followed
  * by a colon counts, not any occurrence of the word: "trophyName" can also
  * appear as a value somewhere in the text. */
-static const char *gwm_json_find(const char *json, const char *key)
+static const char *gowithme_json_find(const char *json, const char *key)
 {
 	size_t kl = strlen(key);
 	const char *p = json;
@@ -101,7 +101,7 @@ static const char *gwm_json_find(const char *json, const char *key)
 	return NULL;
 }
 
-static int gwm_hex4(const char *s, unsigned *out)
+static int gowithme_hex4(const char *s, unsigned *out)
 {
 	unsigned v = 0;
 	for(int i = 0; i < 4; i++)
@@ -118,7 +118,7 @@ static int gwm_hex4(const char *s, unsigned *out)
 }
 
 /* Code point to UTF-8. Returns the bytes written, or 0 if there is no room. */
-static size_t gwm_utf8_put(char *dst, size_t room, unsigned cp)
+static size_t gowithme_utf8_put(char *dst, size_t room, unsigned cp)
 {
 	if(cp < 0x80 && room >= 1)    { dst[0] = (char)cp; return 1; }
 	if(cp < 0x800 && room >= 2)
@@ -149,9 +149,9 @@ static size_t gwm_utf8_put(char *dst, size_t room, unsigned cp)
  * SQLite returns raw_data as is, and the system writes non-ASCII text both as
  * UTF-8 and as \u escapes). If it does not fit it is cut on a character
  * boundary. Returns 1 if the key is found and its value is a string. */
-static int gwm_json_get_str(const char *json, const char *key, char *out, size_t size)
+static int gowithme_json_get_str(const char *json, const char *key, char *out, size_t size)
 {
-	const char *v = gwm_json_find(json, key);
+	const char *v = gowithme_json_find(json, key);
 	size_t n = 0;
 
 	if(!size) return 0;
@@ -177,15 +177,15 @@ static int gwm_json_get_str(const char *json, const char *key, char *out, size_t
 				case 'u':
 				{
 					unsigned cp = 0, lo = 0;
-					if(!gwm_hex4(v + 1, &cp)) return 0;
+					if(!gowithme_hex4(v + 1, &cp)) return 0;
 					v += 4;
 					if(cp >= 0xD800 && cp <= 0xDBFF && v[1] == '\\' && v[2] == 'u' &&
-					   gwm_hex4(v + 3, &lo) && lo >= 0xDC00 && lo <= 0xDFFF)
+					   gowithme_hex4(v + 3, &lo) && lo >= 0xDC00 && lo <= 0xDFFF)
 					{
 						cp = 0x10000 + ((cp - 0xD800) << 10) + (lo - 0xDC00);
 						v += 6;
 					}
-					put = gwm_utf8_put(tmp, sizeof(tmp), cp);
+					put = gowithme_utf8_put(tmp, sizeof(tmp), cp);
 					break;
 				}
 				case 0: return 0;
@@ -221,9 +221,9 @@ static int gwm_json_get_str(const char *json, const char *key, char *out, size_t
 }
 
 /* An integer, as a number (7) or a string ("7"): the system writes trophyId as a string. */
-static int gwm_json_get_i64(const char *json, const char *key, int64_t *out)
+static int gowithme_json_get_i64(const char *json, const char *key, int64_t *out)
 {
-	const char *v = gwm_json_find(json, key);
+	const char *v = gowithme_json_find(json, key);
 	int neg = 0, digits = 0;
 	int64_t n = 0;
 
@@ -242,9 +242,9 @@ static int gwm_json_get_i64(const char *json, const char *key, int64_t *out)
 	return 1;
 }
 
-static int gwm_json_get_bool(const char *json, const char *key, int *out)
+static int gowithme_json_get_bool(const char *json, const char *key, int *out)
 {
-	const char *v = gwm_json_find(json, key);
+	const char *v = gowithme_json_find(json, key);
 
 	if(!v) return 0;
 	if(strncmp(v, "true", 4) == 0)  { *out = 1; return 1; }
@@ -252,4 +252,4 @@ static int gwm_json_get_bool(const char *json, const char *key, int *out)
 	return 0;
 }
 
-#endif /* GWM_JSON_H */
+#endif /* GOWITHME_JSON_H */

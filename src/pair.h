@@ -28,8 +28,8 @@
  * Response parsing is pure, covered by a host test.
  */
 
-#ifndef GWM_PAIR_H
-#define GWM_PAIR_H
+#ifndef GOWITHME_PAIR_H
+#define GOWITHME_PAIR_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -39,20 +39,20 @@
 #include "json.h"
 #include "record.h"
 
-#define GWM_PATH_PAIR      "/ingest/v1/pair"
-#define GWM_PATH_PAIR_POLL "/ingest/v1/pair/poll"
+#define GOWITHME_PATH_PAIR      "/ingest/v1/pair"
+#define GOWITHME_PATH_PAIR_POLL "/ingest/v1/pair/poll"
 
 /* The page that explains the tracker and takes the code. */
-#define GWM_PAIR_URL "gowithme.club/ps5"
+#define GOWITHME_PAIR_URL "gowithme.club/ps5"
 
-#define GWM_PAIR_TOAST_EVERY_SEC 10
+#define GOWITHME_PAIR_TOAST_EVERY_SEC 10
 /* Reminders to open the tile: how many, and how far apart. */
-#define GWM_PAIR_NUDGES          2
-#define GWM_PAIR_NUDGE_AFTER_SEC 120
-#define GWM_PAIR_RETRY_SEC       60
-#define GWM_PAIR_WINDOW_SEC      (20 * 60)
+#define GOWITHME_PAIR_NUDGES          2
+#define GOWITHME_PAIR_NUDGE_AFTER_SEC 120
+#define GOWITHME_PAIR_RETRY_SEC       60
+#define GOWITHME_PAIR_WINDOW_SEC      (20 * 60)
 /* How long the server keeps a code, when its answer does not say. */
-#define GWM_PAIR_CODE_SEC        (10 * 60)
+#define GOWITHME_PAIR_CODE_SEC        (10 * 60)
 
 typedef struct
 {
@@ -73,36 +73,36 @@ typedef struct
 	int     done;
 	/* Reminders to open the tile sent in this run. */
 	int     nudges;
-} gwm_pair_t;
+} gowithme_pair_t;
 
 /* Whether to ask for a new code now: 1 yes, 0 not yet, -1 never again in
  * this run. The window starts with the first code, not with the payload: a
  * console that comes online later still gets its full 20 minutes. */
-static int gwm_pair_may_start(const gwm_pair_t *p, int64_t now)
+static int gowithme_pair_may_start(const gowithme_pair_t *p, int64_t now)
 {
 	if(p->done || (p->window_end && now >= p->window_end)) return -1;
 	return now >= p->next_start;
 }
 
 /* {"code":"123456","secret":"…","expiresAt":"…","interval":5} */
-static int gwm_pair_parse_start(const char *body, gwm_pair_t *p)
+static int gowithme_pair_parse_start(const char *body, gowithme_pair_t *p)
 {
 	int64_t interval = 0;
 
-	if(!gwm_json_get_str(body, "code", p->code, sizeof(p->code)) || strlen(p->code) != 6) return 0;
-	if(!gwm_json_get_str(body, "secret", p->secret, sizeof(p->secret)) || !p->secret[0]) return 0;
+	if(!gowithme_json_get_str(body, "code", p->code, sizeof(p->code)) || strlen(p->code) != 6) return 0;
+	if(!gowithme_json_get_str(body, "secret", p->secret, sizeof(p->secret)) || !p->secret[0]) return 0;
 
-	p->interval = (gwm_json_get_i64(body, "interval", &interval) && interval >= 2 && interval <= 60)
+	p->interval = (gowithme_json_get_i64(body, "interval", &interval) && interval >= 2 && interval <= 60)
 		? (int)interval : 5;
 
 	/* The code's own end, on the server's clock. */
-	char until[GWM_ISO_LEN + 8];
+	char until[GOWITHME_ISO_LEN + 8];
 	p->code_until = 0;
-	if(gwm_json_get_str(body, "expiresAt", until, sizeof(until)) && strlen(until) >= 19)
+	if(gowithme_json_get_str(body, "expiresAt", until, sizeof(until)) && strlen(until) >= 19)
 	{
 		until[19] = 'Z';
 		until[20] = 0;
-		if(!gwm_iso_to_unix(until, &p->code_until)) p->code_until = 0;
+		if(!gowithme_iso_to_unix(until, &p->code_until)) p->code_until = 0;
 	}
 	return 1;
 }
@@ -113,46 +113,46 @@ static int gwm_pair_parse_start(const char *body, gwm_pair_t *p)
  * hash when the code is entered and issues no tokens. An early server version
  * still sent a separate token; if one is present it is used, otherwise the
  * secret. */
-static int gwm_pair_parse_poll(const char *body, const char *secret, char *token, size_t size)
+static int gowithme_pair_parse_poll(const char *body, const char *secret, char *token, size_t size)
 {
 	char status[16];
 
-	if(!gwm_json_get_str(body, "status", status, sizeof(status))) return -1;
+	if(!gowithme_json_get_str(body, "status", status, sizeof(status))) return -1;
 	if(!strcmp(status, "pending")) return 0;
 	if(strcmp(status, "paired")) return -1;
 
-	if(!gwm_json_get_str(body, "token", token, size) || !token[0])
+	if(!gowithme_json_get_str(body, "token", token, size) || !token[0])
 		snprintf(token, size, "%s", secret);
 	return token[0] ? 1 : -1;
 }
 
-static size_t gwm_pair_start_body(char *out, size_t size, const char *profile, const char *device,
+static size_t gowithme_pair_start_body(char *out, size_t size, const char *profile, const char *device,
                                   const char *console_id)
 {
 	char *p = out, *end = out + size;
 
-	p = gwm_lit(p, end, "{");
-	p = gwm_json_kv(p, end, "platform", GWM_PLATFORM);
+	p = gowithme_lit(p, end, "{");
+	p = gowithme_json_kv(p, end, "platform", GOWITHME_PLATFORM);
 	if(device && device[0])
 	{
-		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "device", device);
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "device", device);
 	}
 	if(console_id && console_id[0])
 	{
-		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "consoleId", console_id);
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "consoleId", console_id);
 	}
 	if(profile && profile[0])
 	{
-		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "profile", profile);
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "profile", profile);
 	}
-	p = gwm_lit(p, end, "}");
+	p = gowithme_lit(p, end, "}");
 	return (size_t)(p - out);
 }
 
-#ifndef GWM_HOST_TEST
+#ifndef GOWITHME_HOST_TEST
 
 #include "clock.h"
 #include "config.h"
@@ -161,51 +161,51 @@ static size_t gwm_pair_start_body(char *out, size_t size, const char *profile, c
 #include "log.h"
 #include "version.h"
 
-static void gwm_pair_toast(const gwm_pair_t *p)
+static void gowithme_pair_toast(const gowithme_pair_t *p)
 {
-	gwm_alert(GWM_TR(PAIR_CODE),
+	gowithme_alert(GOWITHME_TR(PAIR_CODE),
 	          p->code, p->code + 3);
 }
 
 /* One pairing step, called every second while there is no token. tile says
  * whether the tile is on the home screen to send people to. Returns 1 once
  * the key is received and written to the config. */
-static int gwm_pair_tick(gwm_pair_t *p, const gwm_config_t *cfg, const char *profile, int tile)
+static int gowithme_pair_tick(gowithme_pair_t *p, const gowithme_config_t *cfg, const char *profile, int tile)
 {
 	char body[512], resp[1024];
-	int64_t now = gwm_now_raw();
+	int64_t now = gowithme_now_raw();
 
 	if(p->done) return 0;
 
 	if(!p->active)
 	{
-		int may = gwm_pair_may_start(p, now);
+		int may = gowithme_pair_may_start(p, now);
 		if(may < 0)
 		{
-			gwm_log("pairing: no code entered in %d min, stopping until the next start", GWM_PAIR_WINDOW_SEC / 60);
+			gowithme_log("pairing: no code entered in %d min, stopping until the next start", GOWITHME_PAIR_WINDOW_SEC / 60);
 			p->done = 1;
-			if(tile) gwm_alert("%s", GWM_TR(NOT_LINKED_TILE));
-			else gwm_alert("%s", GWM_TR(NOT_LINKED_LOAD));
+			if(tile) gowithme_alert("%s", GOWITHME_TR(NOT_LINKED_TILE));
+			else gowithme_alert("%s", GOWITHME_TR(NOT_LINKED_LOAD));
 			return 0;
 		}
 		if(!may) return 0;
 
-		size_t len = gwm_pair_start_body(body, sizeof(body), profile, gwm_console_name(), gwm_console_id());
-		int code = gwm_http_request(cfg, GWM_PATH_PAIR, body, len, NULL, resp, sizeof(resp));
+		size_t len = gowithme_pair_start_body(body, sizeof(body), profile, gowithme_console_name(), gowithme_console_id());
+		int code = gowithme_http_request(cfg, GOWITHME_PATH_PAIR, body, len, NULL, resp, sizeof(resp));
 
-		if(code != 200 || !gwm_pair_parse_start(resp, p))
+		if(code != 200 || !gowithme_pair_parse_start(resp, p))
 		{
-			gwm_log("pairing: no code from the server (%d), retry in %d s", code, GWM_PAIR_RETRY_SEC);
-			p->next_start = now + GWM_PAIR_RETRY_SEC;
+			gowithme_log("pairing: no code from the server (%d), retry in %d s", code, GOWITHME_PAIR_RETRY_SEC);
+			p->next_start = now + GOWITHME_PAIR_RETRY_SEC;
 			return 0;
 		}
 
-		gwm_log("pairing: code %s", p->code);
-		if(!p->window_end) p->window_end = now + GWM_PAIR_WINDOW_SEC;
+		gowithme_log("pairing: code %s", p->code);
+		if(!p->window_end) p->window_end = now + GOWITHME_PAIR_WINDOW_SEC;
 		p->active = 1;
 		/* The answer has just set the clock offset (http.h). */
-		int64_t left = p->code_until ? p->code_until - gwm_now() : GWM_PAIR_CODE_SEC;
-		p->code_end = now + (left > 0 && left <= 3600 ? left : GWM_PAIR_CODE_SEC);
+		int64_t left = p->code_until ? p->code_until - gowithme_now() : GOWITHME_PAIR_CODE_SEC;
+		p->code_end = now + (left > 0 && left <= 3600 ? left : GOWITHME_PAIR_CODE_SEC);
 		p->next_poll = now + p->interval;
 		p->next_toast = now;
 	}
@@ -214,14 +214,14 @@ static int gwm_pair_tick(gwm_pair_t *p, const gwm_config_t *cfg, const char *pro
 	{
 		if(!tile)
 		{
-			gwm_pair_toast(p);
-			p->next_toast = now + GWM_PAIR_TOAST_EVERY_SEC;
+			gowithme_pair_toast(p);
+			p->next_toast = now + GOWITHME_PAIR_TOAST_EVERY_SEC;
 		}
-		else if(p->nudges < GWM_PAIR_NUDGES)
+		else if(p->nudges < GOWITHME_PAIR_NUDGES)
 		{
-			gwm_alert("%s", GWM_TR(LINK_PS5));
+			gowithme_alert("%s", GOWITHME_TR(LINK_PS5));
 			p->nudges++;
-			p->next_toast = now + GWM_PAIR_NUDGE_AFTER_SEC;
+			p->next_toast = now + GOWITHME_PAIR_NUDGE_AFTER_SEC;
 		}
 	}
 
@@ -229,12 +229,12 @@ static int gwm_pair_tick(gwm_pair_t *p, const gwm_config_t *cfg, const char *pro
 	p->next_poll = now + p->interval;
 
 	int n = snprintf(body, sizeof(body), "{\"secret\":\"%s\"}", p->secret);
-	int code = gwm_http_request(cfg, GWM_PATH_PAIR_POLL, body, (size_t)n, NULL, resp, sizeof(resp));
+	int code = gowithme_http_request(cfg, GOWITHME_PATH_PAIR_POLL, body, (size_t)n, NULL, resp, sizeof(resp));
 
 	/* The code expired or the server forgot it: start over with a new one. */
 	if(code == 404 || code == 410)
 	{
-		gwm_log("pairing: code %s no longer valid (%d), taking a new one", p->code, code);
+		gowithme_log("pairing: code %s no longer valid (%d), taking a new one", p->code, code);
 		p->active = 0;
 		p->next_start = now;
 		return 0;
@@ -247,21 +247,21 @@ static int gwm_pair_tick(gwm_pair_t *p, const gwm_config_t *cfg, const char *pro
 		return 0;
 	}
 
-	char token[GWM_TOKEN_MAX];
-	int state = gwm_pair_parse_poll(resp, p->secret, token, sizeof(token));
+	char token[GOWITHME_TOKEN_MAX];
+	int state = gowithme_pair_parse_poll(resp, p->secret, token, sizeof(token));
 	if(state <= 0) return 0;
 
-	if(gwm_config_save(GWM_CONFIG_FILE, "token", token) != 0)
+	if(gowithme_config_save(GOWITHME_CONFIG_FILE, "token", token) != 0)
 	{
-		gwm_log("pairing: done, but the key could not be written to " GWM_CONFIG_FILE);
+		gowithme_log("pairing: done, but the key could not be written to " GOWITHME_CONFIG_FILE);
 		return 0;
 	}
 
-	gwm_log("pairing: done, key saved");
+	gowithme_log("pairing: done, key saved");
 	p->active = 0;
 	return 1;
 }
 
-#endif /* GWM_HOST_TEST */
+#endif /* GOWITHME_HOST_TEST */
 
-#endif /* GWM_PAIR_H */
+#endif /* GOWITHME_PAIR_H */

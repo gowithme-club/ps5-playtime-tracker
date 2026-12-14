@@ -13,8 +13,8 @@
  * session.
  */
 
-#ifndef GWM_GAME_H
-#define GWM_GAME_H
+#ifndef GOWITHME_GAME_H
+#define GOWITHME_GAME_H
 
 #include <stdlib.h>
 #include <string.h>
@@ -26,7 +26,7 @@
 #include "record.h"
 #include "tilename.h"
 
-#define GWM_APP_DB "/system_data/priv/mms/app.db"
+#define GOWITHME_APP_DB "/system_data/priv/mms/app.db"
 
 typedef struct
 {
@@ -34,15 +34,15 @@ typedef struct
 	uint64_t unknown1;
 	char     title_id[14];
 	char     unknown2[0x3c];
-} gwm_app_info_t;
+} gowithme_app_info_t;
 
-_Static_assert(__builtin_offsetof(gwm_app_info_t, title_id) == 16,
+_Static_assert(__builtin_offsetof(gowithme_app_info_t, title_id) == 16,
                "the title id is at offset 16, see the comment at the top");
 
-int sceKernelGetAppInfo(pid_t pid, gwm_app_info_t *info);
+int sceKernelGetAppInfo(pid_t pid, gowithme_app_info_t *info);
 
 /* Title id of the running game in out, or an empty string. */
-static int gwm_game_detect(char out[GWM_TITLE_ID_LEN])
+static int gowithme_game_detect(char out[GOWITHME_TITLE_ID_LEN])
 {
 	int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PROC, 0 };
 	size_t size = 0;
@@ -65,10 +65,10 @@ static int gwm_game_detect(char out[GWM_TITLE_ID_LEN])
 		if(ki->ki_structsize <= 0 || p + ki->ki_structsize > buf + size) break;
 		p += ki->ki_structsize;
 
-		gwm_app_info_t info;
+		gowithme_app_info_t info;
 		memset(&info, 0, sizeof(info));
 		if(sceKernelGetAppInfo(ki->ki_pid, &info) != 0) continue;
-		if(!gwm_title_id_valid(info.title_id)) continue;
+		if(!gowithme_title_id_valid(info.title_id)) continue;
 		if(!strncmp(info.title_id, "NPXS", 4)) continue;
 
 		memcpy(out, info.title_id, 9);
@@ -82,14 +82,14 @@ static int gwm_game_detect(char out[GWM_TITLE_ID_LEN])
 
 /* The name for a title id from app.db, else from the home screen's cache.
  * Returns 1 if found. */
-static int gwm_game_title(const char *title_id, char *out, size_t size)
+static int gowithme_game_title(const char *title_id, char *out, size_t size)
 {
-	sqlite3 *db = gwm_db_open_copy(GWM_APP_DB);
+	sqlite3 *db = gowithme_db_open_copy(GOWITHME_APP_DB);
 	sqlite3_stmt *st = NULL;
 	int found = 0;
 
 	out[0] = 0;
-	if(!db) return gwm_tile_name(title_id, out, size);
+	if(!db) return gowithme_tile_name(title_id, out, size);
 
 	if(sqlite3_prepare_v2(db, "SELECT titleName FROM tbl_contentinfo WHERE titleId = ?",
 	                      -1, &st, NULL) == SQLITE_OK)
@@ -104,7 +104,7 @@ static int gwm_game_title(const char *title_id, char *out, size_t size)
 	}
 
 	sqlite3_close(db);
-	return found || gwm_tile_name(title_id, out, size);
+	return found || gowithme_tile_name(title_id, out, size);
 }
 
-#endif /* GWM_GAME_H */
+#endif /* GOWITHME_GAME_H */

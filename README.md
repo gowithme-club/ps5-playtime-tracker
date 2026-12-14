@@ -97,8 +97,7 @@ No. It needs a console that is already jailbroken and can load ELF payloads.
 
 **Does it have to run all the time?**
 No. Sessions stay in the system journal and are picked up on the next start.
-PS4 trophy notifications disappear after a while, so run the payload
-regularly if you play PS4 games.
+Trophies are picked up too.
 
 **Several people play on one console. Whose profile gets the games?**
 Each console profile's games go to the gowithme.club profile it is linked to.

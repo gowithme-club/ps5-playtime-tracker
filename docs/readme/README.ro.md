@@ -99,8 +99,7 @@ payloaduri ELF.
 
 **Trebuie să ruleze tot timpul?**
 Nu. Sesiunile rămân în jurnalul sistemului și sunt preluate la următoarea
-pornire. Notificările de trofee PS4 dispar după o vreme, așa că lansează
-payloadul regulat dacă joci jocuri PS4.
+pornire. La fel și trofeele.
 
 **Pe o consolă joacă mai multe persoane. În ce profil ajung jocurile?**
 Jocurile fiecărui profil de pe consolă ajung în profilul de pe gowithme.club la

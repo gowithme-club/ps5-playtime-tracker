@@ -99,8 +99,7 @@ Nee. De console moet al gejailbreakt zijn en ELF-payloads kunnen laden.
 
 **Moet de payload altijd draaien?**
 Nee. Sessies blijven in het systeemlogboek staan en worden bij de volgende start
-opgehaald. Meldingen van PS4-trofeeën verdwijnen na een tijdje, dus start de
-payload regelmatig als je PS4-games speelt.
+opgehaald. Dat geldt ook voor trofeeën.
 
 **Meerdere mensen spelen op één console. Op wiens profiel komen de games?**
 De games van elk consoleprofiel gaan naar het profiel op gowithme.club waaraan

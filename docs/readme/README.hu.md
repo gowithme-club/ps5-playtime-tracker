@@ -101,8 +101,7 @@ betölteni.
 
 **Folyamatosan futnia kell?**
 Nem. A játékmenetek megmaradnak a rendszernaplóban, és a következő indításkor
-bekerülnek. A PS4-játékok trófeaértesítései egy idő után eltűnnek, ezért ha
-PS4-játékokkal játszol, rendszeresen futtasd a payloadot.
+bekerülnek. Ugyanez igaz a trófeákra.
 
 **Többen játszanak egy konzolon. Kinek a profiljába kerülnek a játékok?**
 Minden konzolprofil játékai abba a gowithme.club profilba kerülnek, amelyhez

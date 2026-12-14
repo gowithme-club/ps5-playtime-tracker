@@ -101,8 +101,7 @@ ELF-payloadeja.
 
 **Pitääkö sen olla koko ajan käynnissä?**
 Ei tarvitse. Pelikerrat säilyvät järjestelmälokissa, ja ne haetaan seuraavalla
-käynnistyskerralla. PS4-pelien trophy-ilmoitukset katoavat jonkin ajan
-kuluttua, joten käynnistä payload säännöllisesti, jos pelaat PS4-pelejä.
+käynnistyskerralla. Sama koskee trophyja.
 
 **Samalla konsolilla pelaa useampi ihminen. Kenen profiiliin pelit menevät?**
 Kunkin konsoliprofiilin pelit menevät siihen profiiliin palvelussa

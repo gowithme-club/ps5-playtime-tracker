@@ -25,8 +25,8 @@
  * test.
  */
 
-#ifndef GWM_PLAYTIME_H
-#define GWM_PLAYTIME_H
+#ifndef GOWITHME_PLAYTIME_H
+#define GOWITHME_PLAYTIME_H
 
 #include <stdint.h>
 #include <stdio.h>
@@ -39,26 +39,26 @@
 #include "json.h"
 #include "record.h"
 
-#define GWM_PATH_PLAYTIMES "/ingest/v1/playtimes"
+#define GOWITHME_PATH_PLAYTIMES "/ingest/v1/playtimes"
 
 /* Titles with a counter, over every profile. A console holds a few hundred
  * installed titles at most; what does not fit is left out. */
-#define GWM_PLAYTIME_MAX 512
+#define GOWITHME_PLAYTIME_MAX 512
 
 /* Profiles read: the console holds sixteen users at most. */
-#define GWM_PLAYTIME_PROFILES 16
+#define GOWITHME_PLAYTIME_PROFILES 16
 
 typedef struct
 {
-	char    account[GWM_ACCOUNT_LEN];
-	char    title_id[GWM_TITLE_ID_LEN];
-	char    title[GWM_TITLE_LEN];
+	char    account[GOWITHME_ACCOUNT_LEN];
+	char    title_id[GOWITHME_TITLE_ID_LEN];
+	char    title[GOWITHME_TITLE_LEN];
 	int64_t seconds;
 	int64_t last_played;   /* system clock, 0 if the row has none */
-} gwm_playtime_t;
+} gowithme_playtime_t;
 
 /* The user id in "tbl_iconinfo_0317125739", or 0 if the name is not one. */
-static int gwm_playtime_table_uid(const char *table, int *uid)
+static int gowithme_playtime_table_uid(const char *table, int *uid)
 {
 	static const char prefix[] = "tbl_iconinfo_";
 	const char *p = table + sizeof(prefix) - 1;
@@ -77,7 +77,7 @@ static int gwm_playtime_table_uid(const char *table, int *uid)
 
 /* A game's product code: four letters and five digits. System applications
  * (NPXS) are left out here, as they are from sessions. */
-static int gwm_playtime_is_game(const char *id)
+static int gowithme_playtime_is_game(const char *id)
 {
 	if(strlen(id) != 9 || !strncmp(id, "NPXS", 4)) return 0;
 	for(int i = 0; i < 4; i++) if(id[i] < 'A' || id[i] > 'Z') return 0;
@@ -86,7 +86,7 @@ static int gwm_playtime_is_game(const char *id)
 }
 
 /* Whether a profile's table holds a counter at all. */
-static int gwm_playtime_any(sqlite3 *db, const char *table)
+static int gowithme_playtime_any(sqlite3 *db, const char *table)
 {
 	char sql[128];
 	sqlite3_stmt *q = NULL;
@@ -101,7 +101,7 @@ static int gwm_playtime_any(sqlite3 *db, const char *table)
 /* Adds one profile's counters to rows. Rows of the same account and title
  * are summed: with an account set in the config every profile is that one
  * account. Returns the new count. */
-static int gwm_playtime_read(sqlite3 *db, const char *table, const char *account, gwm_playtime_t *rows, int n, int max)
+static int gowithme_playtime_read(sqlite3 *db, const char *table, const char *account, gowithme_playtime_t *rows, int n, int max)
 {
 	char sql[256];
 	sqlite3_stmt *q = NULL;
@@ -121,7 +121,7 @@ static int gwm_playtime_read(sqlite3 *db, const char *table, const char *account
 		int64_t last = sqlite3_column_int64(q, 3);
 		int at = 0;
 
-		if(!id || !gwm_playtime_is_game(id)) continue;
+		if(!id || !gowithme_playtime_is_game(id)) continue;
 
 		for(at = 0; at < n; at++)
 			if(!strcmp(rows[at].title_id, id) && !strcmp(rows[at].account, account)) break;
@@ -145,7 +145,7 @@ static int gwm_playtime_read(sqlite3 *db, const char *table, const char *account
 }
 
 /* The profile tables of app.db, at most max. */
-static int gwm_playtime_tables(sqlite3 *db, char tables[][32], int max)
+static int gowithme_playtime_tables(sqlite3 *db, char tables[][32], int max)
 {
 	sqlite3_stmt *q = NULL;
 	int n = 0;
@@ -156,7 +156,7 @@ static int gwm_playtime_tables(sqlite3 *db, char tables[][32], int max)
 	{
 		const char *name = (const char *)sqlite3_column_text(q, 0);
 		int uid;
-		if(name && strlen(name) < 32 && gwm_playtime_table_uid(name, &uid)) snprintf(tables[n++], 32, "%s", name);
+		if(name && strlen(name) < 32 && gowithme_playtime_table_uid(name, &uid)) snprintf(tables[n++], 32, "%s", name);
 	}
 	sqlite3_finalize(q);
 	return n;
@@ -165,44 +165,44 @@ static int gwm_playtime_tables(sqlite3 *db, char tables[][32], int max)
 /* {"playtimes":[...]} from rows[*from...], as many as fit in size; *from
  * moves past them. offset is the clock correction (clock.h). Returns the
  * length, 0 when no row is left. */
-static size_t gwm_playtime_body(char *out, size_t size, const gwm_playtime_t *rows, int n, int *from, int64_t offset)
+static size_t gowithme_playtime_body(char *out, size_t size, const gowithme_playtime_t *rows, int n, int *from, int64_t offset)
 {
 	/* The longest row: every character of a name can take six when escaped. */
-	const size_t row_max = 6 * (GWM_ACCOUNT_LEN + GWM_TITLE_LEN) + 160;
+	const size_t row_max = 6 * (GOWITHME_ACCOUNT_LEN + GOWITHME_TITLE_LEN) + 160;
 	char *p = out, *end = out + size;
 	int count = 0;
 
 	if(*from >= n) return 0;
 
-	p = gwm_lit(p, end, "{\"playtimes\":[");
+	p = gowithme_lit(p, end, "{\"playtimes\":[");
 	for(; *from < n && (size_t)(end - p) > row_max; (*from)++)
 	{
-		const gwm_playtime_t *r = &rows[*from];
+		const gowithme_playtime_t *r = &rows[*from];
 
-		if(count++) p = gwm_lit(p, end, ",");
-		p = gwm_lit(p, end, "{");
-		p = gwm_json_kv(p, end, "account", r->account);
-		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "titleId", r->title_id);
-		p = gwm_lit(p, end, ",");
-		p = gwm_json_kv(p, end, "title", r->title);
-		p = gwm_lit(p, end, ",\"platform\":\"ps5-cfw\",\"seconds\":");
-		p = gwm_i64(p, end, r->seconds);
+		if(count++) p = gowithme_lit(p, end, ",");
+		p = gowithme_lit(p, end, "{");
+		p = gowithme_json_kv(p, end, "account", r->account);
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "titleId", r->title_id);
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "title", r->title);
+		p = gowithme_lit(p, end, ",\"platform\":\"ps5-cfw\",\"seconds\":");
+		p = gowithme_i64(p, end, r->seconds);
 		if(r->last_played > 0)
 		{
-			char iso[GWM_ISO_LEN];
-			gwm_iso_from_unix(iso, r->last_played + offset);
-			p = gwm_lit(p, end, ",");
-			p = gwm_json_kv(p, end, "lastPlayedAt", iso);
+			char iso[GOWITHME_ISO_LEN];
+			gowithme_iso_from_unix(iso, r->last_played + offset);
+			p = gowithme_lit(p, end, ",");
+			p = gowithme_json_kv(p, end, "lastPlayedAt", iso);
 		}
-		p = gwm_lit(p, end, "}");
+		p = gowithme_lit(p, end, "}");
 	}
-	p = gwm_lit(p, end, "]}");
+	p = gowithme_lit(p, end, "]}");
 
 	return count ? (size_t)(p - out) : 0;
 }
 
-#ifndef GWM_HOST_TEST
+#ifndef GOWITHME_HOST_TEST
 
 #include "clock.h"
 #include "config.h"
@@ -212,47 +212,47 @@ static size_t gwm_playtime_body(char *out, size_t size, const gwm_playtime_t *ro
 #include "log.h"
 #include "user.h"
 
-static gwm_playtime_t gwm_playtime_rows[GWM_PLAYTIME_MAX];
-static char gwm_playtime_buf[32 * 1024];
+static gowithme_playtime_t gowithme_playtime_rows[GOWITHME_PLAYTIME_MAX];
+static char gowithme_playtime_buf[32 * 1024];
 
 /* Reads the counters and sends them. Returns 1 when there is nothing more to
  * do in this run: sent, nothing to send, or a server that does not take
  * them; 0 to try again later. */
-static int gwm_playtime_send(const gwm_config_t *cfg)
+static int gowithme_playtime_send(const gowithme_config_t *cfg)
 {
-	char tables[GWM_PLAYTIME_PROFILES][32];
-	sqlite3 *db = gwm_db_open_copy(GWM_APP_DB);
+	char tables[GOWITHME_PLAYTIME_PROFILES][32];
+	sqlite3 *db = gowithme_db_open_copy(GOWITHME_APP_DB);
 	int n = 0, from = 0;
 
 	/* Busy with a write of the system's: the next pass will do. */
 	if(!db) return 0;
 
-	int n_tables = gwm_playtime_tables(db, tables, GWM_PLAYTIME_PROFILES);
+	int n_tables = gowithme_playtime_tables(db, tables, GOWITHME_PLAYTIME_PROFILES);
 	for(int i = 0; i < n_tables; i++)
 	{
-		char account[GWM_ACCOUNT_LEN];
+		char account[GOWITHME_ACCOUNT_LEN];
 		int uid = 0;
 
 		/* A profile that never played is not asked for its name. */
-		if(!gwm_playtime_any(db, tables[i])) continue;
+		if(!gowithme_playtime_any(db, tables[i])) continue;
 
-		gwm_playtime_table_uid(tables[i], &uid);
-		gwm_user_account(cfg->account, uid, account, sizeof(account));
-		n = gwm_playtime_read(db, tables[i], account, gwm_playtime_rows, n, GWM_PLAYTIME_MAX);
+		gowithme_playtime_table_uid(tables[i], &uid);
+		gowithme_user_account(cfg->account, uid, account, sizeof(account));
+		n = gowithme_playtime_read(db, tables[i], account, gowithme_playtime_rows, n, GOWITHME_PLAYTIME_MAX);
 	}
 	sqlite3_close(db);
 
-	if(!n) { gwm_log("playtimes: no counters in app.db"); return 1; }
+	if(!n) { gowithme_log("playtimes: no counters in app.db"); return 1; }
 
 	for(;;)
 	{
 		int before = from;
-		size_t len = gwm_playtime_body(gwm_playtime_buf, sizeof(gwm_playtime_buf), gwm_playtime_rows, n, &from,
-		                               gwm_clock_offset);
+		size_t len = gowithme_playtime_body(gowithme_playtime_buf, sizeof(gowithme_playtime_buf), gowithme_playtime_rows, n, &from,
+		                               gowithme_clock_offset);
 		if(!len) break;
 
-		int code = gwm_http_post(cfg, GWM_PATH_PLAYTIMES, gwm_playtime_buf, len);
-		gwm_log("playtimes: %d -> %d", from - before, code);
+		int code = gowithme_http_post(cfg, GOWITHME_PATH_PLAYTIMES, gowithme_playtime_buf, len);
+		gowithme_log("playtimes: %d -> %d", from - before, code);
 
 		/* A server from before this route answers 404. */
 		if(code == 404) return 1;
@@ -262,6 +262,6 @@ static int gwm_playtime_send(const gwm_config_t *cfg)
 	return 1;
 }
 
-#endif /* GWM_HOST_TEST */
+#endif /* GOWITHME_HOST_TEST */
 
-#endif /* GWM_PLAYTIME_H */
+#endif /* GOWITHME_PLAYTIME_H */

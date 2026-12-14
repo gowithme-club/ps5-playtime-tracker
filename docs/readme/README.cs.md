@@ -97,8 +97,7 @@ Ne. Potřebuje konzoli, která už jailbreak má a umí načítat ELF payloady.
 
 **Musí běžet pořád?**
 Ne. Relace zůstávají v systémovém deníku a payload si je načte při příštím
-spuštění. Oznámení o trofejích z her pro PS4 po čase zmizí, takže pokud hraješ
-hry pro PS4, spouštěj payload pravidelně.
+spuštění. Stejně tak trofeje.
 
 **Na jedné konzoli hraje víc lidí. Do čího profilu se hry zapíšou?**
 Hry každého profilu na konzoli se zapisují do profilu na gowithme.club, se

@@ -98,9 +98,8 @@ Tidak. Payload ini memerlukan konsol yang sudah di-jailbreak dan bisa
 menjalankan payload ELF.
 
 **Apakah payload harus terus berjalan?**
-Tidak. Sesi tetap tersimpan di jurnal sistem dan diambil saat payload
-dijalankan lagi. Notifikasi trofi PS4 hilang setelah beberapa waktu, jadi
-jalankan payload secara rutin jika Anda memainkan game PS4.
+Tidak. Sesi tetap tersimpan di jurnal sistem dan diambil saat payload dijalankan
+lagi. Begitu juga trofi.
 
 **Beberapa orang bermain di satu konsol. Game masuk ke profil siapa?**
 Game dari setiap profil konsol masuk ke profil gowithme.club yang tertaut

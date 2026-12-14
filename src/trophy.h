@@ -1,8 +1,10 @@
 /* A trophy from a notification.
  *
- * PS4 trophy files (trophy.img) are encrypted, but the system posts every
- * earned trophy as a notification in /system_data/priv/mms/notification2.db
- * with bundle_name = 'local:Trophy', and raw_data holds all the server needs:
+ * The system posts every earned trophy as a notification in
+ * /system_data/priv/mms/notification2.db with bundle_name = 'local:Trophy'.
+ * For a PS4 game it is the one source with the trophy's name and grade (its
+ * image, trophy1.h, has ids and times only), and raw_data holds all the
+ * server needs:
  *
  *   telemetryData.parameters: isTrophyAttained, isTrophyLegacy, trophyGrade,
  *                             trophyId, trophyName, trophyNpCommIdLegacy
@@ -18,8 +20,8 @@
  * (tests/fixtures/trophy_ps4.json).
  */
 
-#ifndef GWM_TROPHY_H
-#define GWM_TROPHY_H
+#ifndef GOWITHME_TROPHY_H
+#define GOWITHME_TROPHY_H
 
 #include <ctype.h>
 #include <stdlib.h>
@@ -29,7 +31,7 @@
 #include "record.h"
 
 /* Gets parameter name from a URL like "pstc:browse?comm=X&trophy=Y". */
-static int gwm_url_param(const char *url, const char *name, char *out, size_t size)
+static int gowithme_url_param(const char *url, const char *name, char *out, size_t size)
 {
 	size_t nl = strlen(name);
 	const char *p = strchr(url, '?');
@@ -52,7 +54,7 @@ static int gwm_url_param(const char *url, const char *name, char *out, size_t si
 
 /* NPWR12345_00: four letters, five digits, underscore, two digits. The set
  * is a key on the server, so no garbage gets through. */
-static int gwm_set_id_valid(const char *s)
+static int gowithme_set_id_valid(const char *s)
 {
 	if(strlen(s) != 12) return 0;
 	for(int i = 0; i < 4; i++)  if(!isupper((unsigned char)s[i])) return 0;
@@ -63,7 +65,7 @@ static int gwm_set_id_valid(const char *s)
 
 /* Parses raw_data. Returns 1 for an earned trophy with a valid set and
  * number. */
-static int gwm_trophy_parse(const char *raw, gwm_trophy_t *t)
+static int gowithme_trophy_parse(const char *raw, gowithme_trophy_t *t)
 {
 	char url[256], tmp[32];
 	int attained = 0;
@@ -72,40 +74,40 @@ static int gwm_trophy_parse(const char *raw, gwm_trophy_t *t)
 
 	/* Some trophy notifications are not about earning one (progress, for
 	 * example). A present, false flag means skip. */
-	if(gwm_json_get_bool(raw, "isTrophyAttained", &attained) && !attained) return 0;
+	if(gowithme_json_get_bool(raw, "isTrophyAttained", &attained) && !attained) return 0;
 
-	gwm_json_get_bool(raw, "isTrophyLegacy", &t->legacy);
+	gowithme_json_get_bool(raw, "isTrophyLegacy", &t->legacy);
 
-	if(!gwm_json_get_str(raw, "trophyNpCommIdLegacy", t->set_id, sizeof(t->set_id)) || !t->set_id[0])
-		gwm_json_get_str(raw, "trophyNpCommId", t->set_id, sizeof(t->set_id));
+	if(!gowithme_json_get_str(raw, "trophyNpCommIdLegacy", t->set_id, sizeof(t->set_id)) || !t->set_id[0])
+		gowithme_json_get_str(raw, "trophyNpCommId", t->set_id, sizeof(t->set_id));
 
-	int have_id = gwm_json_get_i64(raw, "trophyId", &t->id);
+	int have_id = gowithme_json_get_i64(raw, "trophyId", &t->id);
 
-	if(gwm_json_get_str(raw, "actionUrl", url, sizeof(url)))
+	if(gowithme_json_get_str(raw, "actionUrl", url, sizeof(url)))
 	{
-		if(!gwm_set_id_valid(t->set_id))
-			gwm_url_param(url, "comm", t->set_id, sizeof(t->set_id));
-		if(!have_id && gwm_url_param(url, "trophy", tmp, sizeof(tmp)))
+		if(!gowithme_set_id_valid(t->set_id))
+			gowithme_url_param(url, "comm", t->set_id, sizeof(t->set_id));
+		if(!have_id && gowithme_url_param(url, "trophy", tmp, sizeof(tmp)))
 		{
 			t->id = strtoll(tmp, NULL, 10);
 			have_id = 1;
 		}
 	}
 
-	if(!gwm_set_id_valid(t->set_id) || !have_id || t->id < 0) return 0;
+	if(!gowithme_set_id_valid(t->set_id) || !have_id || t->id < 0) return 0;
 
 	/* The system capitalizes the grade ("Bronze"); the server expects lowercase. */
-	if(gwm_json_get_str(raw, "trophyGrade", t->grade, sizeof(t->grade)))
+	if(gowithme_json_get_str(raw, "trophyGrade", t->grade, sizeof(t->grade)))
 		for(char *c = t->grade; *c; c++) *c = (char)tolower((unsigned char)*c);
 	if(strcmp(t->grade, "bronze") && strcmp(t->grade, "silver") &&
 	   strcmp(t->grade, "gold") && strcmp(t->grade, "platinum"))
 		t->grade[0] = 0;
 
-	gwm_json_get_str(raw, "trophyName", t->name, sizeof(t->name));
-	gwm_json_get_str(raw, "secondaryText", t->detail, sizeof(t->detail));
-	gwm_json_get_str(raw, "trophySetName", t->set_name, sizeof(t->set_name));
+	gowithme_json_get_str(raw, "trophyName", t->name, sizeof(t->name));
+	gowithme_json_get_str(raw, "secondaryText", t->detail, sizeof(t->detail));
+	gowithme_json_get_str(raw, "trophySetName", t->set_name, sizeof(t->set_name));
 
 	return 1;
 }
 
-#endif /* GWM_TROPHY_H */
+#endif /* GOWITHME_TROPHY_H */

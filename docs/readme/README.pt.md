@@ -100,8 +100,7 @@ ELF.
 
 **Tem de estar sempre em execução?**
 Não. As sessões ficam no registo do sistema e são recuperadas no arranque
-seguinte. As notificações de troféus de PS4 desaparecem passado algum tempo,
-por isso executa o payload com regularidade se jogares jogos de PS4.
+seguinte. O mesmo se aplica aos troféus.
 
 **Várias pessoas jogam na mesma consola. Em que perfil ficam os jogos?**
 Os jogos de cada perfil da consola vão para o perfil do gowithme.club a que
