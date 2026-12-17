@@ -15,17 +15,19 @@
  * pending.jsonl and is dropped only once a journal session overlapping it
  * has been queued (journaled.txt keeps those across runs), or when the
  * journal does not count it (a media app, or seconds in the foreground).
- * Otherwise it is queued
- * after GOWITHME_PENDING_WAIT_SEC: that the journal merely shows the session
- * is not enough, as a row seen is not yet a row read and sent.
+ * Otherwise it is queued after GOWITHME_PENDING_WAIT_SEC: that the journal
+ * merely shows the session is not enough, as a row seen is not yet a row
+ * read and sent.
  *
  * Rows the system did upload are deleted, the newest included, and SQLite
  * gives a new row max(rowid) + 1: rows written after that take rowids that
  * were read before. The table still lies in the order rows were written, so
  * the read mark is a row (rowid, record_id, created_date), not a number: if
  * that row is gone or replaced, reading goes back to the last row created
- * before it (gowithme_journal_scan_ends). A session read twice is sent
- * twice, and the server keeps one: it is matched by its sourceSessionId.
+ * before it (gowithme_journal_scan_ends). On a console whose telemetry
+ * flows that is most passes, so a session read again is not queued again
+ * (gowithme_journal_done); after a restart one may go out twice, and the
+ * server keeps one, matched by its sourceSessionId.
  *
  * Clocks. The journal runs on its own clock, minutes away from the system
  * one. The offset is the difference between the newest timestamp inside the
@@ -217,16 +219,25 @@ static int gowithme_journal_same_row(const char *id, const char *created, const 
 	return !mark_id[0] || !id[0] || !strcmp(id, mark_id);
 }
 
-/* A stable session identity independent of both clock offsets. */
+/* The session's sourceSessionId, a stable identity independent of both
+ * clock offsets; "" when its appSessionId is not one. */
+#define GOWITHME_JOURNAL_ID_LEN 96
+static void gowithme_journal_session_id(char id[GOWITHME_JOURNAL_ID_LEN], const gowithme_jsess_t *js, int uid)
+{
+	int64_t raw_start;
+	id[0] = 0;
+	if(gowithme_journal_session_start(js->app_session_id, &raw_start))
+		snprintf(id, GOWITHME_JOURNAL_ID_LEN, "ps5-journal:%08x:%s:%s", (unsigned)uid, js->title_id, js->app_session_id);
+}
+
 static size_t gowithme_journal_record(char *out, size_t size, const char *account,
                                  const gowithme_jsess_t *js, int uid, const char *title,
                                  const char *started, const char *ended)
 {
 	size_t len = gowithme_build_session(out, size, account, js->title_id, title, started, ended, js->seconds);
-	int64_t raw_start;
-	if(!len || !gowithme_journal_session_start(js->app_session_id, &raw_start)) return len;
-	char id[96];
-	snprintf(id, sizeof(id), "ps5-journal:%08x:%s:%s", (unsigned)uid, js->title_id, js->app_session_id);
+	char id[GOWITHME_JOURNAL_ID_LEN];
+	gowithme_journal_session_id(id, js, uid);
+	if(!len || !id[0]) return len;
 	char *p = out + len - 1;
 	p = gowithme_lit(p, out + size, ",");
 	p = gowithme_json_kv(p, out + size, "sourceSessionId", id);
@@ -448,6 +459,28 @@ static int gowithme_journal_offset_known = 0;
 static gowithme_offsets_t gowithme_journal_offsets;
 static int64_t gowithme_journal_max_row;  /* the journal's last rowid at the last pass, for status.txt */
 static int gowithme_journal_rewinds;      /* passes of this run that went back over rows */
+
+/* Journal sessions this run has queued, or found sent from the poll, by
+ * sourceSessionId: a pass that goes back over rows reads their End again. A
+ * pass goes back GOWITHME_JOURNAL_SLACK_SEC, a few sessions at most. */
+#define GOWITHME_JOURNAL_DONE 64
+static char gowithme_journal_done[GOWITHME_JOURNAL_DONE][GOWITHME_JOURNAL_ID_LEN];
+static int gowithme_journal_done_n, gowithme_journal_done_next;
+
+static int gowithme_journal_done_has(const char *id)
+{
+	for(int i = 0; i < gowithme_journal_done_n; i++)
+		if(!strcmp(gowithme_journal_done[i], id)) return 1;
+	return 0;
+}
+
+static void gowithme_journal_done_add(const char *id)
+{
+	if(!id[0]) return;
+	snprintf(gowithme_journal_done[gowithme_journal_done_next], GOWITHME_JOURNAL_ID_LEN, "%s", id);
+	gowithme_journal_done_next = (gowithme_journal_done_next + 1) % GOWITHME_JOURNAL_DONE;
+	if(gowithme_journal_done_n < GOWITHME_JOURNAL_DONE) gowithme_journal_done_n++;
+}
 
 static gowithme_spans_t gowithme_journal_spans;  /* queued from the journal, copied to journaled.txt */
 static gowithme_spans_t gowithme_live_spans;     /* queued from the poll, copied to polled.txt */
@@ -1038,9 +1071,10 @@ static int gowithme_journal_commit(gowithme_state_t *state, const char *cfg_acco
 	if(r->recreated)
 		gowithme_log("journal: generation changed from %s to %s, database recreated",
 		        state->journal_epoch, r->epoch);
-	else if(r->rewound)
-		gowithme_log("journal: row %lld was deleted or replaced, reading again from row %lld (last row %lld)",
-		        (long long)r->rewound, (long long)r->from, (long long)r->max_row);
+	else if(r->rewound && (gowithme_journal_rewinds == 1 || !r->from_time[0]))
+		gowithme_log("journal: row %lld was deleted or replaced, reading again from row %lld (last row %lld)%s",
+		        (long long)r->rewound, (long long)r->from, (long long)r->max_row,
+		        gowithme_journal_rewinds == 1 ? "; later ones are only counted in status.txt" : "");
 
 	for(int i = 0; i < r->n_found; i++)
 	{
@@ -1059,9 +1093,14 @@ static int gowithme_journal_commit(gowithme_state_t *state, const char *cfg_acco
 				again = 1;
 		if(again) continue;
 
+		char id[GOWITHME_JOURNAL_ID_LEN];
+		gowithme_journal_session_id(id, js, r->found[i].uid);
+		if(id[0] && gowithme_journal_done_has(id)) continue;
+
 		if(gowithme_spans_hit(&gowithme_live_spans, js->title_id, account, start, end))
 		{
 			gowithme_log("journal: %s already sent from the poll, skipping", js->title_id);
+			gowithme_journal_done_add(id);
 			continue;
 		}
 		gowithme_journal_title(js->title_id, title, sizeof(title));
@@ -1086,6 +1125,7 @@ static int gowithme_journal_commit(gowithme_state_t *state, const char *cfg_acco
 		}
 
 		gowithme_spans_add(&gowithme_journal_spans, js->title_id, account, start, end);
+		gowithme_journal_done_add(id);
 		gowithme_log("journal: %s %s - %s, %lld s (%s)", js->title_id, started, ended, (long long)js->seconds, account);
 		queued++;
 	}

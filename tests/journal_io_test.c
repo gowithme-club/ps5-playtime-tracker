@@ -13,7 +13,13 @@
 #define GOWITHME_SESSION_QUEUE GOWITHME_DATA_DIR "/sessions.jsonl"
 #define GOWITHME_LOG_FILE GOWITHME_DATA_DIR "/log.txt"
 #define GOWITHME_LOG_OLD_FILE GOWITHME_DATA_DIR "/log.old.txt"
-static void gowithme_log(const char *fmt, ...) { (void)fmt; }
+static int log_lines;
+static char log_last[256];
+static void gowithme_log(const char *fmt, ...)
+{
+ va_list ap; va_start(ap, fmt); vsnprintf(log_last, sizeof(log_last), fmt, ap); va_end(ap);
+ log_lines++;
+}
 static int gowithme_game_title(const char *id, char *out, size_t n) { snprintf(out,n,"%s",id); return 1; }
 static void gowithme_user_account(const char *a, int uid, char *out, size_t n) { (void)uid; snprintf(out,n,"%s",a); }
 static int gowithme_user_foreground(void) { return 1; }
@@ -242,6 +248,44 @@ int main(void)
    CHECK(journaled.n == 1 && gowithme_spans_hit(&journaled, "PPSA38500", "Player", s0, e0));
    CHECK(!gowithme_spans_hit(&journaled, "PPSA38500", "Mira", s0, e0));
    unlink(GOWITHME_SESSION_QUEUE); unlink(GOWITHME_POLLED_FILE); unlink(GOWITHME_JOURNALED_FILE);
+ }
+
+ /* Passes that go back over rows read an End again: it is queued once. Where
+  * telemetry flows that is most passes, so only the first such pass of a
+  * run, or one from a mark with no time, is logged. */
+ {
+   gowithme_state_t st = {0};
+   gowithme_jread_t p = {0};
+   char q[4096];
+   p.offset_known = 1; p.n_found = 1; p.last_row = 31;
+   p.found[0].row = 31; p.found[0].uid = 317125739;
+   snprintf(p.epoch, sizeof(p.epoch), "2026-10-10T10:51:14.00Z");
+   snprintf(p.found[0].s.title_id, sizeof(p.found[0].s.title_id), "PPSA92006");
+   snprintf(p.found[0].s.app_session_id, sizeof(p.found[0].s.app_session_id), "63932990000000000");
+   gowithme_iso_to_unix("2026-12-15T12:00:00Z", &p.found[0].s.start);
+   gowithme_iso_to_unix("2026-12-15T12:30:00Z", &p.found[0].s.end);
+   p.found[0].s.seconds = 1800;
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 1);
+
+   snprintf(p.from_time, sizeof(p.from_time), "2026-12-15T12:31:00.00Z");
+   p.rewound = 40; log_lines = 0;
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 0);
+   CHECK(log_lines == 1 && strstr(log_last, "row 40 was deleted or replaced") && strstr(log_last, "status.txt"));
+   log_lines = 0;
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 0);
+   CHECK(log_lines == 0 && gowithme_journal_rewinds == 2);
+   p.from_time[0] = 0;
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 0);
+   CHECK(log_lines == 1 && !strstr(log_last, "status.txt"));
+   size_t n = gowithme_queue_read(GOWITHME_SESSION_QUEUE, q, sizeof(q) - 1);
+   q[n] = 0;
+   const char *first = strstr(q, "63932990000000000");
+   CHECK(first && !strstr(first + 1, "63932990000000000"));
+
+   /* The next session of the same game has its own appSessionId. */
+   snprintf(p.found[0].s.app_session_id, sizeof(p.found[0].s.app_session_id), "63932992000000000");
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 1);
+   unlink(GOWITHME_SESSION_QUEUE); unlink(GOWITHME_JOURNALED_FILE); unlink(GOWITHME_STATE_FILE);
  }
 
  char line[GOWITHME_RECORD_MAX];
