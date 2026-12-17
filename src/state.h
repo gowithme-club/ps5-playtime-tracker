@@ -1,12 +1,11 @@
 /* State kept between runs: the last trophy notification processed and the
- * last journal row read for sessions.
+ * last journal row read for sessions, with what that row was (journal.h).
  *
  * A single "key = value" file, rewritten whole through a temp file and
- * rename. Losing it is mostly harmless: notifications and the journal are
- * read again, and the server is idempotent, so a repeated trophy lands in
- * known rather than new. Journal sessions are the exception: their
- * timestamps depend on the journal clock offset (journal.h), and if that
- * moved by even a second the server would see new sessions.
+ * rename. Losing it is harmless: notifications and the journal are read
+ * again, and the server is idempotent: a repeated trophy lands in known
+ * rather than new, and a journal session sent again is matched by its
+ * sourceSessionId, whatever the clock offset did to its times.
  */
 
 #ifndef GOWITHME_STATE_H
@@ -27,6 +26,8 @@ typedef struct
 	int64_t notif_last_id;
 	int64_t journal_last_row;
 	char journal_epoch[32];
+	char journal_last_id[48];    /* record_id of row journal_last_row */
+	char journal_last_time[32];  /* its created_date, journal clock */
 } gowithme_state_t;
 
 static void gowithme_state_load(gowithme_state_t *s)
@@ -47,6 +48,16 @@ static void gowithme_state_load(gowithme_state_t *s)
 			line[strcspn(line, "\r\n")] = 0;
 			snprintf(s->journal_epoch, sizeof(s->journal_epoch), "%.31s", line + 16);
 		}
+		else if(!strncmp(line, "journal_last_id = ", 18))
+		{
+			line[strcspn(line, "\r\n")] = 0;
+			snprintf(s->journal_last_id, sizeof(s->journal_last_id), "%.47s", line + 18);
+		}
+		else if(!strncmp(line, "journal_last_time = ", 20))
+		{
+			line[strcspn(line, "\r\n")] = 0;
+			snprintf(s->journal_last_time, sizeof(s->journal_last_time), "%.31s", line + 20);
+		}
 
 	fclose(f);
 }
@@ -60,6 +71,8 @@ static void gowithme_state_save(const gowithme_state_t *s)
 	fprintf(f, "notif_last_id = %lld\n", (long long)s->notif_last_id);
 	fprintf(f, "journal_last_row = %lld\n", (long long)s->journal_last_row);
 	fprintf(f, "journal_epoch = %s\n", s->journal_epoch);
+	fprintf(f, "journal_last_id = %s\n", s->journal_last_id);
+	fprintf(f, "journal_last_time = %s\n", s->journal_last_time);
 	int failed = fflush(f) != 0 || ferror(f);
 	fsync(fileno(f));
 	fclose(f);

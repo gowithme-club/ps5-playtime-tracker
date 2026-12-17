@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- Fixed play sessions that sometimes never reached your profile.
+
 ## 1.6.0
 
 - Added hours played before the tracker was installed, for games still installed.

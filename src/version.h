@@ -5,7 +5,7 @@
 #ifndef GOWITHME_VERSION_H
 #define GOWITHME_VERSION_H
 
-#define GOWITHME_VERSION "1.6.0"
+#define GOWITHME_VERSION "1.6.1"
 
 /* The name people see: in Payload Manager (which splits
  * gowithme.club_v<version>.elf into a name and a version), in notifications,

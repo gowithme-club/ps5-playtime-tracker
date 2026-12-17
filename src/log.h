@@ -20,6 +20,7 @@
 #include "isotime.h"
 #include "json.h"
 #include "lang.h"
+#include "version.h"
 
 #define GOWITHME_LOG_FILE     GOWITHME_DATA_DIR "/log.txt"
 #define GOWITHME_LOG_OLD_FILE GOWITHME_DATA_DIR "/log.old.txt"

@@ -8,13 +8,24 @@
  * the seconds in the foreground without rest mode and the PS menu. Whose
  * game it was is in column user_id0.
  *
- * The journal is an upload queue for Sony. A jailbroken console stays off
- * PSN, uploads fail and rows pile up, so the journal remembers games played
- * while the payload was not running. Closed sessions therefore come from
- * here, and the payload's own poll (session.h) is a fallback: its session
- * waits in pending.jsonl and is queued only if the journal shows no
- * overlapping session of the same game within GOWITHME_PENDING_WAIT_SEC (the
- * journal is not written, or its rows already went to Sony).
+ * The journal is an upload queue for Sony. A console kept off PSN fails its
+ * uploads and rows pile up, so the journal remembers games played while the
+ * payload was not running. Closed sessions therefore come from here, and the
+ * payload's own poll (session.h) is a fallback: its session waits in
+ * pending.jsonl and is dropped only once a journal session overlapping it
+ * has been queued (journaled.txt keeps those across runs), or when the
+ * journal does not count it (a media app, or seconds in the foreground).
+ * Otherwise it is queued
+ * after GOWITHME_PENDING_WAIT_SEC: that the journal merely shows the session
+ * is not enough, as a row seen is not yet a row read and sent.
+ *
+ * Rows the system did upload are deleted, the newest included, and SQLite
+ * gives a new row max(rowid) + 1: rows written after that take rowids that
+ * were read before. The table still lies in the order rows were written, so
+ * the read mark is a row (rowid, record_id, created_date), not a number: if
+ * that row is gone or replaced, reading goes back to the last row created
+ * before it (gowithme_journal_scan_ends). A session read twice is sent
+ * twice, and the server keeps one: it is matched by its sourceSessionId.
  *
  * Clocks. The journal runs on its own clock, minutes away from the system
  * one. The offset is the difference between the newest timestamp inside the
@@ -180,11 +191,30 @@ static int64_t gowithme_offsets_sample(gowithme_offsets_t *o, int64_t latest, in
 	return best;
 }
 
-/* rowid can go down when the last row is deleted. Starting over is right
- * only when the database generation changes, not on max(rowid) alone. */
+/* A recreated database starts over from its first row. Rows deleted and
+ * rowids taken again are handled by the mark's identity instead
+ * (gowithme_journal_scan_ends). */
 static int64_t gowithme_journal_cursor(int64_t last, const char *old_epoch, const char *epoch)
 {
 	return old_epoch[0] && epoch[0] && strcmp(old_epoch, epoch) ? 0 : last;
+}
+
+/* A time on the journal clock as the journal writes it, so that strings
+ * compare as times: "2026-10-07T17:06:56.00Z". */
+static void gowithme_journal_time_str(char out[32], int64_t t)
+{
+	char iso[GOWITHME_ISO_LEN];
+
+	gowithme_iso_from_unix(iso, t);
+	snprintf(out, 32, "%.19s.00Z", iso);
+}
+
+/* Whether the row now at the mark is the row the mark was left on. A mark
+ * saved without an identity (an older version) takes the row it finds. */
+static int gowithme_journal_same_row(const char *id, const char *created, const char *mark_id, const char *mark_time)
+{
+	if(mark_time[0] && strcmp(created, mark_time)) return 0;
+	return !mark_id[0] || !id[0] || !strcmp(id, mark_id);
 }
 
 /* A stable session identity independent of both clock offsets. */
@@ -210,10 +240,11 @@ static int gowithme_spans_overlap(int64_t a0, int64_t a1, int64_t b0, int64_t b1
 }
 
 /* Recently queued sessions, so one game is not sent twice, from the
- * journal and from the poll. System time. Poll sessions are kept on disk
- * (polled.txt): the journal can be unreadable for days and then return the
- * same games, and the server, which matches sessions by exact startedAt,
- * would count them twice. 256 is weeks of play. */
+ * journal and from the poll: the server keeps the two copies as two
+ * sessions. System time. Both lists are kept on disk (polled.txt,
+ * journaled.txt): the journal can be unreadable for days and then return the
+ * same games, and a poll session waits across a restart. 256 is weeks of
+ * play. */
 #define GOWITHME_SPANS 256
 
 /* An empty account is any profile: spans saved before profiles were kept. */
@@ -376,6 +407,7 @@ static int gowithme_jfg_playing(const gowithme_jfg_t *t, const char *title_id, i
 #define GOWITHME_JOURNAL_DB "/system_data/priv/system_logger2/nobackup/database/sl2_log.db"
 #define GOWITHME_PENDING_FILE GOWITHME_DATA_DIR "/pending.jsonl"
 #define GOWITHME_POLLED_FILE GOWITHME_DATA_DIR "/polled.txt"
+#define GOWITHME_JOURNALED_FILE GOWITHME_DATA_DIR "/journaled.txt"
 
 /* The journal is read in place while the system writes to it several times
  * a second. A pass that overlaps a write is thrown away whole, so it must be
@@ -414,8 +446,10 @@ static int gowithme_jfg_playing(const gowithme_jfg_t *t, const char *title_id, i
 static int64_t gowithme_journal_offset = 0;
 static int gowithme_journal_offset_known = 0;
 static gowithme_offsets_t gowithme_journal_offsets;
+static int64_t gowithme_journal_max_row;  /* the journal's last rowid at the last pass, for status.txt */
+static int gowithme_journal_rewinds;      /* passes of this run that went back over rows */
 
-static gowithme_spans_t gowithme_journal_spans;  /* queued from the journal */
+static gowithme_spans_t gowithme_journal_spans;  /* queued from the journal, copied to journaled.txt */
 static gowithme_spans_t gowithme_live_spans;     /* queued from the poll, copied to polled.txt */
 
 static struct { int64_t next_check; int forced; int fails; int missing_logged; } gowithme_journal_seen = { 0, 1, 0, 0 };
@@ -436,7 +470,11 @@ typedef struct
 	gowithme_jfg_t jfg;                       /* gowithme_jfg with this pass's rows */
 	char running[GOWITHME_TITLE_ID_LEN];      /* the game loaded now, "" for none */
 	int64_t from;      /* journal_last_row the pass started from */
+	char from_id[48], from_time[32];   /* what that row was */
+	int64_t rewound;   /* the mark the pass went back from, 0 if it did not */
+	int recreated;     /* the database is new: read from its first row */
 	int64_t last_row;  /* last row read */
+	char last_id[48], last_time[32];   /* what that row is */
 	int64_t max_row;
 	char epoch[32];
 	int more;
@@ -470,12 +508,12 @@ static void gowithme_journal_title(const char *title_id, char *out, size_t size)
 	}
 }
 
-/* polled.txt: "PPSA35901 1760000000 1760000600 Fire" per line, oldest
- * first; lines from before profiles were kept have no name. */
-static void gowithme_polled_save(void)
+/* polled.txt and journaled.txt: "PPSA35901 1760000000 1760000600 Fire" per
+ * line, oldest first; lines from before profiles were kept have no name. */
+static void gowithme_spans_save(const gowithme_spans_t *l, const char *path)
 {
-	const char *tmp = GOWITHME_POLLED_FILE ".tmp";
-	const gowithme_spans_t *l = &gowithme_live_spans;
+	char tmp[160];
+	snprintf(tmp, sizeof(tmp), "%s.tmp", path);
 	FILE *f = fopen(tmp, "w");
 
 	if(!f) return;
@@ -490,30 +528,36 @@ static void gowithme_polled_save(void)
 	fclose(f);
 
 	if(failed) unlink(tmp);
-	else rename(tmp, GOWITHME_POLLED_FILE);
+	else rename(tmp, path);
 }
 
-/* Once per run. */
-static void gowithme_polled_load(void)
+static void gowithme_spans_load(gowithme_spans_t *l, const char *path)
 {
-	static int loaded = 0;
 	char id[GOWITHME_TITLE_ID_LEN];
 	long long a, b;
-
-	if(loaded) return;
-	loaded = 1;
-
-	FILE *f = fopen(GOWITHME_POLLED_FILE, "r");
+	FILE *f = fopen(path, "r");
 	char line[160], account[GOWITHME_ACCOUNT_LEN];
+
 	if(!f) return;
 	while(fgets(line, sizeof(line), f))
 	{
 		account[0] = 0;
 		line[strcspn(line, "\n")] = 0;
 		if(sscanf(line, "%15s %lld %lld %63[^\n]", id, &a, &b, account) >= 3)
-			gowithme_spans_add(&gowithme_live_spans, id, account, a, b);
+			gowithme_spans_add(l, id, account, a, b);
 	}
 	fclose(f);
+}
+
+/* Once per run. */
+static void gowithme_spans_load_once(void)
+{
+	static int loaded = 0;
+
+	if(loaded) return;
+	loaded = 1;
+	gowithme_spans_load(&gowithme_live_spans, GOWITHME_POLLED_FILE);
+	gowithme_spans_load(&gowithme_journal_spans, GOWITHME_JOURNALED_FILE);
 }
 
 /* Clock offset from the latest rows. 0 on an SQLite error. */
@@ -585,7 +629,95 @@ static void gowithme_journal_take_row(gowithme_jread_t *r, int64_t row, const ch
 	}
 }
 
-/* New Start and End rows after r->from. 0 on an SQLite error. */
+/* What row `row` is: its record_id and created_date. 1 if it exists, 0 if
+ * not, -1 on an SQLite error. A firmware whose tbl_log has no record_id is
+ * told rows apart by time alone. */
+static int gowithme_journal_row_identity(sqlite3 *db, int64_t row, char id[48], char created[32])
+{
+	sqlite3_stmt *q = NULL;
+
+	id[0] = created[0] = 0;
+	if(sqlite3_prepare_v2(db, "SELECT record_id, created_date FROM tbl_log WHERE rowid = ?", -1, &q, NULL) != SQLITE_OK &&
+	   sqlite3_prepare_v2(db, "SELECT NULL, created_date FROM tbl_log WHERE rowid = ?", -1, &q, NULL) != SQLITE_OK)
+		return -1;
+	sqlite3_bind_int64(q, 1, row);
+
+	int rc = sqlite3_step(q);
+	if(rc == SQLITE_ROW)
+	{
+		const char *a = (const char *)sqlite3_column_text(q, 0), *b = (const char *)sqlite3_column_text(q, 1);
+		snprintf(id, 48, "%s", a ? a : "");
+		snprintf(created, 32, "%s", b ? b : "");
+	}
+	sqlite3_finalize(q);
+	return rc == SQLITE_ROW ? 1 : rc == SQLITE_DONE ? 0 : -1;
+}
+
+/* The newest row at or below `below` created no later than `bound`. Rows lie
+ * in the order they were written, so this is a binary search by rowid: a few
+ * dozen lookups, however many rows came since. 0 if there is none, -1 on an
+ * SQLite error. */
+static int64_t gowithme_journal_row_before(sqlite3 *db, int64_t below, const char *bound)
+{
+	sqlite3_stmt *q = NULL;
+	int64_t lo = 0, hi = below, best = 0;
+
+	if(sqlite3_prepare_v2(db, "SELECT rowid, created_date FROM tbl_log WHERE rowid <= ? ORDER BY rowid DESC LIMIT 1",
+	                      -1, &q, NULL) != SQLITE_OK)
+		return -1;
+
+	/* The answer is best or lies in (lo, hi]. */
+	while(hi > lo)
+	{
+		int64_t mid = lo + (hi - lo + 1) / 2;
+
+		sqlite3_reset(q);
+		sqlite3_bind_int64(q, 1, mid);
+		int rc = sqlite3_step(q);
+		if(rc == SQLITE_DONE) { lo = mid; continue; }
+		if(rc != SQLITE_ROW) { best = -1; break; }
+
+		int64_t row = sqlite3_column_int64(q, 0);
+		const char *created = (const char *)sqlite3_column_text(q, 1);
+		if(created && strcmp(created, bound) <= 0) { best = row; lo = mid; }
+		else hi = row - 1;
+	}
+	sqlite3_finalize(q);
+	return best;
+}
+
+/* What row the pass stops on, for the next pass to check. 0 on an SQLite
+ * error. */
+static int gowithme_journal_mark(sqlite3 *db, gowithme_jread_t *r)
+{
+	if(r->last_row <= 0) { r->last_id[0] = r->last_time[0] = 0; return 1; }
+	return gowithme_journal_row_identity(db, r->last_row, r->last_id, r->last_time) >= 0;
+}
+
+/* The journal time of the newest row, 0 for an empty table. 0 on an SQLite
+ * error, 1 otherwise. */
+static int gowithme_journal_newest_time(sqlite3 *db, int64_t *t)
+{
+	sqlite3_stmt *q = NULL;
+
+	*t = 0;
+	if(sqlite3_prepare_v2(db, "SELECT created_date FROM tbl_log ORDER BY rowid DESC LIMIT 1", -1, &q, NULL) != SQLITE_OK)
+		return 0;
+	int rc = sqlite3_step(q);
+	if(rc == SQLITE_ROW && !gowithme_journal_time((const char *)sqlite3_column_text(q, 0), t)) *t = 0;
+	sqlite3_finalize(q);
+	return rc == SQLITE_ROW || rc == SQLITE_DONE;
+}
+
+/* New Start and End rows after r->from. 0 on an SQLite error.
+ *
+ * The mark first: if its row is gone or another row holds its rowid, the
+ * rows the system uploaded were deleted and new ones may have taken their
+ * rowids (the top of this file). Everything written since then lies above
+ * the newest row created before the mark's, less GOWITHME_JOURNAL_SLACK_SEC
+ * for rows written in the same second. A mark saved by an older version,
+ * with no time of its own, stands while its row exists; once it does not,
+ * reading goes back GOWITHME_JFG_LOOKBACK_SEC from the newest row. */
 static int gowithme_journal_scan_ends(sqlite3 *db, gowithme_jread_t *r)
 {
 	sqlite3_stmt *q = NULL;
@@ -597,10 +729,31 @@ static int gowithme_journal_scan_ends(sqlite3 *db, gowithme_jread_t *r)
 	sqlite3_finalize(q);
 	if(rc != SQLITE_ROW) return 0;
 
-	r->last_row = r->from;
+	if(r->from > 0)
+	{
+		char id[48], created[32];
+		int found = gowithme_journal_row_identity(db, r->from, id, created);
 
-	/* Deleting the last rows does not move the saved mark back. */
-	if(r->max_row <= r->from) return 1;
+		if(found < 0) return 0;
+		if(!found || !gowithme_journal_same_row(id, created, r->from_id, r->from_time))
+		{
+			int64_t t = 0;
+			char bound[32] = "";
+
+			if(r->from_time[0] && gowithme_journal_time(r->from_time, &t)) t -= GOWITHME_JOURNAL_SLACK_SEC;
+			else if(!gowithme_journal_newest_time(db, &t)) return 0;
+			else if(t) t -= GOWITHME_JFG_LOOKBACK_SEC;
+			if(t > 0) gowithme_journal_time_str(bound, t);
+
+			int64_t back = gowithme_journal_row_before(db, r->from < r->max_row ? r->from : r->max_row, bound);
+			if(back < 0) return 0;
+			if(back < r->from) r->rewound = r->from;
+			r->from = back;
+		}
+	}
+
+	r->last_row = r->from;
+	if(r->max_row <= r->from) return gowithme_journal_mark(db, r);
 
 	/* Where the window ends: the rowid of its last row, found on the table's
 	 * own tree without reading any row. */
@@ -642,11 +795,11 @@ static int gowithme_journal_scan_ends(sqlite3 *db, gowithme_jread_t *r)
 
 	/* The whole window was scanned, so the mark moves to its end rather than
 	 * to the last End row: otherwise every poll would page through thousands
-	 * of telemetry rows after it again. rowids only grow, so no new rows can
-	 * appear below max(rowid). */
+	 * of telemetry rows after it again. New rows go above max(rowid), and if
+	 * the rows above the mark are deleted first, the mark's row goes too. */
 	if(rows < GOWITHME_JOURNAL_BATCH) r->last_row = upper;
 	r->more = r->last_row < r->max_row;
-	return 1;
+	return gowithme_journal_mark(db, r);
 }
 
 /* A loaded game this run has no word on: its newest Start or End row up to
@@ -697,7 +850,9 @@ static int gowithme_journal_look_back(sqlite3 *db, gowithme_jread_t *r, const ch
  * not count. Rows go from newest to oldest down to the start of [js, je]: an End
  * before it cannot overlap, and a running session started earlier means the
  * payload was launched mid-game; an End will close it seconds after exit.
- * 1 yes, 0 no, -1 SQLite error. */
+ * 1 yes, 0 no, 2 the title is no game (a media app: its rows say so), 3 the
+ * overlapping session was in the foreground under GOWITHME_MIN_SESSION_SEC,
+ * so the journal sends nothing for it, -1 SQLite error. */
 static int gowithme_journal_covers(sqlite3 *db, const char *title_id, int uid, int64_t js, int64_t je)
 {
 	sqlite3_stmt *q = NULL;
@@ -725,6 +880,10 @@ static int gowithme_journal_covers(sqlite3 *db, const char *title_id, int uid, i
 		gowithme_jsess_t s;
 
 		if(!log || !strstr(log, needle)) continue;
+
+		char cat[32];
+		if(gowithme_json_get_str(log, "appCategoryType", cat, sizeof(cat)) && !strstr(cat, "game")) { covered = 2; break; }
+
 		if(uid != -1)
 		{
 			int users[GOWITHME_PLAYERS_MAX], n = gowithme_journal_row_users(q, 3, 7, users), mine = !n;
@@ -735,7 +894,11 @@ static int gowithme_journal_covers(sqlite3 *db, const char *title_id, int uid, i
 		if(!strcmp(ev, "ApplicationSessionEnd"))
 		{
 			if(!gowithme_journal_parse_end(log, created, &s)) continue;
-			if(gowithme_spans_overlap(s.start, s.end, js, je)) { covered = 1; break; }
+			if(gowithme_spans_overlap(s.start, s.end, js, je))
+			{
+				covered = s.seconds < GOWITHME_MIN_SESSION_SEC ? 3 : 1;
+				break;
+			}
 			if(n_ended < 16) snprintf(ended[n_ended++], sizeof(ended[0]), "%s", s.app_session_id);
 		}
 		else if(!seen_start)
@@ -758,7 +921,8 @@ static int gowithme_journal_covers(sqlite3 *db, const char *title_id, int uid, i
 	return covered;
 }
 
-/* For each line of pending.jsonl, whether the journal has it. 0 on an SQLite error. */
+/* For each line of pending.jsonl, what the journal says of it
+ * (gowithme_journal_covers). 0 on an SQLite error. */
 static int gowithme_journal_pending_covered(sqlite3 *db, gowithme_jread_t *r)
 {
 	static char buf[16384];
@@ -805,6 +969,8 @@ static int gowithme_journal_read(gowithme_state_t *state, gowithme_jread_t *r, c
 	r->offset = gowithme_journal_offset;
 	r->offset_known = gowithme_journal_offset_known;
 	r->from = state->journal_last_row;
+	snprintf(r->from_id, sizeof(r->from_id), "%s", state->journal_last_id);
+	snprintf(r->from_time, sizeof(r->from_time), "%s", state->journal_last_time);
 
 	if(!gowithme_db_stamp(GOWITHME_JOURNAL_DB, &before)) { snprintf(why, why_size, "being written"); return 0; }
 
@@ -831,6 +997,8 @@ static int gowithme_journal_read(gowithme_state_t *state, gowithme_jread_t *r, c
 	r->from = gowithme_journal_cursor(r->from, state->journal_epoch, r->epoch);
 	if(r->from != state->journal_last_row)
 	{
+		r->recreated = 1;
+		r->from_id[0] = r->from_time[0] = 0;
 		memset(&r->offsets, 0, sizeof(r->offsets));
 		r->offset_known = 0;
 	}
@@ -864,10 +1032,15 @@ static int gowithme_journal_commit(gowithme_state_t *state, const char *cfg_acco
 	gowithme_journal_offset = r->offset;
 	gowithme_journal_offset_known = 1;
 	gowithme_jfg = r->jfg;
+	gowithme_journal_max_row = r->max_row;
+	if(r->rewound) gowithme_journal_rewinds++;
 
-	if(r->from != state->journal_last_row)
+	if(r->recreated)
 		gowithme_log("journal: generation changed from %s to %s, database recreated",
 		        state->journal_epoch, r->epoch);
+	else if(r->rewound)
+		gowithme_log("journal: row %lld was deleted or replaced, reading again from row %lld (last row %lld)",
+		        (long long)r->rewound, (long long)r->from, (long long)r->max_row);
 
 	for(int i = 0; i < r->n_found; i++)
 	{
@@ -900,11 +1073,14 @@ static int gowithme_journal_commit(gowithme_state_t *state, const char *cfg_acco
 		line[len++] = '\n';
 
 		/* The queue refused: the mark stops before this row, which will be
-		 * processed again. */
+		 * processed again. That rowid may hold no row, so the mark carries
+		 * this row's time: the next pass goes back to the row before it. */
 		if(gowithme_queue_append(GOWITHME_SESSION_QUEUE, line, len) != 0)
 		{
 			gowithme_log("journal: session %s not queued", js->title_id);
 			r->last_row = r->found[i].row - 1;
+			r->last_id[0] = 0;
+			gowithme_journal_time_str(r->last_time, js->end);
 			r->more = 1;
 			break;
 		}
@@ -914,19 +1090,29 @@ static int gowithme_journal_commit(gowithme_state_t *state, const char *cfg_acco
 		queued++;
 	}
 
-	if(r->last_row != state->journal_last_row || strcmp(state->journal_epoch, r->epoch))
+	if(queued) gowithme_spans_save(&gowithme_journal_spans, GOWITHME_JOURNALED_FILE);
+
+	if(r->last_row != state->journal_last_row || strcmp(state->journal_epoch, r->epoch) ||
+	   strcmp(state->journal_last_id, r->last_id) || strcmp(state->journal_last_time, r->last_time))
 	{
 		snprintf(state->journal_epoch, sizeof(state->journal_epoch), "%s", r->epoch);
 		state->journal_last_row = r->last_row;
+		snprintf(state->journal_last_id, sizeof(state->journal_last_id), "%s", r->last_id);
+		snprintf(state->journal_last_time, sizeof(state->journal_last_time), "%s", r->last_time);
 		gowithme_state_save(state);
 	}
 
 	return queued;
 }
 
-/* Poll sessions from pending.jsonl: shown by the journal, drop; not shown
- * in time, queue. covered is the pass's answer per line, NULL when the
- * journal cannot be read now. */
+/* Poll sessions from pending.jsonl: a journal session overlapping one has
+ * been queued, drop it; the journal calls the title no game or has it in the
+ * foreground for seconds, drop it; otherwise queue it once
+ * GOWITHME_PENDING_WAIT_SEC has passed. covered is
+ * the pass's answer per line (gowithme_journal_covers), NULL when the journal
+ * cannot be read now. A session the journal shows but has not sent is sent
+ * from the poll: the journal's own copy, should it come later, is then
+ * skipped (polled.txt). */
 static int gowithme_pending_settle(const signed char *covered, int journal_exists, int64_t now)
 {
 	static char buf[16384];
@@ -951,10 +1137,18 @@ static int gowithme_pending_settle(const signed char *covered, int journal_exist
 		{
 			gowithme_log("pending: unparsable line dropped: %.80s", line);
 		}
-		else if(gowithme_spans_hit(&gowithme_journal_spans, title_id, account, start, end) ||
-		        (covered && i < GOWITHME_PENDING_LINES && covered[i] > 0))
+		else if(gowithme_spans_hit(&gowithme_journal_spans, title_id, account, start, end))
 		{
-			gowithme_log("pending: %s found in the journal, poll session dropped", title_id);
+			gowithme_log("pending: %s queued from the journal, poll session dropped", title_id);
+		}
+		else if(covered && i < GOWITHME_PENDING_LINES && covered[i] == 2)
+		{
+			gowithme_log("pending: %s is no game to the journal, poll session dropped", title_id);
+		}
+		else if(covered && i < GOWITHME_PENDING_LINES && covered[i] == 3)
+		{
+			gowithme_log("pending: %s was in the foreground under %d s, poll session dropped", title_id,
+			        GOWITHME_MIN_SESSION_SEC);
 		}
 		else if(!journal_exists || (covered && now - end >= GOWITHME_PENDING_WAIT_SEC) || now - end >= GOWITHME_PENDING_GIVE_UP_SEC)
 		{
@@ -963,7 +1157,10 @@ static int gowithme_pending_settle(const signed char *covered, int journal_exist
 			{
 				gowithme_spans_add(&gowithme_live_spans, title_id, account, start, end);
 				saved = 1;
-				gowithme_log("pending: %s not in the journal, sending the poll session", title_id);
+				if(covered && i < GOWITHME_PENDING_LINES && covered[i] == 1)
+					gowithme_log("pending: %s is in the journal but was not read from it, sending the poll session", title_id);
+				else
+					gowithme_log("pending: %s not in the journal, sending the poll session", title_id);
 				queued++;
 			}
 			else if(kept + line_len < sizeof(keep))
@@ -982,7 +1179,7 @@ static int gowithme_pending_settle(const signed char *covered, int journal_exist
 		line = nl + 1;
 	}
 
-	if(saved) gowithme_polled_save();
+	if(saved) gowithme_spans_save(&gowithme_live_spans, GOWITHME_POLLED_FILE);
 
 	/* Append what remains first, then cut what was read: a crash in between
 	 * repeats a line, and the server collapses identical lines. */
@@ -1025,7 +1222,7 @@ static int gowithme_journal_poll(gowithme_state_t *state, const char *cfg_accoun
 	if(!waiting && !running && !gowithme_journal_seen.forced && now < gowithme_journal_seen.next_check) return 0;
 	gowithme_journal_seen.next_check = now + GOWITHME_JOURNAL_IDLE_SEC;
 
-	gowithme_polled_load();
+	gowithme_spans_load_once();
 
 	if(!exists)
 	{

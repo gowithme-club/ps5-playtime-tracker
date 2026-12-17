@@ -23,6 +23,7 @@
 
 #include "clock.h"
 #include "config.h"
+#include "crash.h"
 #include "game.h"
 #include "http.h"
 #include "instance.h"
@@ -298,6 +299,9 @@ static void gowithme_write_status(void)
 	fprintf(f, "queue_trophies = %ld\n", gowithme_file_size(GOWITHME_TROPHY_QUEUE));
 	fprintf(f, "notif_last_id = %lld\n", (long long)gowithme_state.notif_last_id);
 	fprintf(f, "journal_last_row = %lld\n", (long long)gowithme_state.journal_last_row);
+	fprintf(f, "journal_last_time = %s\n", gowithme_state.journal_last_time);
+	fprintf(f, "journal_max_row = %lld\n", (long long)gowithme_journal_max_row);
+	fprintf(f, "journal_rewinds = %d\n", gowithme_journal_rewinds);
 	fprintf(f, "journal_offset = %lld\n", gowithme_journal_offset_known ? (long long)gowithme_journal_offset : 0LL);
 	fprintf(f, "queue_pending = %ld\n", gowithme_file_size(GOWITHME_PENDING_FILE));
 	fprintf(f, "trophy2_sets = %d\n", gowithme_t2_seen_n < 0 ? 0 : gowithme_t2_seen_n);
@@ -562,13 +566,16 @@ static void gowithme_poll(int *heartbeat_due)
 	int64_t now = gowithme_now_raw();
 	static char left[GOWITHME_TITLE_ID_LEN] = "";
 
+	gowithme_step = GOWITHME_STEP_GAME;
 	int running = gowithme_game_detect(title_id);
 	gowithme_game_loaded = running;
 
 	/* The journal first: it says whether the loaded game is played, and
 	 * who started it (journal.h). */
+	gowithme_step = GOWITHME_STEP_JOURNAL;
 	if(gowithme_journal_poll(&gowithme_state, gowithme_cfg.account, now, running ? title_id : NULL) > 0) *heartbeat_due = 1;
 
+	gowithme_step = GOWITHME_STEP_SESSION;
 	int users[GOWITHME_PLAYERS_MAX], n_users = 0;
 	int played = running ? gowithme_journal_playing(title_id, users, &n_users) : -1;
 	int playing = running && played != 0;
@@ -608,16 +615,21 @@ static void gowithme_poll(int *heartbeat_due)
 		*heartbeat_due = 1;
 	}
 
+	gowithme_step = GOWITHME_STEP_COOP;
 	gowithme_coop_update(now, gowithme_sess.active ? gowithme_sess.title_id : "", gowithme_sess.title, heartbeat_due);
 
+	gowithme_step = GOWITHME_STEP_NOTIF;
 	if(gowithme_notif_poll(&gowithme_state, gowithme_cfg.account) > 0) *heartbeat_due = 1;
+	gowithme_step = GOWITHME_STEP_TROPHY2;
 	if(gowithme_trophy2_poll(gowithme_cfg.account, now) > 0) *heartbeat_due = 1;
+	gowithme_step = GOWITHME_STEP_TROPHY1;
 	if(gowithme_trophy1_poll(gowithme_cfg.account, now, running) > 0) *heartbeat_due = 1;
 }
 
 int main(void)
 {
 	signal(SIGPIPE, SIG_IGN);
+	gowithme_crash_install();
 	setvbuf(stdout, NULL, _IONBF, 0);
 
 	mkdir(GOWITHME_DATA_DIR, 0777);
@@ -657,6 +669,7 @@ int main(void)
 	{
 		gowithme_poll(&heartbeat_due);
 
+		gowithme_step = GOWITHME_STEP_NET;
 		int64_t now = gowithme_now_raw();
 
 		if(now >= next_config)
@@ -677,8 +690,10 @@ int main(void)
 			next_heartbeat = gowithme_now_raw() + (gowithme_pass_again ? GOWITHME_BACKLOG_SEC : GOWITHME_HEARTBEAT_SEC);
 		}
 
+		gowithme_step = GOWITHME_STEP_STATUS;
 		gowithme_write_status();
 
+		gowithme_step = GOWITHME_STEP_WAIT;
 		for(int i = 0; i < GOWITHME_POLL_SEC; i++)
 		{
 			/* "Show a code" on the console page: a new pairing window after
@@ -721,8 +736,10 @@ int main(void)
 				p = gowithme_lit(p, end, ",");
 				p = gowithme_json_kv(p, end, "signedIn", gowithme_foreground);
 				p = gowithme_lit(p, end, gowithme_cfg.valid ? ",\"linked\":true}" : ",\"linked\":false}");
+				gowithme_step = GOWITHME_STEP_REPORT;
 				gowithme_write_status();
 				gowithme_web_report_done(gowithme_report_send(&gowithme_cfg, facts, code, sizeof(code)) == 200 ? code : NULL);
+				gowithme_step = GOWITHME_STEP_WAIT;
 			}
 
 			if(gowithme_web_welcome_read() && !gowithme_welcome_seen)
