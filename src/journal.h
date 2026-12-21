@@ -212,10 +212,11 @@ static void gowithme_journal_time_str(char out[32], int64_t t)
 }
 
 /* Whether the row now at the mark is the row the mark was left on. A mark
- * saved without an identity (an older version) takes the row it finds. */
+ * saved by an older version has no time: rows below it may have been
+ * written since and never read, so it is never taken as standing. */
 static int gowithme_journal_same_row(const char *id, const char *created, const char *mark_id, const char *mark_time)
 {
-	if(mark_time[0] && strcmp(created, mark_time)) return 0;
+	if(!mark_time[0] || strcmp(created, mark_time)) return 0;
 	return !mark_id[0] || !id[0] || !strcmp(id, mark_id);
 }
 
@@ -748,9 +749,12 @@ static int gowithme_journal_newest_time(sqlite3 *db, int64_t *t)
  * rows the system uploaded were deleted and new ones may have taken their
  * rowids (the top of this file). Everything written since then lies above
  * the newest row created before the mark's, less GOWITHME_JOURNAL_SLACK_SEC
- * for rows written in the same second. A mark saved by an older version,
- * with no time of its own, stands while its row exists; once it does not,
- * reading goes back GOWITHME_JFG_LOOKBACK_SEC from the newest row. */
+ * for rows written in the same second. The window is counted from the
+ * mark's own rowid, not from where reading went back to: otherwise, where
+ * the last GOWITHME_JOURNAL_SLACK_SEC hold more rows than a window, every
+ * pass would end short of the last and never get further. A mark saved by
+ * an older version, with no time of its own, goes back
+ * GOWITHME_JFG_LOOKBACK_SEC from the newest row. */
 static int gowithme_journal_scan_ends(sqlite3 *db, gowithme_jread_t *r)
 {
 	sqlite3_stmt *q = NULL;
@@ -790,11 +794,12 @@ static int gowithme_journal_scan_ends(sqlite3 *db, gowithme_jread_t *r)
 
 	/* Where the window ends: the rowid of its last row, found on the table's
 	 * own tree without reading any row. */
-	int64_t upper = r->max_row;
+	int64_t upper = r->max_row, counted_from = r->from;
+	if(r->rewound && r->from_time[0]) counted_from = r->rewound < r->max_row ? r->rewound : r->max_row;
 	if(sqlite3_prepare_v2(db, "SELECT rowid FROM tbl_log WHERE rowid > ? ORDER BY rowid LIMIT 1 OFFSET ?",
 	                      -1, &q, NULL) != SQLITE_OK)
 		return 0;
-	sqlite3_bind_int64(q, 1, r->from);
+	sqlite3_bind_int64(q, 1, counted_from);
 	sqlite3_bind_int(q, 2, GOWITHME_JOURNAL_WINDOW - 1);
 	rc = sqlite3_step(q);
 	if(rc == SQLITE_ROW) upper = sqlite3_column_int64(q, 0);
@@ -883,9 +888,12 @@ static int gowithme_journal_look_back(sqlite3 *db, gowithme_jread_t *r, const ch
  * not count. Rows go from newest to oldest down to the start of [js, je]: an End
  * before it cannot overlap, and a running session started earlier means the
  * payload was launched mid-game; an End will close it seconds after exit.
- * 1 yes, 0 no, 2 the title is no game (a media app: its rows say so), 3 the
+ * 1 yes, 0 no, 2 the title is no game (a media app: its rows say so), 3 every
  * overlapping session was in the foreground under GOWITHME_MIN_SESSION_SEC,
- * so the journal sends nothing for it, -1 SQLite error. */
+ * so the journal sends nothing for them, -1 SQLite error. A session the
+ * journal started within [js, je] whose End is not there (the system deleted
+ * it, or the game crashed) leaves the answer at 1: the poll session may be
+ * all that is left of it. */
 static int gowithme_journal_covers(sqlite3 *db, const char *title_id, int uid, int64_t js, int64_t je)
 {
 	sqlite3_stmt *q = NULL;
@@ -929,15 +937,17 @@ static int gowithme_journal_covers(sqlite3 *db, const char *title_id, int uid, i
 			if(!gowithme_journal_parse_end(log, created, &s)) continue;
 			if(gowithme_spans_overlap(s.start, s.end, js, je))
 			{
-				covered = s.seconds < GOWITHME_MIN_SESSION_SEC ? 3 : 1;
-				break;
+				if(s.seconds >= GOWITHME_MIN_SESSION_SEC) { covered = 1; break; }
+				covered = 3;
 			}
 			if(n_ended < 16) snprintf(ended[n_ended++], sizeof(ended[0]), "%s", s.app_session_id);
 		}
-		else if(!seen_start)
+		else if(!seen_start || covered == 3)
 		{
-			/* Rows go from newest to oldest, so the last session's End,
-			 * if there is one, has already been seen above. */
+			/* Rows go from newest to oldest, so a session's End, if there is
+			 * one, has already been seen above. The newest Start without its
+			 * End is a session still running; an older one, once the sessions
+			 * found are too short to count, is a session whose End is gone. */
 			char id[24] = "";
 			int open = 1;
 
@@ -1071,10 +1081,13 @@ static int gowithme_journal_commit(gowithme_state_t *state, const char *cfg_acco
 	if(r->recreated)
 		gowithme_log("journal: generation changed from %s to %s, database recreated",
 		        state->journal_epoch, r->epoch);
-	else if(r->rewound && (gowithme_journal_rewinds == 1 || !r->from_time[0]))
-		gowithme_log("journal: row %lld was deleted or replaced, reading again from row %lld (last row %lld)%s",
-		        (long long)r->rewound, (long long)r->from, (long long)r->max_row,
-		        gowithme_journal_rewinds == 1 ? "; later ones are only counted in status.txt" : "");
+	else if(r->rewound && !r->from_time[0])
+		gowithme_log("journal: the mark at row %lld has no time (an older version saved it), reading again from row %lld (last row %lld)",
+		        (long long)r->rewound, (long long)r->from, (long long)r->max_row);
+	else if(r->rewound && gowithme_journal_rewinds == 1)
+		gowithme_log("journal: row %lld was deleted or replaced, reading again from row %lld (last row %lld); "
+		        "later ones are only counted in status.txt",
+		        (long long)r->rewound, (long long)r->from, (long long)r->max_row);
 
 	for(int i = 0; i < r->n_found; i++)
 	{
@@ -1093,9 +1106,14 @@ static int gowithme_journal_commit(gowithme_state_t *state, const char *cfg_acco
 				again = 1;
 		if(again) continue;
 
+		/* An End without an appSessionId has no sourceSessionId; its row
+		 * still names it. */
 		char id[GOWITHME_JOURNAL_ID_LEN];
 		gowithme_journal_session_id(id, js, r->found[i].uid);
-		if(id[0] && gowithme_journal_done_has(id)) continue;
+		if(!id[0])
+			snprintf(id, sizeof(id), "noid:%08x:%s:%lld:%lld", (unsigned)r->found[i].uid, js->title_id,
+			         (long long)js->start, (long long)js->end);
+		if(gowithme_journal_done_has(id)) continue;
 
 		if(gowithme_spans_hit(&gowithme_live_spans, js->title_id, account, start, end))
 		{

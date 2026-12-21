@@ -109,11 +109,12 @@ int main(void)
  CHECK(gowithme_journal_scan_ends(db, &again));
  CHECK(!again.rewound && again.from == 45 && again.n_found == 0 && again.last_row == 45);
 
- /* A mark saved by an older version has no identity: the row on it is taken
-  * as its own, and a missing one goes back 12 hours from the newest row. */
+ /* A mark saved by an older version has no time: rows below it may never
+  * have been read, so reading goes back 12 hours from the newest row, whether
+  * or not a row stands on it. */
  memset(&again, 0, sizeof(again)); again.offset_known = 1; again.from = 44;
  CHECK(gowithme_journal_scan_ends(db, &again));
- CHECK(!again.rewound && again.last_row == 45);
+ CHECK(again.rewound == 44 && again.from == 0 && again.n_found == 1 && again.last_row == 45);
  CHECK_STR(again.last_id, "new-45");
  memset(&again, 0, sizeof(again)); again.offset_known = 1; again.from = 115840;
  CHECK(gowithme_journal_scan_ends(db, &again));
@@ -131,6 +132,27 @@ int main(void)
  sqlite3_exec(db, "DELETE FROM tbl_log WHERE rowid % 3 = 0", NULL,NULL,NULL);
  CHECK(gowithme_journal_row_before(db, 45, "2026-12-15T19:30:30.00Z") == 29);
  CHECK(gowithme_journal_row_before(db, 30, "2026-12-15T19:20:00.00Z") == 20);
+ sqlite3_close(db);
+
+ /* Where the last two minutes hold more rows than a window, a pass that goes
+  * back still ends past the mark it went back from. */
+ db = NULL; sqlite3_open(":memory:", &db);
+ sqlite3_exec(db, "CREATE TABLE tbl_log(event_id TEXT,created_date TEXT,updated_date TEXT,log TEXT,log_header TEXT,record_id TEXT,"
+   "user_id0 INTEGER DEFAULT -1,user_id1 INTEGER DEFAULT -1,user_id2 INTEGER DEFAULT -1,user_id3 INTEGER DEFAULT -1)", NULL,NULL,NULL);
+ sqlite3_exec(db, "BEGIN", NULL,NULL,NULL);
+ for(int i = 1; i <= 1500; i++)
+ {
+   char t[32], rec[16];
+   snprintf(t, sizeof(t), "2026-12-15T19:%02d:%02d.%02dZ", i / 600, i / 10 % 60, i % 10 * 10);
+   snprintf(rec, sizeof(rec), "r-%d", i);
+   ROW(i, "TelemetryDropped", t, "{}", rec);
+ }
+ sqlite3_exec(db, "COMMIT", NULL,NULL,NULL);
+ memset(&again, 0, sizeof(again)); again.offset_known = 1; again.from = 1200;
+ snprintf(again.from_id, sizeof(again.from_id), "gone");
+ snprintf(again.from_time, sizeof(again.from_time), "2026-12-15T19:02:00.00Z");
+ CHECK(gowithme_journal_scan_ends(db, &again));
+ CHECK(again.rewound == 1200 && again.from == 0 && again.last_row == 1500 && !again.more);
  sqlite3_close(db);
  #undef ROW
 
@@ -151,7 +173,10 @@ int main(void)
  sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,log_header,event_id) VALUES(30,317125740,'2026-11-26T18:05:00.00Z',"
    "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA92006\",\"appSessionId\":\"63931312109000000\",\"totalFgTime\":991,\"sessionEndReason\":\"suspend\"}',"
    "'{\"localUserIds\":[\"12e6f46c\"]}','ApplicationSessionEnd')", NULL,NULL,NULL);
- r.from = r.last_row; r.n_found = 0;
+ #define READ_ON(x) do { (x).from = (x).last_row; (x).n_found = 0; (x).rewound = 0; \
+   snprintf((x).from_id, sizeof((x).from_id), "%s", (x).last_id); \
+   snprintf((x).from_time, sizeof((x).from_time), "%s", (x).last_time); } while(0)
+ READ_ON(r);
  CHECK(gowithme_journal_scan_ends(db, &r));
  CHECK(gowithme_jfg_playing(&r.jfg, "PPSA92006", users, &n_users) == 0);
  CHECK(r.n_found == 1 && r.found[0].uid == 317125740);
@@ -164,9 +189,9 @@ int main(void)
  sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,log_header,event_id) VALUES(41,317125740,'2026-11-26T18:30:00.00Z',"
    "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA92006\",\"appSessionId\":\"63931314000000000\",\"totalFgTime\":324,\"userControllerActiveTime\":321}',"
    "'{\"localUserIds\":[\"12e6f46c\"]}','ApplicationSessionEnd')", NULL,NULL,NULL);
- r.from = r.last_row; r.n_found = 0;
+ READ_ON(r);
  CHECK(gowithme_journal_scan_ends(db, &r));
- CHECK(r.n_found == 2 && r.found[0].uid == 317125739 && r.found[1].uid == 317125740);
+ CHECK(!r.rewound && r.n_found == 2 && r.found[0].uid == 317125739 && r.found[1].uid == 317125740);
 
  /* A copy started later looks back once: left, so the loaded game is not
   * played; a game the journal never saw is unknown. */
@@ -199,6 +224,28 @@ int main(void)
  CHECK(gowithme_journal_covers(db, "PPSA01650", -1, js, je) == 2);
  gowithme_iso_to_unix("2026-11-26T19:00:00Z", &js); gowithme_iso_to_unix("2026-11-26T19:30:00Z", &je);
  CHECK(gowithme_journal_covers(db, "PPSA99306", 317125739, js, je) == 3);
+
+ /* A game played for two hours, then started again for seconds: the short
+  * session does not drop the poll session while the long one's End is gone,
+  * and does not hide that End when it is there. */
+ sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(60,317125739,'2026-11-26T20:00:00.00Z',"
+   "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA77001\",\"appSessionId\":\"63931320000000000\"}',"
+   "'ApplicationSessionStart')", NULL,NULL,NULL);
+ sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(62,317125739,'2026-11-26T21:58:25.00Z',"
+   "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA77001\",\"appSessionId\":\"63931327105000000\"}',"
+   "'ApplicationSessionStart')", NULL,NULL,NULL);
+ sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(63,317125739,'2026-11-26T21:58:30.00Z',"
+   "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA77001\",\"appSessionId\":\"63931327105000000\",\"totalFgTime\":5}',"
+   "'ApplicationSessionEnd')", NULL,NULL,NULL);
+ gowithme_iso_to_unix("2026-11-26T20:00:10Z", &js); gowithme_iso_to_unix("2026-11-26T21:59:00Z", &je);
+ CHECK(gowithme_journal_covers(db, "PPSA77001", -1, js, je) == 1);
+ gowithme_iso_to_unix("2026-11-26T21:58:20Z", &js);
+ CHECK(gowithme_journal_covers(db, "PPSA77001", -1, js, je) == 3);
+ sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(61,317125739,'2026-11-26T21:57:00.00Z',"
+   "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA77001\",\"appSessionId\":\"63931320000000000\",\"totalFgTime\":7000}',"
+   "'ApplicationSessionEnd')", NULL,NULL,NULL);
+ gowithme_iso_to_unix("2026-11-26T20:00:10Z", &js);
+ CHECK(gowithme_journal_covers(db, "PPSA77001", -1, js, je) == 1);
  sqlite3_close(db);
 
  gowithme_state_t state = {0}, loaded;
@@ -285,6 +332,12 @@ int main(void)
    /* The next session of the same game has its own appSessionId. */
    snprintf(p.found[0].s.app_session_id, sizeof(p.found[0].s.app_session_id), "63932992000000000");
    CHECK(gowithme_journal_commit(&st, "Player", &p) == 1);
+
+   /* An End without an appSessionId is known by its row: queued once too. */
+   p.found[0].s.app_session_id[0] = 0;
+   snprintf(p.found[0].s.title_id, sizeof(p.found[0].s.title_id), "PPSA92007");
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 1);
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 0);
    unlink(GOWITHME_SESSION_QUEUE); unlink(GOWITHME_JOURNALED_FILE); unlink(GOWITHME_STATE_FILE);
  }
 
