@@ -71,8 +71,8 @@ jocurile PS5 și PS4 și le sincronizează cu profilul tău de pe
 
 1. Descarcă `gowithme.club_v<version>.elf` din
    [ultima versiune](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Lansează-l din Payload Manager. Consola afișează un cod din șase cifre,
-   iar în Media apare aplicația gowithme.club.
+2. Lansează-l din Payload Manager. În „Fișiere media” apare aplicația
+   gowithme.club.
 3. Deschide aplicația și scanează codul QR cu telefonul sau introdu codul pe
    [gowithme.club/ps5](https://gowithme.club/ps5). Conectează-te cu Google,
    Telegram sau Discord; la prima conectare se creează un cont nou.
@@ -118,9 +118,8 @@ să nu-i dea payloadului numele profilurilor, iar atunci site-ul afișează
 profilurile după ID.
 
 **Rămâne activ după repornire?**
-Cu Payload Manager, da: la prima rulare, payloadul se adaugă singur la rularea
-automată din Payload Manager și pornește după fiecare jailbreak. Comutatorul
-Pornire automată din Setările aplicației oprește asta. Cu alt loader,
+Cu Payload Manager, da: pornește după fiecare jailbreak dacă opțiunea Pornire
+automată e activată în Setările aplicației gowithme.club. Cu alt loader,
 lansează-l din nou după fiecare jailbreak sau adaugă-l la pornirea automată
 (autoload) a acelui loader.
 
@@ -136,11 +135,15 @@ deblocate, numele profilului de pe consolă, numele consolei din setări,
 versiunea de firmware și un identificator anonim al consolei: un hash al ID-ului
 ei hardware.
 
+**Cum îl actualizez?**
+Lansează fișierul nou în locul celui vechi. Consola rămâne legată.
+
 **Cum îl dezinstalez?**
-Nu mai lansa payloadul, șterge aplicația gowithme.club din Media cu butonul
-OPTIONS și opțiunea Ștergere (Delete), apoi șterge `/data/gowithme.club` de pe
-consolă. Ca să anulezi legarea consolei, șterge-o din setările tale de pe
-gowithme.club.
+Șterge payloadul din Payload Manager sau nu-l mai lansa, apoi repornește
+consola. După aceea șterge aplicația gowithme.club din „Fișiere media” cu
+butonul OPTIONS și opțiunea Ștergere (Delete) și șterge `/data/gowithme.club` de
+pe consolă. Ca să anulezi legarea consolei, deconecteaz-o din setările tale de
+pe gowithme.club.
 
 ## Compilare din cod sursă
 

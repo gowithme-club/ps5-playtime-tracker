@@ -70,8 +70,8 @@ PSN-tiliä ei tarvita.
 
 1. Lataa `gowithme.club_v<version>.elf`
    [uusimmasta julkaisusta](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Käynnistä se Payload Manager -sovelluksessa. Konsoli näyttää
-   kuusinumeroisen koodin, ja gowithme.club ilmestyy Media-osioon.
+2. Käynnistä se Payload Manager -sovelluksessa. Mediasisältö-osioon ilmestyy
+   gowithme.club-ruutu.
 3. Avaa ruutu ja skannaa sen QR-koodi puhelimellasi tai syötä koodi
    osoitteessa [gowithme.club/ps5](https://gowithme.club/ps5). Kirjaudu sisään
    Google-, Telegram- tai Discord-tilillä; uusi tili luodaan ensimmäisellä
@@ -121,11 +121,10 @@ välttämättä anna payloadille profiilien nimiä, ja sivusto näyttää profii
 silloin niiden tunnisteilla.
 
 **Säilyykö se uudelleenkäynnistyksen yli?**
-Payload Managerilla kyllä: ensimmäisellä käynnistyskerralla payload lisää
-itsensä Payload Managerin autoload-listaan ja käynnistyy jokaisen jailbreakin
-jälkeen. Ruudun Asetukset-näkymän Automaattikäynnistys-kytkin poistaa sen
-käytöstä. Muulla lataajalla lataa se uudelleen jokaisen jailbreakin jälkeen tai
-lisää se lataajan autoload-listaan.
+Payload Managerilla kyllä: se käynnistyy jokaisen jailbreakin jälkeen, kun
+ruudun Asetukset-näkymän Automaattikäynnistys-kytkin on päällä. Muulla
+lataajalla lataa se uudelleen jokaisen jailbreakin jälkeen tai lisää se
+lataajan autoload-listaan.
 
 **Tarvitseeko se internetyhteyden?**
 Konsolin yhdistämiseen kyllä: konsolin täytyy saada HTTP-yhteys palveluun
@@ -138,10 +137,15 @@ Pelin title ID:n ja nimen, pelikertojen ajat, avatut trophyt, konsoliprofiilin
 nimen, konsolin asetuksissa näkyvän nimen, järjestelmäohjelmiston version sekä
 anonyymin konsolitunnisteen, joka on konsolin laitteistotunnisteen tiiviste.
 
+**Miten päivitän sen?**
+Käynnistä uusi tiedosto vanhan tilalla. Konsoli pysyy yhdistettynä.
+
 **Miten poistan sen?**
-Lopeta payloadin lataaminen, poista gowithme.club Media-osiosta
-(OPTIONS-painike, sitten Poista) ja poista konsolilta `/data/gowithme.club`.
-Konsolin yhdistämisen voit poistaa asetuksistasi palvelussa gowithme.club.
+Poista payload Payload Manager -sovelluksesta tai lopeta sen lataaminen.
+Käynnistä sitten konsoli uudelleen, poista gowithme.club-ruutu
+Mediasisältö-osiosta (OPTIONS-painike, sitten Poista) ja poista konsolilta
+`/data/gowithme.club`. Konsolin yhdistämisen voit poistaa asetuksistasi
+palvelussa gowithme.club.
 
 ## Kääntäminen lähdekoodista
 

@@ -66,7 +66,7 @@
 ## 安裝
 
 1. 從[最新版本](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest)下載`gowithme.club_v<version>.elf`。
-2. 用Payload Manager載入。主機會顯示6位數驗證碼，「媒體」中也會出現gowithme.club圖示。
+2. 用Payload Manager載入。「媒體」中會出現gowithme.club圖示。
 3. 開啟圖示，用手機掃描QR碼，或在[gowithme.club/ps5](https://gowithme.club/ps5)輸入驗證碼。使用Google、Telegram或Discord登入；首次登入時會自動建立新帳號。
 
 <p align="center">
@@ -100,7 +100,7 @@
 可以，將檔案傳送至連接埠9021。使用elfldr時，主機可能不會向payload提供使用者名稱，此時網站會以ID顯示使用者。
 
 **重新開機後還會繼續執行嗎？**
-使用 Payload Manager 時會。首次執行時，payload 會把自己加入 Payload Manager 的自動載入清單，每次越獄後都會啟動。圖示頁面「設定」中的自動載入開關可以關閉它。使用其他載入器時，每次越獄後都要重新載入，或將它加入該載入器的自動載入清單。
+使用 Payload Manager 時會。只要圖示頁面「設定」中的自動載入已開啟，每次越獄後都會啟動。使用其他載入器時，每次越獄後都要重新載入，或將它加入該載入器的自動載入清單。
 
 **需要網路嗎？**
 連結主機時需要：主機必須能透過HTTP連線至gowithme.club。若透過DNS封鎖了更新，請允許存取gowithme.club。連結後，主機離線時紀錄會排隊等候，恢復連線後再傳送。
@@ -108,8 +108,11 @@
 **會傳送哪些資料？**
 遊戲的Title ID和名稱、每次遊玩的時間、已解鎖的獎盃、主機使用者名稱、主機設定中的主機名稱、韌體版本，以及匿名的主機識別碼（硬體ID的雜湊值）。
 
+**如何更新？**
+用新檔案取代舊檔案載入即可。主機會保持連結。
+
 **如何移除？**
-停止載入payload，在「媒體」中刪除gowithme.club圖示（按OPTIONS按鈕，再選擇「刪除」），並刪除主機上的`/data/gowithme.club`。若要取消連結主機，請在gowithme.club的設定中移除這台主機。
+在Payload Manager中移除payload，或停止載入它，然後重新啟動主機。接著在「媒體」中刪除gowithme.club圖示（按OPTIONS按鈕，再選擇「刪除」），並刪除主機上的`/data/gowithme.club`。若要取消連結主機，請前往gowithme.club的設定，中斷與這台主機的連結。
 
 ## 從原始碼建置
 

@@ -70,8 +70,8 @@ Non serve un account PSN.
 
 1. Scarica `gowithme.club_v<version>.elf` dall’[ultima
    versione](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Caricalo con Payload Manager. La console mostra un codice a sei cifre e in
-   Contenuti multimediali compare il riquadro gowithme.club.
+2. Caricalo con Payload Manager. In Contenuti multimediali compare il riquadro
+   gowithme.club.
 3. Apri il riquadro e scansiona il suo codice QR con il telefono, oppure
    inserisci il codice su [gowithme.club/ps5](https://gowithme.club/ps5).
    Accedi con Google, Telegram o Discord; al primo accesso viene creato un
@@ -119,11 +119,9 @@ al payload i nomi dei profili; in quel caso il sito mostra i profili con il
 loro ID.
 
 **Resta attivo dopo un riavvio?**
-Con Payload Manager, sì: al primo avvio il payload si aggiunge da solo al
-caricamento automatico di Payload Manager e parte dopo ogni jailbreak.
-L’interruttore Avvio automatico nelle Impostazioni del riquadro lo disattiva.
-Con un altro loader, caricalo di nuovo dopo ogni jailbreak, oppure aggiungilo
-al suo caricamento automatico.
+Con Payload Manager, sì: parte dopo ogni jailbreak se Avvio automatico è attivo
+nelle Impostazioni del riquadro. Con un altro loader, caricalo di nuovo dopo
+ogni jailbreak, oppure aggiungilo al suo caricamento automatico.
 
 **Serve Internet?**
 Per collegare la console sì: deve raggiungere gowithme.club via HTTP. Se
@@ -137,11 +135,14 @@ il nome del profilo della console, il nome della console preso dalle sue
 impostazioni, la versione del firmware e un identificativo anonimo della
 console, cioè un hash del suo ID hardware.
 
+**Come lo aggiorno?**
+Carica il nuovo file al posto del vecchio. La console resta collegata.
+
 **Come lo rimuovo?**
-Smetti di caricare il payload, elimina il riquadro gowithme.club in Contenuti
-multimediali (tasto Options, poi Elimina) ed elimina `/data/gowithme.club`
-sulla console. Per scollegare la console, rimuovila nelle impostazioni del tuo
-profilo su gowithme.club.
+Rimuovi il payload in Payload Manager, o smetti di caricarlo, e riavvia la
+console. Poi elimina il riquadro gowithme.club in Contenuti multimediali (tasto
+Options, poi Elimina) e `/data/gowithme.club` sulla console. Puoi scollegare la
+console nelle impostazioni del tuo profilo su gowithme.club.
 
 ## Compilazione dal codice sorgente
 

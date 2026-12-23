@@ -66,7 +66,7 @@
 ## 설치
 
 1. [최신 릴리스](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest)에서 `gowithme.club_v<version>.elf`를 다운로드하세요.
-2. Payload Manager로 실행하세요. 콘솔에 6자리 코드가 표시되고, 미디어에 gowithme.club 타일이 나타납니다.
+2. Payload Manager로 실행하세요. 미디어에 gowithme.club 타일이 나타납니다.
 3. 타일을 열어 스마트폰으로 QR 코드를 스캔하거나 [gowithme.club/ps5](https://gowithme.club/ps5)에서 코드를 입력하세요. Google, Telegram, Discord 중 하나로 로그인하면 됩니다. 처음 로그인하면 새 계정이 만들어집니다.
 
 <p align="center">
@@ -100,7 +100,7 @@
 네. 파일을 9021번 포트로 보내세요. elfldr로 실행하면 콘솔이 페이로드에 사용자 이름을 넘겨주지 않을 수 있으며, 이때 사이트에는 프로필이 ID로 표시됩니다.
 
 **재부팅한 뒤에도 실행되나요?**
-Payload Manager를 쓰면 네. 처음 실행할 때 페이로드가 Payload Manager의 자동 실행 목록에 스스로 추가되어 탈옥할 때마다 실행됩니다. 타일의 설정에 있는 자동 실행 스위치로 끌 수 있습니다. 다른 로더에서는 탈옥할 때마다 다시 실행하거나, 로더의 자동 실행 목록에 추가하세요.
+Payload Manager를 쓰면 네. 타일의 설정에서 자동 실행이 켜져 있으면 탈옥할 때마다 실행됩니다. 다른 로더에서는 탈옥할 때마다 다시 실행하거나, 로더의 자동 실행 목록에 추가하세요.
 
 **인터넷 연결이 필요한가요?**
 콘솔을 연결할 때는 필요합니다. HTTP로 gowithme.club에 접속할 수 있어야 합니다. DNS로 업데이트를 차단했다면 gowithme.club은 허용하세요. 연결한 뒤에는 콘솔이 오프라인인 동안 기록이 대기열에 쌓였다가, 다시 온라인이 되면 전송됩니다.
@@ -108,8 +108,11 @@ Payload Manager를 쓰면 네. 처음 실행할 때 페이로드가 Payload Mana
 **무엇을 전송하나요?**
 게임의 타이틀 ID와 이름, 플레이 시작·종료 시각, 획득한 트로피, 콘솔 사용자 이름, 콘솔 설정에 있는 콘솔 이름, 펌웨어 버전, 그리고 하드웨어 ID의 해시인 익명 콘솔 식별자입니다.
 
+**어떻게 업데이트하나요?**
+기존 파일 대신 새 파일을 실행하세요. 콘솔 연결은 유지됩니다.
+
 **어떻게 삭제하나요?**
-페이로드 실행을 멈추고, 미디어에서 gowithme.club 타일을 삭제한 다음(OPTIONS 버튼을 누르고 삭제 선택), 콘솔에서 `/data/gowithme.club`을 지우세요. 콘솔 연결을 해제하려면 gowithme.club 설정에서 콘솔을 삭제하세요.
+Payload Manager에서 페이로드를 삭제하거나 페이로드 실행을 멈춘 뒤 콘솔을 다시 시작하세요. 그런 다음 미디어에서 gowithme.club 타일을 삭제하고(OPTIONS 버튼을 누르고 삭제 선택), 콘솔에서 `/data/gowithme.club`을 지우세요. 콘솔 연결은 gowithme.club 설정에서 해제할 수 있습니다.
 
 ## 소스에서 빌드
 

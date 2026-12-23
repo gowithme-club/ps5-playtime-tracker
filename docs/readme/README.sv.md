@@ -70,8 +70,7 @@ PSN-konto behövs.
 
 1. Ladda ned `gowithme.club_v<version>.elf` från
    [den senaste versionen](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Kör den med Payload Manager. Konsolen visar en sexsiffrig kod och appen
-   gowithme.club dyker upp under Media.
+2. Kör den med Payload Manager. Appen gowithme.club dyker upp under Media.
 3. Öppna appen och skanna QR-koden med mobilen eller ange koden på
    [gowithme.club/ps5](https://gowithme.club/ps5). Logga in med Google,
    Telegram eller Discord; ett nytt konto skapas första gången du loggar in.
@@ -116,10 +115,9 @@ Ja, skicka filen till port 9021. Med elfldr kan det hända att konsolen inte
 ger payloaden profilnamnen, och då visar webbplatsen profilerna med deras id.
 
 **Överlever den en omstart?**
-Med Payload Manager, ja: första gången den körs lägger payloaden till sig själv
-i autostart i Payload Manager och startar efter varje jailbreak. Reglaget
-Autostart under Inställningar i appen stänger av det. Med en annan laddare kör
-du den igen efter varje jailbreak eller lägger till den i laddarens autoload.
+Med Payload Manager, ja: den startar efter varje jailbreak när Autostart är på
+under Inställningar i appen gowithme.club. Med en annan laddare kör du den igen
+efter varje jailbreak eller lägger till den i laddarens autoload.
 
 **Behöver den internet?**
 För att länka konsolen, ja: den måste nå gowithme.club över HTTP. Om du
@@ -132,10 +130,14 @@ Spelets title ID och namn, tiderna för spelpassen, upplåsta trophies,
 konsolprofilens namn, konsolens namn från inställningarna, dess
 firmwareversion och en anonym konsolidentifierare, en hash av dess hårdvaru-id.
 
+**Hur uppdaterar jag den?**
+Kör den nya filen i stället för den gamla. Konsolen förblir länkad.
+
 **Hur tar jag bort den?**
-Sluta köra payloaden, radera appen gowithme.club under Media (Options, sedan
-Radera) och radera `/data/gowithme.club` på konsolen. Om du vill ta bort
-länkningen tar du bort konsolen i dina inställningar på gowithme.club.
+Ta bort payloaden i Payload Manager eller sluta köra den, och starta om
+konsolen. Radera sedan appen gowithme.club under Media (Options, sedan Radera)
+och `/data/gowithme.club` på konsolen. Om du vill ta bort länkningen kopplar du
+från konsolen i dina inställningar på gowithme.club.
 
 ## Bygga från källkod
 

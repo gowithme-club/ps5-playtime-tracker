@@ -70,8 +70,8 @@ dos jogos de PS5 e PS4 e sincroniza tudo com o seu perfil no
 
 1. Baixe `gowithme.club_v<version>.elf` da
    [versão mais recente](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Carregue o arquivo pelo Payload Manager. O console mostra um código de seis
-   dígitos, e o app do gowithme.club aparece em Mídia.
+2. Carregue o arquivo pelo Payload Manager. O app do gowithme.club aparece em
+   Mídia.
 3. Abra o app e escaneie o código QR com o celular ou digite o código em
    [gowithme.club/ps5](https://gowithme.club/ps5). Entre com Google, Telegram
    ou Discord; a conta é criada no primeiro acesso.
@@ -118,11 +118,10 @@ os nomes dos perfis para o payload, e, nesse caso, o site mostra os perfis pelo
 id.
 
 **Ele continua funcionando depois de reiniciar?**
-Com o Payload Manager, sim: na primeira vez em que é executado, o payload se
-adiciona ao carregamento automático do Payload Manager e inicia depois de cada
-jailbreak. A opção Início automático nas Configurações do app desativa isso.
-Com outro carregador, carregue-o de novo depois de cada jailbreak ou coloque-o
-no autoload dele.
+Com o Payload Manager, sim: ele inicia depois de cada jailbreak se a opção
+Início automático nas Configurações do app do gowithme.club estiver ativada. Com
+outro carregador, carregue-o de novo depois de cada jailbreak ou coloque-o no
+autoload dele.
 
 **Precisa de internet?**
 Para vincular o console, sim: ele precisa acessar o gowithme.club por HTTP. Se
@@ -135,10 +134,14 @@ O title ID e o nome do jogo, os horários das sessões, os troféus desbloqueado
 nome do perfil do console, o nome do console nas configurações, a versão do
 firmware e um identificador anônimo do console, que é um hash do ID de hardware.
 
+**Como atualizo?**
+Carregue o arquivo novo no lugar do antigo. O console continua vinculado.
+
 **Como removo?**
-Pare de carregar o payload, exclua o app do gowithme.club em Mídia (botão de
-opções, depois Excluir) e apague `/data/gowithme.club` no console. Para
-desvincular o console, remova-o nas suas configurações do gowithme.club.
+Remova o payload no Payload Manager, ou pare de carregá-lo, e reinicie o
+console. Depois exclua o app do gowithme.club em Mídia (botão de opções, depois
+Excluir) e apague `/data/gowithme.club` no console. Para desvincular o console,
+desconecte-o nas suas configurações do gowithme.club.
 
 ## Compilar a partir do código-fonte
 

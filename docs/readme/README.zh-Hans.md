@@ -66,7 +66,7 @@
 ## 安装
 
 1. 从[最新版本](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest)下载`gowithme.club_v<version>.elf`。
-2. 用Payload Manager加载该文件。主机会显示六位验证码，“媒体”中也会出现gowithme.club图标。
+2. 用Payload Manager加载该文件。“媒体”中会出现gowithme.club图标。
 3. 打开图标，用手机扫描其中的二维码，或在[gowithme.club/ps5](https://gowithme.club/ps5)输入验证码。使用Google、Telegram或Discord登录；首次登录时会自动创建新账号。
 
 <p align="center">
@@ -100,7 +100,7 @@
 可以，将文件发送到9021端口即可。使用elfldr时，主机可能不会向payload提供用户名，此时网站会以ID显示这些用户。
 
 **重启后还会运行吗？**
-使用 Payload Manager 时会。首次运行时，payload 会把自己加入 Payload Manager 的自动加载列表，每次越狱后都会启动。图标页面“设置”中的自动加载开关可以关闭它。使用其他加载器时，每次越狱后都需要重新加载，或者将它添加到该加载器的自动加载列表中。
+使用 Payload Manager 时会。只要图标页面“设置”中的自动加载已开启，每次越狱后都会启动。使用其他加载器时，每次越狱后都需要重新加载，或者将它添加到该加载器的自动加载列表中。
 
 **需要联网吗？**
 关联主机时需要：主机必须能通过HTTP访问gowithme.club。如果你通过DNS屏蔽了更新，请放行gowithme.club。关联后，主机离线期间的记录会排队等待，恢复联网后再发送。
@@ -108,8 +108,11 @@
 **会发送哪些数据？**
 游戏的Title ID和名称、每次游玩的起止时间、已解锁的奖杯、主机用户名、主机设置中的主机名称、固件版本，以及匿名的主机标识符（硬件ID的哈希值）。
 
+**如何更新？**
+用新文件代替旧文件加载即可。主机会保持关联。
+
 **如何卸载？**
-不再加载payload，删除“媒体”中的gowithme.club图标（按选项键，然后选择“删除”），再删除主机上的`/data/gowithme.club`。如需解除主机关联，请在gowithme.club的设置中移除这台主机。
+在Payload Manager中移除payload，或不再加载它，然后重启主机。之后删除“媒体”中的gowithme.club图标（按选项键，然后选择“删除”），再删除主机上的`/data/gowithme.club`。如需解除主机关联，请前往gowithme.club的设置，断开这台主机的连接。
 
 ## 从源码构建
 

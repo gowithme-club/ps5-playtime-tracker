@@ -70,8 +70,8 @@ trophées des jeux PS5 et PS4, et les synchronise avec votre profil sur
 
 1. Téléchargez `gowithme.club_v<version>.elf` depuis la
    [dernière version](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Chargez-le avec Payload Manager. La console affiche un code à six chiffres
-   et la tuile gowithme.club apparaît dans Multimédia.
+2. Chargez-le avec Payload Manager. La tuile gowithme.club apparaît dans
+   « Contenu multimédia ».
 3. Ouvrez la tuile et scannez son code QR avec votre téléphone, ou saisissez le
    code sur [gowithme.club/ps5](https://gowithme.club/ps5). Connectez-vous avec
    Google, Telegram ou Discord ; un compte est créé à la première connexion.
@@ -118,11 +118,9 @@ transmettre les noms des profils au payload ; le site affiche alors les profils
 par leur identifiant.
 
 **Reste-t-il actif après un redémarrage ?**
-Avec Payload Manager, oui : au premier lancement, le payload s’ajoute lui-même
-au lancement auto de Payload Manager et démarre après chaque jailbreak.
-L’interrupteur Lancement auto dans les Paramètres de la tuile le désactive.
-Avec un autre chargeur, rechargez-le après chaque jailbreak, ou ajoutez-le à
-son chargement automatique.
+Avec Payload Manager, oui : il démarre après chaque jailbreak si Lancement auto
+est activé dans les Paramètres de la tuile. Avec un autre chargeur, rechargez-le
+après chaque jailbreak, ou ajoutez-le à son chargement automatique.
 
 **Faut-il une connexion Internet ?**
 Pour associer la console, oui : elle doit pouvoir joindre gowithme.club en HTTP.
@@ -136,10 +134,14 @@ le nom du profil de la console, le nom de la console défini dans ses paramètre
 la version de son firmware et un identifiant anonyme de la console, un hachage
 de son identifiant matériel.
 
+**Comment le mettre à jour ?**
+Chargez le nouveau fichier à la place de l’ancien. La console reste associée.
+
 **Comment le désinstaller ?**
-Arrêtez de charger le payload, supprimez la tuile gowithme.club dans Multimédia
-(touche OPTIONS, puis Supprimer) et supprimez `/data/gowithme.club` sur la
-console. Pour dissocier la console, retirez-la dans vos paramètres sur
+Supprimez le payload dans Payload Manager, ou arrêtez de le charger, puis
+redémarrez la console. Supprimez ensuite la tuile gowithme.club dans « Contenu
+multimédia » (touche OPTIONS, puis Supprimer) et `/data/gowithme.club` sur la
+console. Pour dissocier la console, déconnectez-la dans vos paramètres sur
 gowithme.club.
 
 ## Compiler à partir des sources

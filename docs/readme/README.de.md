@@ -70,9 +70,8 @@ PS4-Spielen und synchronisiert sie mit Ihrem Profil auf
 
 1. Laden Sie `gowithme.club_v<version>.elf` aus der
    [neuesten Version](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest) herunter.
-2. Starten Sie die Datei im Payload Manager. Die Konsole zeigt einen
-   sechsstelligen Code an, und im Bereich Medien erscheint die Kachel von
-   gowithme.club.
+2. Starten Sie die Datei im Payload Manager. Im Bereich Medien erscheint die
+   Kachel von gowithme.club.
 3. Öffnen Sie die Kachel und scannen Sie den QR-Code mit Ihrem Smartphone, oder
    geben Sie den Code auf [gowithme.club/ps5](https://gowithme.club/ps5) ein.
    Melden Sie sich mit Google, Telegram oder Discord an; bei der ersten
@@ -123,11 +122,10 @@ Payload möglicherweise keine Profilnamen weiter; die Website zeigt die Profile
 dann mit ihrer ID an.
 
 **Übersteht der Tracker einen Neustart?**
-Mit Payload Manager ja: Beim ersten Start trägt sich der Payload selbst in den
-Autoload von Payload Manager ein und startet nach jedem Jailbreak. Der Schalter
-„Autoload“ in den Einstellungen der Kachel schaltet das ab. Mit einem anderen
-Loader starten Sie den Payload nach jedem Jailbreak erneut, oder nehmen Sie ihn
-in dessen Autoload auf.
+Mit Payload Manager ja: Der Payload startet nach jedem Jailbreak, wenn in den
+Einstellungen der Kachel „Autoload“ eingeschaltet ist. Mit einem anderen Loader
+starten Sie den Payload nach jedem Jailbreak erneut, oder nehmen Sie ihn in
+dessen Autoload auf.
 
 **Braucht der Tracker Internet?**
 Zum Verknüpfen der Konsole ja: Die Konsole muss gowithme.club über HTTP
@@ -141,11 +139,15 @@ Trophäen, der Name des Konsolenprofils, der Name der Konsole aus ihren
 Einstellungen, ihre Firmware-Version und eine anonyme Konsolenkennung, ein Hash
 ihrer Hardware-ID.
 
+**Wie aktualisiere ich den Tracker?**
+Starten Sie die neue Datei anstelle der alten. Die Konsole bleibt verknüpft.
+
 **Wie entferne ich den Tracker?**
-Starten Sie den Payload nicht mehr, löschen Sie die Kachel von gowithme.club im
-Bereich Medien (Taste OPTIONS, dann „Löschen“) und löschen Sie
-`/data/gowithme.club` auf der Konsole. Um die Verknüpfung der Konsole
-aufzuheben, entfernen Sie sie in Ihren Einstellungen auf gowithme.club.
+Entfernen Sie den Payload im Payload Manager, oder starten Sie ihn nicht mehr,
+und starten Sie die Konsole neu. Löschen Sie danach die Kachel von gowithme.club
+im Bereich Medien (Taste OPTIONS, dann „Löschen“) und `/data/gowithme.club` auf
+der Konsole. Um die Verknüpfung der Konsole aufzuheben, trennen Sie sie in Ihren
+Einstellungen auf gowithme.club.
 
 ## Aus dem Quellcode bauen
 

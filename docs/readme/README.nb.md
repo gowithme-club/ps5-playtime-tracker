@@ -70,8 +70,8 @@ Ingen PSN-konto nødvendig.
 
 1. Last ned `gowithme.club_v<version>.elf` fra
    [siste versjon](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Last den inn med Payload Manager. Konsollen viser en sekssifret kode, og
-   flisen for gowithme.club dukker opp i Medier (Media).
+2. Last den inn med Payload Manager. Flisen for gowithme.club dukker opp i
+   Medier (Media).
 3. Åpne flisen og skann QR-koden med telefonen, eller skriv inn koden på
    [gowithme.club/ps5](https://gowithme.club/ps5). Logg inn med Google,
    Telegram eller Discord; en ny konto opprettes første gang du logger inn.
@@ -117,11 +117,9 @@ Ja, send filen til port 9021. Med elfldr gir konsollen kanskje ikke payloaden
 profilnavnene, og da viser nettstedet profilene med ID-ene deres.
 
 **Overlever den en omstart?**
-Med Payload Manager, ja: første gang den kjører, legger payloaden seg selv til
-i autoload i Payload Manager og starter etter hver jailbreak. Bryteren
-Autostart under Innstillinger på flisen slår det av. Med en annen laster må du
-laste den inn igjen etter hver jailbreak, eller legge den til i lasterens
-autoload.
+Med Payload Manager, ja: den starter etter hver jailbreak når Autostart er på
+under Innstillinger på flisen. Med en annen laster må du laste den inn igjen
+etter hver jailbreak, eller legge den til i lasterens autoload.
 
 **Trenger den internett?**
 For å koble til konsollen, ja: den må nå gowithme.club over HTTP. Hvis du
@@ -134,11 +132,14 @@ Spillets title ID og navn, tidspunktene for øktene, opplåste trofeer,
 profilnavnet på konsollen, navnet på konsollen fra innstillingene, versjonen av
 systemprogramvaren og en anonym konsollidentifikator, en hash av maskinvare-ID-en.
 
+**Hvordan oppdaterer jeg den?**
+Last inn den nye filen i stedet for den gamle. Konsollen forblir tilkoblet.
+
 **Hvordan fjerner jeg den?**
-Slutt å laste inn payloaden, slett flisen for gowithme.club i Medier (Media)
-med Options-knappen og Slett (Delete), og slett `/data/gowithme.club` på
-konsollen. For å koble fra konsollen fjerner du den i innstillingene dine på
-gowithme.club.
+Fjern payloaden i Payload Manager, eller slutt å laste den inn, og start
+konsollen på nytt. Slett deretter flisen for gowithme.club i Medier (Media) med
+Options-knappen og Slett (Delete), og slett `/data/gowithme.club` på konsollen.
+Konsollen kobler du fra i innstillingene dine på gowithme.club.
 
 ## Bygg fra kildekode
 

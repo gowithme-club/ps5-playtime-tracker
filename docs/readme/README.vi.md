@@ -70,8 +70,8 @@ bạn. Không cần tài khoản PSN.
 
 1. Tải `gowithme.club_v<version>.elf` từ
    [bản phát hành mới nhất](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Chạy tệp bằng Payload Manager. Máy hiện một mã gồm sáu chữ số, và ứng dụng
-   gowithme.club xuất hiện trong mục Phương tiện (Media).
+2. Chạy tệp bằng Payload Manager. Ứng dụng gowithme.club xuất hiện trong mục Đa
+   phương tiện (Media).
 3. Mở ứng dụng và quét mã QR bằng điện thoại, hoặc nhập mã tại
    [gowithme.club/ps5](https://gowithme.club/ps5). Đăng nhập bằng Google,
    Telegram hoặc Discord; tài khoản mới được tạo ở lần đăng nhập đầu tiên.
@@ -115,11 +115,10 @@ thông báo cho biết máy hoặc một hồ sơ chưa được liên kết v�
 tên hồ sơ cho payload, lúc đó trang web hiển thị hồ sơ theo id.
 
 **Nó có còn chạy sau khi khởi động lại máy không?**
-Với Payload Manager thì có: lần đầu chạy, payload tự thêm mình vào danh sách tự
-khởi chạy của Payload Manager và chạy sau mỗi lần jailbreak. Công tắc Tự khởi
-chạy trong phần Cài đặt của ứng dụng sẽ tắt việc đó. Với trình nạp khác, hãy
-chạy lại sau mỗi lần jailbreak, hoặc thêm nó vào danh sách tự chạy (autoload)
-của trình nạp đó.
+Với Payload Manager thì có: payload chạy sau mỗi lần jailbreak khi công tắc Tự
+khởi chạy trong phần Cài đặt của ứng dụng gowithme.club đang bật. Với trình nạp
+khác, hãy chạy lại sau mỗi lần jailbreak, hoặc thêm nó vào danh sách tự chạy
+(autoload) của trình nạp đó.
 
 **Có cần Internet không?**
 Để liên kết máy thì có: máy phải kết nối được tới gowithme.club qua HTTP. Nếu
@@ -132,10 +131,14 @@ Title ID và tên game, thời gian các phiên chơi, danh hiệu đã mở kh�
 trên máy, tên máy trong phần cài đặt, phiên bản firmware và một mã định danh
 máy ẩn danh, là mã băm từ ID phần cứng của máy.
 
+**Cập nhật thế nào?**
+Chạy tệp mới thay cho tệp cũ. Máy vẫn được liên kết.
+
 **Gỡ bỏ thế nào?**
-Ngừng chạy payload, xóa ứng dụng gowithme.club trong mục Phương tiện (Media)
-bằng nút Options rồi chọn Xóa (Delete), sau đó xóa `/data/gowithme.club` trên
-máy. Để hủy liên kết máy, hãy gỡ máy trong phần cài đặt gowithme.club của bạn.
+Xóa payload trong Payload Manager, hoặc ngừng chạy payload, rồi khởi động lại
+máy. Sau đó xóa ứng dụng gowithme.club trong mục Đa phương tiện (Media) bằng nút
+Options rồi chọn Xóa (Delete), và xóa `/data/gowithme.club` trên máy. Để hủy
+liên kết máy, hãy ngắt kết nối máy trong phần cài đặt gowithme.club của bạn.
 
 ## Biên dịch từ mã nguồn
 

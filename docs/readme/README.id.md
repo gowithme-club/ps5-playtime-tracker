@@ -70,8 +70,8 @@ PS5 dan PS4, lalu menyinkronkannya ke profil Anda di
 
 1. Unduh `gowithme.club_v<version>.elf` dari
    [rilis terbaru](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Jalankan file tersebut dengan Payload Manager. Konsol menampilkan kode enam
-   digit, dan aplikasi gowithme.club muncul di Media.
+2. Jalankan file tersebut dengan Payload Manager. Aplikasi gowithme.club muncul
+   di Media.
 3. Buka aplikasi tersebut, lalu pindai kode QR dengan ponsel atau masukkan kode
    di [gowithme.club/ps5](https://gowithme.club/ps5). Masuk dengan Google,
    Telegram, atau Discord; akun baru dibuat saat pertama kali masuk.
@@ -118,11 +118,10 @@ tidak memberikan nama profil ke payload, sehingga situs menampilkan profil
 berdasarkan ID-nya.
 
 **Apakah payload tetap berjalan setelah konsol di-restart?**
-Dengan Payload Manager, ya: saat pertama kali dijalankan, payload menambahkan
-dirinya ke daftar autoload Payload Manager dan berjalan setiap kali selesai
-jailbreak. Sakelar Mulai otomatis di Pengaturan aplikasi mematikannya. Dengan
-loader lain, jalankan lagi setiap kali selesai jailbreak, atau tambahkan ke
-daftar autoload loader tersebut.
+Dengan Payload Manager, ya: payload berjalan setiap kali selesai jailbreak jika
+sakelar Mulai otomatis aktif di Pengaturan aplikasi gowithme.club. Dengan loader
+lain, jalankan lagi setiap kali selesai jailbreak, atau tambahkan ke daftar
+autoload loader tersebut.
 
 **Apakah perlu internet?**
 Untuk menautkan konsol, ya: konsol harus bisa terhubung ke gowithme.club lewat
@@ -135,10 +134,14 @@ Title ID dan nama game, waktu sesi, trofi yang diraih, nama profil konsol, nama
 konsol dari pengaturannya, versi firmware, dan pengenal konsol anonim berupa
 hash dari ID perangkat kerasnya.
 
+**Bagaimana cara memperbaruinya?**
+Jalankan file baru sebagai pengganti file lama. Konsol tetap tertaut.
+
 **Bagaimana cara menghapusnya?**
-Berhenti menjalankan payload, lalu hapus aplikasi gowithme.club di Media: tekan
-Options, lalu pilih Hapus (Delete). Hapus juga `/data/gowithme.club` di konsol.
-Untuk menghapus tautan konsol, hapus konsol tersebut di pengaturan akun Anda di
+Hapus payload di Payload Manager, atau berhenti menjalankannya, lalu restart
+konsol. Setelah itu, hapus aplikasi gowithme.club di Media: tekan Options, lalu
+pilih Hapus (Delete). Hapus juga `/data/gowithme.club` di konsol. Untuk
+menghapus tautan konsol, putuskan koneksinya di pengaturan akun Anda di
 gowithme.club.
 
 ## Build dari kode sumber

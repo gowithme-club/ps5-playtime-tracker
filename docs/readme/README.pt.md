@@ -71,8 +71,8 @@ troféus nos jogos de PS5 e PS4 e sincroniza-os com o teu perfil no
 
 1. Transfere `gowithme.club_v<version>.elf` da
    [versão mais recente](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Carrega-o com o Payload Manager. A consola mostra um código de seis dígitos e
-   a aplicação gowithme.club aparece em Multimédia (Media).
+2. Carrega-o com o Payload Manager. A aplicação gowithme.club aparece em
+   «Conteúdo multimédia».
 3. Abre a aplicação e lê o código QR com o telemóvel, ou introduz o código em
    [gowithme.club/ps5](https://gowithme.club/ps5). Inicia sessão com Google,
    Telegram ou Discord; no primeiro início de sessão é criada uma conta nova.
@@ -120,11 +120,10 @@ Sim, envia o ficheiro para a porta 9021. Com o elfldr, a consola pode não dar a
 payload os nomes dos perfis e, nesse caso, o site mostra os perfis pelo ID.
 
 **Continua a funcionar depois de reiniciar?**
-Com o Payload Manager, sim: da primeira vez que é executado, o payload
-adiciona-se ao carregamento automático do Payload Manager e inicia depois de
-cada jailbreak. O interruptor Início automático nas Definições da aplicação
-desativa isso. Com outro carregador, volta a carregá-lo depois de cada
-jailbreak ou adiciona-o ao carregamento automático (autoload) desse carregador.
+Com o Payload Manager, sim: inicia depois de cada jailbreak se o interruptor
+Início automático nas Definições da aplicação gowithme.club estiver ativado. Com
+outro carregador, volta a carregá-lo depois de cada jailbreak ou adiciona-o ao
+carregamento automático (autoload) desse carregador.
 
 **Precisa de internet?**
 Para vincular a consola, sim: tem de conseguir aceder ao gowithme.club por HTTP.
@@ -138,11 +137,15 @@ o nome do perfil da consola, o nome da consola nas definições, a versão do
 firmware e um identificador anónimo da consola, que é um hash do seu ID de
 hardware.
 
+**Como o atualizo?**
+Carrega o ficheiro novo no lugar do antigo. A consola continua vinculada.
+
 **Como o removo?**
-Deixa de carregar o payload, elimina a aplicação gowithme.club em Multimédia
-(Media) com o botão Options e a opção Eliminar (Delete) e apaga
-`/data/gowithme.club` na consola. Para desvincular a consola, remove-a nas tuas
-definições do gowithme.club.
+Remove o payload no Payload Manager, ou deixa de o carregar, e reinicia a
+consola. Depois elimina a aplicação gowithme.club em «Conteúdo multimédia» com o
+botão Options e a opção Eliminar (Delete) e apaga `/data/gowithme.club` na
+consola. Para desvincular a consola, termina a ligação nas tuas definições do
+gowithme.club.
 
 ## Compilar a partir do código-fonte
 

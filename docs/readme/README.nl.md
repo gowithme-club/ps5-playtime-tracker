@@ -70,8 +70,8 @@ Geen PSN-account nodig.
 
 1. Download `gowithme.club_v<version>.elf` van de
    [nieuwste release](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Laad het bestand met Payload Manager. De console toont een zescijferige code
-   en in Media verschijnt de tegel van gowithme.club.
+2. Laad het bestand met Payload Manager. In Media verschijnt de tegel van
+   gowithme.club.
 3. Open de tegel en scan de QR-code met je telefoon, of voer de code in op
    [gowithme.club/ps5](https://gowithme.club/ps5). Log in met Google, Telegram
    of Discord; bij de eerste keer inloggen wordt er een nieuw account
@@ -119,11 +119,9 @@ Ja, stuur het bestand naar poort 9021. Onder elfldr geeft de console de payload
 soms geen profielnamen door; de site toont profielen dan met hun id.
 
 **Blijft hij werken na een herstart?**
-Met Payload Manager wel: de eerste keer dat hij draait, zet de payload zichzelf
-in de autoload van Payload Manager en start hij na elke jailbreak. Met de
-schakelaar Autostart in de Instellingen van de tegel zet je dat uit. Met een
-andere loader laad je hem opnieuw na elke jailbreak, of zet je hem in de
-autoload van die loader.
+Met Payload Manager wel: hij start na elke jailbreak als Autostart aanstaat in
+de Instellingen van de tegel. Met een andere loader laad je hem opnieuw na elke
+jailbreak, of zet je hem in de autoload van die loader.
 
 **Is internet nodig?**
 Om de console te koppelen wel: hij moet gowithme.club via HTTP kunnen bereiken.
@@ -136,10 +134,14 @@ De title ID en naam van de game, sessietijden, ontgrendelde trofeeën, de naam
 van het consoleprofiel, de naam van de console uit de instellingen, de
 firmwareversie en een anonieme console-ID: een hash van de hardware-ID.
 
+**Hoe werk ik hem bij?**
+Laad het nieuwe bestand in plaats van het oude. De console blijft gekoppeld.
+
 **Hoe verwijder ik hem?**
-Stop met het laden van de payload, verwijder de tegel van gowithme.club in Media
-(Options, dan Verwijderen) en wis `/data/gowithme.club` op de console. Om de
-console te ontkoppelen, haal je hem weg in je instellingen op gowithme.club.
+Verwijder de payload in Payload Manager, of laad hem niet meer, en start de
+console opnieuw op. Verwijder daarna de tegel van gowithme.club in Media
+(Options, dan Verwijderen) en wis `/data/gowithme.club` op de console. De
+console ontkoppel je in je instellingen op gowithme.club.
 
 ## Bouwen vanaf de broncode
 

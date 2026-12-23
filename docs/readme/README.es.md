@@ -72,8 +72,8 @@ de PS5 y PS4, y los sincroniza con tu perfil de
 
 1. Descarga `gowithme.club_v<version>.elf` de la
    [última versión](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Cárgalo con Payload Manager. La consola muestra un código de seis dígitos
-   y en Multimedia aparece la aplicación gowithme.club.
+2. Cárgalo con Payload Manager. En «Contenido multimedia» aparece la aplicación
+   gowithme.club.
 3. Abre la aplicación y escanea su código QR con tu teléfono, o escribe el
    código en [gowithme.club/ps5](https://gowithme.club/ps5). Inicia sesión con
    Google, Telegram o Discord; la cuenta se crea al iniciar sesión por primera
@@ -123,11 +123,10 @@ al payload los nombres de los perfiles, y entonces el sitio muestra cada perfil
 por su ID.
 
 **¿Sigue funcionando después de reiniciar?**
-Con Payload Manager, sí: la primera vez que se ejecuta, el payload se añade
-solo a la carga automática de Payload Manager y se inicia después de cada
-jailbreak. El interruptor Inicio automático de los Ajustes de la aplicación lo
-desactiva. Con otro cargador, vuelve a cargarlo después de cada jailbreak o
-añádelo a su carga automática.
+Con Payload Manager, sí: se inicia después de cada jailbreak si el interruptor
+Inicio automático de los Ajustes de la aplicación gowithme.club está activado.
+Con otro cargador, vuelve a cargarlo después de cada jailbreak o añádelo a su
+carga automática.
 
 **¿Necesita internet?**
 Para vincular la consola, sí: tiene que poder conectarse a gowithme.club por
@@ -141,10 +140,14 @@ desbloqueados, el nombre del perfil de la consola, el nombre de la consola que
 figura en sus ajustes, la versión de su firmware y un identificador anónimo de
 la consola, un hash de su ID de hardware.
 
+**¿Cómo lo actualizo?**
+Carga el archivo nuevo en lugar del anterior. La consola sigue vinculada.
+
 **¿Cómo lo desinstalo?**
-Deja de cargar el payload, elimina la aplicación gowithme.club de Multimedia
+Elimina el payload en Payload Manager, o deja de cargarlo, y reinicia la
+consola. Después elimina la aplicación gowithme.club de «Contenido multimedia»
 (botón OPTIONS y luego Eliminar) y borra `/data/gowithme.club` de la consola.
-Para desvincular la consola, quítala en tus ajustes de gowithme.club.
+Para desvincular la consola, desconéctala en tus ajustes de gowithme.club.
 
 ## Compilar desde el código fuente
 

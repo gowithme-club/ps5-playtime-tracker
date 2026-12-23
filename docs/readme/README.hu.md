@@ -70,8 +70,8 @@ profiloddal. Nem kell hozzá PSN-fiók.
 
 1. Töltsd le a `gowithme.club_v<version>.elf` fájlt a
    [legújabb kiadásból](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Töltsd be a Payload Managerrel. A konzol kiír egy hatjegyű kódot, a Média
-   lapon pedig megjelenik a gowithme.club alkalmazás.
+2. Töltsd be a Payload Managerrel. A Médiafájlok lapon megjelenik a
+   gowithme.club alkalmazás.
 3. Nyisd meg az alkalmazást, és olvasd be a QR-kódját a telefonoddal, vagy írd
    be a kódot a [gowithme.club/ps5](https://gowithme.club/ps5) oldalon.
    Jelentkezz be Google-, Telegram- vagy Discord-fiókkal; az első
@@ -122,11 +122,10 @@ adja át a payloadnak a profilneveket, és az oldal azonosító (id) alapján
 mutatja a profilokat.
 
 **Megmarad újraindítás után?**
-Payload Managerrel igen: az első futáskor a payload magától felkerül a Payload
-Manager autoload listájára, és minden jailbreak után elindul. Az alkalmazás
-Beállítások képernyőjén lévő Autoload kapcsolóval kikapcsolhatod. Más
-betöltővel minden jailbreak után töltsd be újra, vagy vedd fel a betöltő
-autoload listájába.
+Payload Managerrel igen: minden jailbreak után elindul, ha a gowithme.club
+alkalmazás Beállítások képernyőjén be van kapcsolva az Autoload. Más betöltővel
+minden jailbreak után töltsd be újra, vagy vedd fel a betöltő autoload
+listájába.
 
 **Kell hozzá internet?**
 A konzol csatolásához igen: el kell érnie a gowithme.club oldalt HTTP-n
@@ -140,8 +139,12 @@ trófeákat, a konzolprofil nevét, a konzol beállításokban megadott nevét, 
 firmware verzióját és egy anonim konzolazonosítót, ami a hardverazonosító
 hash-e.
 
+**Hogyan frissíthetem?**
+Töltsd be az új fájlt a régi helyett. A konzol csatolva marad.
+
 **Hogyan távolíthatom el?**
-Ne töltsd be többé a payloadot, töröld a gowithme.club alkalmazást a Média
+Távolítsd el a payloadot a Payload Managerben, vagy ne töltsd be többé, majd
+indítsd újra a konzolt. Ezután töröld a gowithme.club alkalmazást a Médiafájlok
 lapról (OPTIONS gomb, majd Törlés), és töröld a `/data/gowithme.club` mappát a
 konzolon. A konzolt a gowithme.club oldalon, a beállításaidban tudod
 leválasztani.

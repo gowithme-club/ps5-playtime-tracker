@@ -70,8 +70,7 @@ og trofæer i PS5- og PS4-spil og synkroniserer dem med din profil på
 
 1. Download `gowithme.club_v<version>.elf` fra den
    [seneste udgivelse](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Indlæs den med Payload Manager. Konsollen viser en sekscifret kode, og
-   appen gowithme.club dukker op i Medier.
+2. Indlæs den med Payload Manager. Appen gowithme.club dukker op i Medier.
 3. Åbn appen, og scan dens QR-kode med telefonen, eller indtast koden på
    [gowithme.club/ps5](https://gowithme.club/ps5). Log ind med Google,
    Telegram eller Discord; første gang du logger ind, oprettes der en ny konto.
@@ -118,9 +117,8 @@ Ja, send filen til port 9021. Med elfldr får payloaden muligvis ikke
 profilnavnene fra konsollen, og så viser siden profilerne med deres id.
 
 **Overlever den en genstart?**
-Med Payload Manager, ja: første gang den kører, føjer payloaden sig selv til
-autoload i Payload Manager og starter efter hvert jailbreak. Kontakten
-Autostart under Indstillinger i appen slår det fra. Med en anden loader skal du
+Med Payload Manager, ja: den starter efter hvert jailbreak, når Autostart er
+slået til under Indstillinger i appen gowithme.club. Med en anden loader skal du
 indlæse den igen efter hvert jailbreak eller føje den til loaderens autoload.
 
 **Kræver den internet?**
@@ -134,11 +132,15 @@ Spillets title ID og navn, sessionstider, optjente trofæer, konsolprofilens
 navn, konsollens navn fra indstillingerne, dens firmwareversion og et anonymt
 konsol-id, en hashværdi af dens hardware-id.
 
+**Hvordan opdaterer jeg den?**
+Indlæs den nye fil i stedet for den gamle. Konsollen forbliver tilknyttet.
+
 **Hvordan fjerner jeg den?**
-Stop med at indlæse payloaden, slet appen gowithme.club i Medier
-(OPTIONS-knappen, derefter Slet), og slet `/data/gowithme.club` på konsollen.
-Hvis du vil fjerne konsollens tilknytning, skal du fjerne den i dine
-indstillinger på gowithme.club.
+Fjern payloaden i Payload Manager, eller stop med at indlæse den, og genstart
+konsollen. Slet derefter appen gowithme.club i Medier (OPTIONS-knappen, derefter
+Slet) og `/data/gowithme.club` på konsollen. Hvis du vil fjerne konsollens
+tilknytning, skal du afbryde forbindelsen til den i dine indstillinger på
+gowithme.club.
 
 ## Byg fra kildekoden
 

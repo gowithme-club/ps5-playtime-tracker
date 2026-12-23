@@ -70,8 +70,8 @@ aktarır. PSN hesabı gerekmez.
 
 1. [Son sürüm](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest)
    sayfasından `gowithme.club_v<version>.elf` dosyasını indirin.
-2. Dosyayı Payload Manager ile yükleyin. Konsol altı haneli bir kod gösterir
-   ve Medya (Media) sekmesinde gowithme.club uygulaması belirir.
+2. Dosyayı Payload Manager ile yükleyin. Medya sekmesinde gowithme.club
+   uygulaması belirir.
 3. Uygulamayı açın ve QR kodunu telefonunuzla tarayın ya da kodu
    [gowithme.club/ps5](https://gowithme.club/ps5) adresinde girin. Google,
    Telegram veya Discord ile giriş yapın; ilk girişte yeni bir hesap oluşturulur.
@@ -118,10 +118,9 @@ Evet, dosyayı 9021 numaralı porta gönderin. elfldr ile konsol, payload'a prof
 adlarını vermeyebilir; bu durumda site profilleri kimlikleriyle (id) gösterir.
 
 **Yeniden başlatmadan sonra çalışmaya devam eder mi?**
-Payload Manager ile evet: ilk çalıştırıldığında payload kendini Payload
-Manager'ın otomatik yükleme listesine ekler ve her jailbreak'ten sonra başlar.
-Uygulamanın Ayarlar ekranındaki Otomatik başlatma anahtarı bunu kapatır. Başka
-bir yükleyiciyle her jailbreak'ten sonra yeniden yükleyin ya da o yükleyicinin
+Payload Manager ile evet: gowithme.club uygulamasının Ayarlar ekranındaki
+Otomatik başlatma anahtarı açıksa her jailbreak'ten sonra başlar. Başka bir
+yükleyiciyle her jailbreak'ten sonra yeniden yükleyin ya da o yükleyicinin
 otomatik yükleme (autoload) listesine ekleyin.
 
 **İnternet gerekir mi?**
@@ -135,11 +134,15 @@ Oyunun title ID'si ve adı, oturum zamanları, kazanılan kupalar, konsol profil
 adı, konsolun ayarlardaki adı, sistem yazılımı sürümü ve anonim bir konsol
 tanımlayıcısı (donanım kimliğinin hash'i).
 
+**Nasıl güncellenir?**
+Eski dosyanın yerine yenisini yükleyin. Konsol ilişkili kalır.
+
 **Nasıl kaldırılır?**
-Payload'u yüklemeyi bırakın, Medya (Media) sekmesindeki gowithme.club
-uygulamasını OPTIONS tuşuna, ardından Sil (Delete) seçeneğine basarak silin ve
-konsoldaki `/data/gowithme.club` klasörünü silin. Konsolun ilişkisini kesmek için onu
-gowithme.club ayarlarınızdan kaldırın.
+Payload'u Payload Manager'dan kaldırın ya da yüklemeyi bırakın, ardından konsolu
+yeniden başlatın. Sonra Medya sekmesindeki gowithme.club uygulamasını OPTIONS
+tuşuna, ardından Sil (Delete) seçeneğine basarak silin ve konsoldaki
+`/data/gowithme.club` klasörünü silin. Konsolun ilişkisini kesmek için
+gowithme.club ayarlarınızda bağlantısını kesin.
 
 ## Kaynaktan derleme
 

@@ -70,8 +70,8 @@ a PS4 a synchronizuje je do tvého profilu na [gowithme.club](https://gowithme.c
 
 1. Stáhni `gowithme.club_v<version>.elf`
    z [nejnovějšího vydání](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Načti ho v aplikaci Payload Manager. Konzole ukáže šestimístný kód
-   a v sekci Média (Media) se objeví dlaždice gowithme.club.
+2. Načti ho v aplikaci Payload Manager. V sekci Média (Media) se objeví
+   dlaždice gowithme.club.
 3. Otevři dlaždici a naskenuj její QR kód telefonem, nebo zadej kód na
    [gowithme.club/ps5](https://gowithme.club/ps5). Přihlas se přes Google,
    Telegram nebo Discord; při prvním přihlášení se vytvoří nový účet.
@@ -115,11 +115,9 @@ Ano, pošli soubor na port 9021. Pod elfldr konzole nemusí payloadu předat jm�
 profilů a web pak profily zobrazí podle jejich ID.
 
 **Přežije restart?**
-S Payload Managerem ano: při prvním spuštění se payload sám přidá do
-automatického spouštění (autoload) Payload Manageru a spustí se po každém
-jailbreaku. Vypneš to přepínačem Autostart v Nastavení na dlaždici. S jiným
-loaderem ho po každém jailbreaku načti znovu, nebo ho přidej do jeho
-automatického spouštění.
+S Payload Managerem ano: spustí se po každém jailbreaku, pokud je v Nastavení
+na dlaždici zapnutý Autostart. S jiným loaderem ho po každém jailbreaku načti
+znovu, nebo ho přidej do jeho automatického spouštění (autoload).
 
 **Potřebuje internet?**
 K propojení konzole ano: musí se přes HTTP spojit s gowithme.club. Pokud
@@ -131,11 +129,14 @@ Title ID a název hry, časy relací, získané trofeje, jméno profilu na konzo
 název konzole z jejího nastavení, verzi firmwaru a anonymní identifikátor
 konzole: hash jejího hardwarového ID.
 
+**Jak ho aktualizovat?**
+Načti nový soubor místo starého. Konzole zůstane propojená.
+
 **Jak ho odstranit?**
-Přestaň payload načítat a smaž dlaždici gowithme.club v sekci Média (Media):
-tlačítko Options, pak Odstranit (Delete). Potom na konzoli smaž
-`/data/gowithme.club`. Pokud chceš konzoli odpojit, odeber ji v nastavení
-svého účtu na gowithme.club.
+Odeber payload v Payload Manageru nebo ho přestaň načítat. Pak restartuj konzoli
+a smaž dlaždici gowithme.club v sekci Média (Media): tlačítko Options, pak
+Odstranit (Delete). Na konzoli smaž i `/data/gowithme.club`. Konzoli odpojíš
+v nastavení svého účtu na gowithme.club.
 
 ## Sestavení ze zdrojového kódu
 

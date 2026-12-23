@@ -70,8 +70,7 @@ needed.
 
 1. Download `gowithme.club_v<version>.elf` from the
    [latest release](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Load it with Payload Manager. The console shows a six-digit code, and
-   the gowithme.club tile appears in Media.
+2. Load it with Payload Manager. The gowithme.club tile appears in Media.
 3. Open the tile and scan its QR code with your phone, or enter the code at
    [gowithme.club/ps5](https://gowithme.club/ps5). Sign in with Google,
    Telegram or Discord; a new account is created on first sign-in.
@@ -115,10 +114,9 @@ Yes, send the file to port 9021. Under elfldr the console may not give the
 payload profile names, and the site then shows profiles by their id.
 
 **Does it survive a reboot?**
-With Payload Manager, yes: the first time it runs, the payload adds itself to
-Payload Manager's autoload and starts after every jailbreak. The Autoload
-switch in the tile's Settings turns that off. With another loader, load it
-again after each jailbreak or add it to the loader's autoload.
+With Payload Manager, yes: it starts after every jailbreak when Autoload is on
+in the tile's Settings. With another loader, load it again after each jailbreak
+or add it to the loader's autoload.
 
 **Does it need internet?**
 To link the console, yes: it has to reach gowithme.club over HTTP. If you
@@ -130,10 +128,14 @@ The game's title ID and name, session times, unlocked trophies, the console
 profile name, the console's name from its settings, its firmware version and
 an anonymous console identifier, a hash of its hardware id.
 
+**How do I update it?**
+Load the new file in place of the old one. The console stays linked.
+
 **How do I remove it?**
-Stop loading the payload, delete the gowithme.club tile in Media (Options,
-then Delete) and delete `/data/gowithme.club` on the console. To unlink the
-console, remove it in your gowithme.club settings.
+Remove the payload in Payload Manager, or stop loading it, and restart the
+console. Then delete the gowithme.club tile in Media (Options, then Delete) and
+`/data/gowithme.club` on the console. To unlink the console, disconnect it in
+your gowithme.club settings.
 
 ## Build from source
 

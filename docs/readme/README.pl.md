@@ -70,8 +70,8 @@ Konto PSN nie jest potrzebne.
 
 1. Pobierz `gowithme.club_v<version>.elf` z
    [najnowszego wydania](https://github.com/gowithme-club/ps5-playtime-tracker/releases/latest).
-2. Uruchom plik w aplikacji Payload Manager. Konsola pokaże sześciocyfrowy kod,
-   a w zakładce Media pojawi się kafelek gowithme.club.
+2. Uruchom plik w aplikacji Payload Manager. W sekcji „Multimedia” pojawi się
+   kafelek gowithme.club.
 3. Otwórz kafelek i zeskanuj kod QR telefonem albo wpisz kod na
    [gowithme.club/ps5](https://gowithme.club/ps5). Zaloguj się przez Google,
    Telegram lub Discord; przy pierwszym logowaniu powstanie nowe konto.
@@ -116,9 +116,8 @@ Tak, wyślij plik na port 9021. Przy elfldr konsola może nie przekazać payload
 nazw profili i wtedy serwis pokazuje profile według ich identyfikatorów.
 
 **Czy działa po restarcie?**
-Z Payload Managerem tak: przy pierwszym uruchomieniu payload sam dodaje się do
-autostartu Payload Managera i uruchamia się po każdym jailbreaku. Wyłączysz to
-przełącznikiem Autostart w Ustawieniach kafelka. Z innym loaderem uruchom go
+Z Payload Managerem tak: payload uruchamia się po każdym jailbreaku, jeśli
+w Ustawieniach kafelka włączony jest Autostart. Z innym loaderem uruchom go
 ponownie po każdym jailbreaku albo dodaj do autoloadu tego loadera.
 
 **Czy potrzebuje internetu?**
@@ -132,10 +131,14 @@ Title ID i nazwa gry, czasy sesji, odblokowane trofea, nazwa profilu konsoli,
 nazwa konsoli z jej ustawień, wersja oprogramowania systemowego i anonimowy
 identyfikator konsoli, czyli hash jej identyfikatora sprzętowego.
 
+**Jak go zaktualizować?**
+Uruchom nowy plik zamiast starego. Konsola pozostanie połączona.
+
 **Jak go usunąć?**
-Przestań uruchamiać payload, usuń kafelek gowithme.club w zakładce Media
-(przycisk opcji, potem Usuń) i usuń `/data/gowithme.club` na konsoli. Aby
-odłączyć konsolę, usuń ją w ustawieniach konta na gowithme.club.
+Usuń payload w Payload Managerze albo przestań go uruchamiać, a następnie
+zrestartuj konsolę. Potem usuń kafelek gowithme.club w sekcji „Multimedia”
+(przycisk opcji, potem Usuń) i usuń `/data/gowithme.club` na konsoli. Konsolę
+odłączysz w ustawieniach konta na gowithme.club.
 
 ## Kompilacja ze źródeł
 
