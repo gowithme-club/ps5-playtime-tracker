@@ -206,15 +206,6 @@ static int gowithme_user_signed_in(void)
 static struct { int uid; char name[GOWITHME_ACCOUNT_LEN]; } gowithme_user_cache[GOWITHME_USER_CACHE];
 static int gowithme_user_cached = 0;
 
-/* The user whose name is account, as this run has looked it up, or
- * GOWITHME_USER_NONE. */
-static int gowithme_user_id_of(const char *account)
-{
-	for(int i = 0; i < gowithme_user_cached; i++)
-		if(!strcmp(gowithme_user_cache[i].name, account)) return gowithme_user_cache[i].uid;
-	return GOWITHME_USER_NONE;
-}
-
 /* account for data of user uid. */
 static void gowithme_user_account(const char *cfg_account, int uid, char *out, size_t size)
 {

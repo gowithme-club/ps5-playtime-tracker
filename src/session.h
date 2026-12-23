@@ -3,7 +3,7 @@
  * Every poll compares what runs now with what ran before. Closing a session
  * yields a ready queue line, exactly as it goes into POST
  * /ingest/v1/sessions. The open session is not queued: the server sees it
- * through the heartbeat.
+ * through the heartbeat, and open.h keeps it on disk.
  *
  * Rest mode: the game stays in memory and the payload freezes with the rest
  * of the system. After waking, the poll sees the same game, and sleep would

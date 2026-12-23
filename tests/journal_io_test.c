@@ -23,7 +23,6 @@ static void gowithme_log(const char *fmt, ...)
 static int gowithme_game_title(const char *id, char *out, size_t n) { snprintf(out,n,"%s",id); return 1; }
 static void gowithme_user_account(const char *a, int uid, char *out, size_t n) { (void)uid; snprintf(out,n,"%s",a); }
 static int gowithme_user_foreground(void) { return 1; }
-static int gowithme_user_id_of(const char *a) { return a && !strcmp(a, "Mira") ? 317125740 : -1; }
 #include "journal.h"
 
 int main(void)
@@ -205,48 +204,81 @@ int main(void)
  CHECK(gowithme_journal_look_back(db, &fresh, "PPSA92006"));
  CHECK(gowithme_jfg_playing(&fresh.jfg, "PPSA92006", users, &n_users) == 1);
 
- /* Mira's journal session covers her poll session, not Fire's. */
- int64_t js, je;
- gowithme_iso_to_unix("2026-11-26T17:49:00Z", &js); gowithme_iso_to_unix("2026-11-26T18:04:00Z", &je);
- CHECK(gowithme_journal_covers(db, "PPSA92006", 317125740, js, je) == 1);
- CHECK(gowithme_journal_covers(db, "PPSA92006", 317125739, js, je) == 0);
- CHECK(gowithme_journal_covers(db, "PPSA92006", -1, js, je) == 1);
+ /* When a game was not being played, from the same rows: before the first
+  * session of the day nobody knows, between two of them it was not, and after
+  * the last End it was not either. */
+ #define T(clock) (gowithme_iso_to_unix("2026-11-26T" clock "Z", &t_), t_)
+ #define IDLE(id, a, b) do { memset(&r.idle, 0, sizeof(r.idle)); r.offset = 0; \
+   CHECK(gowithme_journal_idle(db, &r, id, T(a), T(b))); } while(0)
+ #define IS_IDLE(id, a, b) (left_s = T(a), left_e = T(b), gowithme_spans_left(&r.idle, id, "Fire", &left_s, &left_e) == 0)
+ int64_t t_, left_s, left_e;
+ IDLE("PPSA92006", "17:49:00", "18:40:00");
+ CHECK(r.idle.n == 2 && IS_IDLE("PPSA92006", "18:05:00", "18:20:00") && IS_IDLE("PPSA92006", "18:30:00", "18:40:00"));
+ CHECK(!IS_IDLE("PPSA92006", "17:49:00", "17:49:10") && !IS_IDLE("PPSA92006", "18:20:00", "18:30:00"));
+ IDLE("PPSA92006", "18:06:00", "18:10:00");
+ CHECK(IS_IDLE("PPSA92006", "18:06:00", "18:10:00"));
+ IDLE("PPSA92006", "18:21:00", "18:29:00");
+ CHECK(r.idle.n == 0);
+ IDLE("PPSA92006", "17:40:00", "17:50:00");
+ CHECK(r.idle.n == 0);
 
- /* What the journal does not count: a media app, and a game in the
-  * foreground for seconds. */
+ /* It is kept in system time. */
+ r.offset = 60; memset(&r.idle, 0, sizeof(r.idle));
+ CHECK(gowithme_journal_idle(db, &r, "PPSA92006", T("18:06:00"), T("18:10:00")));
+ CHECK(r.idle.n == 1 && r.idle.s[0].start == T("18:04:00") && r.idle.s[0].end == T("18:09:00"));
+
+ /* Nor is a media app played, or a game that was in the foreground for
+  * seconds. */
  sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(50,317125739,'2026-11-26T19:00:00.00Z',"
    "'{\"appCategoryType\":\"ps5_native_media_app\",\"appTitleId\":\"PPSA01650\",\"appSessionId\":\"63931315200000000\",\"totalFgTime\":1200}',"
    "'ApplicationSessionEnd')", NULL,NULL,NULL);
  sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(51,317125739,'2026-11-26T19:30:00.00Z',"
    "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA99306\",\"appSessionId\":\"63931316400000000\",\"totalFgTime\":5}',"
    "'ApplicationSessionEnd')", NULL,NULL,NULL);
- gowithme_iso_to_unix("2026-11-26T18:40:00Z", &js); gowithme_iso_to_unix("2026-11-26T19:00:00Z", &je);
- CHECK(gowithme_journal_covers(db, "PPSA01650", -1, js, je) == 2);
- gowithme_iso_to_unix("2026-11-26T19:00:00Z", &js); gowithme_iso_to_unix("2026-11-26T19:30:00Z", &je);
- CHECK(gowithme_journal_covers(db, "PPSA99306", 317125739, js, je) == 3);
+ IDLE("PPSA01650", "18:40:00", "19:00:00");
+ CHECK(IS_IDLE("PPSA01650", "18:40:00", "19:00:00"));
+ IDLE("PPSA99306", "19:00:10", "19:30:10");
+ CHECK(IS_IDLE("PPSA99306", "19:00:10", "19:30:10"));
 
- /* A game played for two hours, then started again for seconds: the short
-  * session does not drop the poll session while the long one's End is gone,
-  * and does not hide that End when it is there. */
+ /* A game played for two hours, then started again for seconds. While the
+  * long session has no End, by a power cut or because the row was deleted,
+  * it was played up to the next Start. */
  sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(60,317125739,'2026-11-26T20:00:00.00Z',"
    "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA77001\",\"appSessionId\":\"63931320000000000\"}',"
    "'ApplicationSessionStart')", NULL,NULL,NULL);
+ IDLE("PPSA77001", "20:00:10", "21:58:40");
+ CHECK(r.idle.n == 0);
  sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(62,317125739,'2026-11-26T21:58:25.00Z',"
    "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA77001\",\"appSessionId\":\"63931327105000000\"}',"
    "'ApplicationSessionStart')", NULL,NULL,NULL);
  sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(63,317125739,'2026-11-26T21:58:30.00Z',"
    "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA77001\",\"appSessionId\":\"63931327105000000\",\"totalFgTime\":5}',"
    "'ApplicationSessionEnd')", NULL,NULL,NULL);
- gowithme_iso_to_unix("2026-11-26T20:00:10Z", &js); gowithme_iso_to_unix("2026-11-26T21:59:00Z", &je);
- CHECK(gowithme_journal_covers(db, "PPSA77001", -1, js, je) == 1);
- gowithme_iso_to_unix("2026-11-26T21:58:20Z", &js);
- CHECK(gowithme_journal_covers(db, "PPSA77001", -1, js, je) == 3);
+ IDLE("PPSA77001", "20:00:10", "21:59:00");
+ CHECK(IS_IDLE("PPSA77001", "21:58:25", "21:59:00") && !IS_IDLE("PPSA77001", "20:00:10", "21:58:25"));
+ CHECK(left_e - left_s == 7095);
  sqlite3_exec(db, "INSERT INTO tbl_log(rowid,user_id0,created_date,log,event_id) VALUES(61,317125739,'2026-11-26T21:57:00.00Z',"
    "'{\"appCategoryType\":\"ps5_native_game\",\"appTitleId\":\"PPSA77001\",\"appSessionId\":\"63931320000000000\",\"totalFgTime\":7000}',"
    "'ApplicationSessionEnd')", NULL,NULL,NULL);
- gowithme_iso_to_unix("2026-11-26T20:00:10Z", &js);
- CHECK(gowithme_journal_covers(db, "PPSA77001", -1, js, je) == 1);
+ IDLE("PPSA77001", "20:00:10", "21:59:00");
+ CHECK(IS_IDLE("PPSA77001", "21:57:00", "21:59:00"));
  sqlite3_close(db);
+
+ /* A poll session waits while the session it is part of may go on. */
+ {
+   gowithme_jfg_t jfg = {0};
+   int64_t end = T("20:30:00"), now = end + 3600, off = 100;
+   int one[1] = { 1 };
+   CHECK(!gowithme_journal_goes_on(&jfg, off, NULL, "PPSA77001", end, now));
+   CHECK(!gowithme_journal_goes_on(&jfg, off, "PPSA92006", "PPSA77001", end, now));
+   CHECK(gowithme_journal_goes_on(&jfg, off, "PPSA77001", "PPSA77001", end, now));      /* no word of the journal yet */
+   gowithme_jfg_start(&jfg, "PPSA77001", "63931320000000000", one, 1, 0);
+   CHECK(gowithme_journal_goes_on(&jfg, off, "PPSA77001", "PPSA77001", end, now));
+   CHECK(!gowithme_journal_goes_on(&jfg, off, "PPSA77001", "PPSA77001", end, end + GOWITHME_JFG_LOOKBACK_SEC));
+   CHECK(!gowithme_journal_goes_on(&jfg, off, "PPSA77001", "PPSA77001", T("19:58:20"), now));   /* it is a later one */
+   gowithme_jfg_end(&jfg, "PPSA77001", "63931320000000000");
+   CHECK(!gowithme_journal_goes_on(&jfg, off, "PPSA77001", "PPSA77001", end, now));
+ }
 
  gowithme_state_t state = {0}, loaded;
  state.journal_last_row = 12345;
@@ -261,40 +293,81 @@ int main(void)
  CHECK_STR(loaded.journal_last_id, state.journal_last_id);
  CHECK_STR(loaded.journal_last_time, state.journal_last_time);
 
- /* What becomes of a poll session: the journal's own copy was queued, the
-  * title is no game, or it was in the foreground for seconds: dropped. Shown
-  * by the journal but never read from it: sent after the wait, and the
-  * journal's copy, should it come, is skipped. */
+ /* What becomes of a poll session: queued from the journal, it is dropped at
+  * once; the others wait. Then what the journal has not brought is queued, a
+  * line for each piece, less the time the game was not being played. */
  {
-   const char *titles[] = { "PPSA38500", "PPSA01650", "PPSA99306", "PPSA90505" };
+   const char *titles[] = { "PPSA38500", "PPSA01650", "PPSA90505", "PPSA99306" };
    int64_t s0, e0;
-   char pl[GOWITHME_RECORD_MAX];
+   char pl[4096];
+   size_t n;
    gowithme_iso_to_unix("2026-12-15T12:00:00Z", &s0); gowithme_iso_to_unix("2026-12-15T13:30:00Z", &e0);
-   FILE *pf = fopen(GOWITHME_PENDING_FILE, "w");
-   for(int k = 0; k < 4; k++)
-   {
-     size_t n = gowithme_build_session(pl, sizeof(pl)-1, "Player", titles[k], titles[k],
-       "2026-12-15T12:00:00Z", "2026-12-15T13:30:00Z", 5400);
-     pl[n++] = '\n';
-     fwrite(pl, 1, n, pf);
-   }
-   fclose(pf);
+   #define PEND(count) do { FILE *pf = fopen(GOWITHME_PENDING_FILE, "w"); \
+     for(int k = 0; k < (count); k++) \
+     { \
+       n = gowithme_build_session(pl, sizeof(pl) - 1, "Player", titles[k], "A Game", \
+         "2026-12-15T12:00:00Z", "2026-12-15T13:30:00Z", 5400); \
+       pl[n++] = '\n'; \
+       fwrite(pl, 1, n, pf); \
+     } \
+     fclose(pf); } while(0)
+   #define HOLDS(path) (n = gowithme_queue_read(path, pl, sizeof(pl) - 1), pl[n] = 0, pl)
+   gowithme_spans_t none = {0}, no_play = {0}, polled = {0}, journaled = {0};
+   int64_t due = e0 + GOWITHME_PENDING_WAIT_SEC;
+   PEND(4);
    gowithme_spans_add(&gowithme_journal_spans, "PPSA38500", "Player", s0 + 40, e0 + 40);
-   signed char cov[GOWITHME_PENDING_LINES] = { 1, 2, 3, 1 };
-   CHECK(gowithme_pending_settle(cov, 1, e0 + 60) == 0);
-   CHECK(gowithme_queue_read(GOWITHME_PENDING_FILE, pl, sizeof(pl)) > 0 && strstr(pl, "PPSA90505") && !strstr(pl, "PPSA38500"));
-   signed char cov2[GOWITHME_PENDING_LINES] = { 1 };
-   CHECK(gowithme_pending_settle(cov2, 1, e0 + GOWITHME_PENDING_WAIT_SEC) == 1);
+   gowithme_spans_add(&no_play, "PPSA01650", "", s0 - 600, e0 + 600);
+   gowithme_spans_add(&no_play, "PPSA99306", "", s0 + 1800, s0 + 2400);
+   gowithme_spans_add(&no_play, "PPSA99306", "", s0 + 5340, e0);
+   CHECK(gowithme_pending_settle(&no_play, NULL, 1, due - 1) == 0);
+   HOLDS(GOWITHME_PENDING_FILE);
+   CHECK(!strstr(pl, "PPSA38500") && strstr(pl, "PPSA01650") && strstr(pl, "PPSA90505") && strstr(pl, "PPSA99306"));
+
+   /* The journal has no answer, or the session may go on: it still waits. */
+   CHECK(gowithme_pending_settle(NULL, NULL, 1, due) == 0);
+   PEND(1); titles[0] = "PPSA90505"; PEND(1);
+   CHECK(gowithme_pending_settle(&none, "PPSA90505", 1, due) == 0 && strstr(HOLDS(GOWITHME_PENDING_FILE), "PPSA90505"));
+   CHECK(gowithme_file_size(GOWITHME_SESSION_QUEUE) <= 0);
+
+   titles[0] = "PPSA38500"; PEND(4);
+   CHECK(gowithme_pending_settle(&no_play, NULL, 1, due) == 2);
    CHECK(gowithme_file_size(GOWITHME_PENDING_FILE) <= 0);
-   CHECK(gowithme_queue_read(GOWITHME_SESSION_QUEUE, pl, sizeof(pl)) > 0 && strstr(pl, "PPSA90505"));
-   gowithme_spans_t polled = {0}, journaled = {0};
+   HOLDS(GOWITHME_SESSION_QUEUE);
+   CHECK(!strstr(pl, "PPSA38500") && !strstr(pl, "PPSA01650") && strstr(pl, "PPSA90505"));
+   CHECK(strstr(pl, "\"startedAt\":\"2026-12-15T12:00:00Z\",\"endedAt\":\"2026-12-15T13:30:00Z\",\"seconds\":5400"));
+   CHECK(strstr(pl, "\"title\":\"A Game\",\"platform\":\"ps5-cfw\",\"startedAt\":\"2026-12-15T12:00:00Z\",\"endedAt\":\"2026-12-15T12:30:00Z\",\"seconds\":1800"));
+   CHECK(strstr(pl, "\"startedAt\":\"2026-12-15T12:40:00Z\",\"endedAt\":\"2026-12-15T13:29:00Z\",\"seconds\":2940"));
    gowithme_spans_load(&polled, GOWITHME_POLLED_FILE);
-   CHECK(polled.n == 1 && gowithme_spans_hit(&polled, "PPSA90505", "Player", s0 + 30, e0 + 30));
+   CHECK(polled.n == 3);
+
+   /* Saved with whose it was. */
    gowithme_spans_save(&gowithme_journal_spans, GOWITHME_JOURNALED_FILE);
    gowithme_spans_load(&journaled, GOWITHME_JOURNALED_FILE);
-   CHECK(journaled.n == 1 && gowithme_spans_hit(&journaled, "PPSA38500", "Player", s0, e0));
-   CHECK(!gowithme_spans_hit(&journaled, "PPSA38500", "Mira", s0, e0));
+   int64_t a = s0 + 40, b = e0;
+   CHECK(journaled.n == 1 && gowithme_spans_left(&journaled, "PPSA38500", "Player", &a, &b) == 0);
+   a = s0 + 40; b = e0;
+   CHECK(gowithme_spans_left(&journaled, "PPSA38500", "Mira", &a, &b) == b - a && b > a);
    unlink(GOWITHME_SESSION_QUEUE); unlink(GOWITHME_POLLED_FILE); unlink(GOWITHME_JOURNALED_FILE);
+
+   /* An unreadable journal is waited for half an hour, and the first polls
+    * after a night switched off do not count as that. A session that may go
+    * on is not given up on. */
+   titles[0] = "PPSA90505"; PEND(1);
+   gowithme_journal_seen.fails = GOWITHME_PENDING_GIVE_UP_POLLS - 1;
+   CHECK(gowithme_pending_settle(NULL, NULL, 1, e0 + 9 * 3600) == 0);
+   gowithme_journal_seen.fails = GOWITHME_PENDING_GIVE_UP_POLLS;
+   CHECK(gowithme_pending_settle(NULL, NULL, 1, e0 + GOWITHME_PENDING_GIVE_UP_SEC - 1) == 0);
+   CHECK(gowithme_pending_settle(NULL, "PPSA90505", 1, e0 + GOWITHME_PENDING_GIVE_UP_SEC) == 0);
+   CHECK(gowithme_pending_settle(NULL, NULL, 1, e0 + GOWITHME_PENDING_GIVE_UP_SEC) == 1);
+   gowithme_journal_seen.fails = 0;
+
+   /* No journal on this console: nothing to wait for. */
+   PEND(1);
+   CHECK(gowithme_pending_settle(NULL, "PPSA90505", 0, e0 + 10) == 1);
+   unlink(GOWITHME_SESSION_QUEUE); unlink(GOWITHME_POLLED_FILE);
+   memset(&gowithme_live_spans, 0, sizeof(gowithme_live_spans));
+   memset(&gowithme_journal_spans, 0, sizeof(gowithme_journal_spans));
+   #undef PEND
  }
 
  /* Passes that go back over rows read an End again: it is queued once. Where
@@ -304,7 +377,7 @@ int main(void)
    gowithme_state_t st = {0};
    gowithme_jread_t p = {0};
    char q[4096];
-   p.offset_known = 1; p.n_found = 1; p.last_row = 31;
+   p.offset_known = 1; p.offsets.n = 2; p.n_found = 1; p.last_row = 31;
    p.found[0].row = 31; p.found[0].uid = 317125739;
    snprintf(p.epoch, sizeof(p.epoch), "2026-10-10T10:51:14.00Z");
    snprintf(p.found[0].s.title_id, sizeof(p.found[0].s.title_id), "PPSA92006");
@@ -338,6 +411,34 @@ int main(void)
    snprintf(p.found[0].s.title_id, sizeof(p.found[0].s.title_id), "PPSA92007");
    CHECK(gowithme_journal_commit(&st, "Player", &p) == 1);
    CHECK(gowithme_journal_commit(&st, "Player", &p) == 0);
+   unlink(GOWITHME_SESSION_QUEUE);
+
+   /* What the poll sent of a session already: the rest of it goes out, with
+    * its share of the time in the foreground, unless little is left. */
+   int64_t from = p.found[0].s.start + 86400;
+   p.found[0].s.start = from; p.found[0].s.end = from + 4000; p.found[0].s.seconds = 3000;
+   snprintf(p.found[0].s.app_session_id, sizeof(p.found[0].s.app_session_id), "63933076400000000");
+   gowithme_spans_add(&gowithme_live_spans, "PPSA92007", "Player", from + 5, from + 1000);
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 1);
+   q[gowithme_queue_read(GOWITHME_SESSION_QUEUE, q, sizeof(q) - 1)] = 0;
+   CHECK(strstr(q, "\"startedAt\":\"2026-12-16T12:16:40Z\",\"endedAt\":\"2026-12-16T13:06:40Z\",\"seconds\":2250") && strstr(q, "63933076400000000"));
+   unlink(GOWITHME_SESSION_QUEUE);
+   p.found[0].s.start += 86400; p.found[0].s.end += 86400;
+   snprintf(p.found[0].s.app_session_id, sizeof(p.found[0].s.app_session_id), "63933162800000000");
+   gowithme_spans_add(&gowithme_live_spans, "PPSA92007", "Player", p.found[0].s.start + 8, p.found[0].s.end - 90);
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 0 && strstr(log_last, "already sent from the poll"));
+
+   /* With one reading of its clock the journal dates nothing: the mark stays
+    * for the rows to be read again. A database made anew has no old mark. */
+   gowithme_state_t before = st;
+   p.found[0].s.start += 86400; p.found[0].s.end += 86400; p.last_row = 90;
+   snprintf(p.found[0].s.app_session_id, sizeof(p.found[0].s.app_session_id), "63933249200000000");
+   p.offsets.n = 1;
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 0 && !gowithme_journal_dated && !memcmp(&before, &st, sizeof(st)));
+   p.recreated = 1; snprintf(p.epoch, sizeof(p.epoch), "2026-12-18T09:00:00.00Z");
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 0 && st.journal_last_row == 0 && !strcmp(st.journal_epoch, p.epoch));
+   p.recreated = 0; p.offsets.n = 2;
+   CHECK(gowithme_journal_commit(&st, "Player", &p) == 1 && gowithme_journal_dated && st.journal_last_row == 90);
    unlink(GOWITHME_SESSION_QUEUE); unlink(GOWITHME_JOURNALED_FILE); unlink(GOWITHME_STATE_FILE);
  }
 
@@ -349,7 +450,7 @@ int main(void)
  while(ftell(f)+(long)len <= GOWITHME_QUEUE_MAX_BYTES) fwrite(line,1,len,f);
  long before=ftell(f); fclose(f);
  int64_t end; gowithme_iso_to_unix("2026-10-28T00:01:00Z",&end);
- CHECK(gowithme_pending_settle(NULL,1,end+10) == 0);
+ CHECK(gowithme_pending_settle(NULL,NULL,1,end+10) == 0);
  CHECK(gowithme_file_size(GOWITHME_PENDING_FILE) == before);
  unlink(GOWITHME_PENDING_FILE); unlink(GOWITHME_STATE_FILE);
  CHECK(chdir("/") == 0); rmdir(dir);

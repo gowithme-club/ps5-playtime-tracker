@@ -61,24 +61,42 @@ int main(void)
 	CHECK(!gowithme_journal_parse_end("{\"appCategoryType\":\"ps4_game\",\"appTitleId\":\"CUSA03980\"}",
 	                             "2026-10-07T17:05:02.00Z", &s));
 
-	/* Overlap allows two minutes of slack: the poll sees the exit late, and
-	 * the journal clock offset is off by seconds. */
-	CHECK(gowithme_spans_overlap(100, 200, 150, 300));
-	CHECK(gowithme_spans_overlap(100, 200, 310, 400));
-	CHECK(!gowithme_spans_overlap(100, 200, 330, 400));
-
-	gowithme_spans_t l;
+	/* What the listed sessions leave of a stretch of time, and the longest
+	 * piece of it. */
+	gowithme_spans_t l, idle;
+	int64_t from, to;
 	memset(&l, 0, sizeof(l));
+	memset(&idle, 0, sizeof(idle));
+	#define LEFT(id, who, a, b) (from = (a), to = (b), gowithme_spans_left(&l, id, who, &from, &to))
+	CHECK(LEFT("CUSA01127", "Fire", 900, 1300) == 400 && from == 900 && to == 1300);
 	gowithme_spans_add(&l, "CUSA01127", "Fire", 1000, 1200);
-	CHECK(gowithme_spans_hit(&l, "CUSA01127", "Fire", 1039, 1189));
-	CHECK(gowithme_spans_hit(&l, "CUSA01127", "", 1039, 1189));        /* a line from before profiles */
-	CHECK(!gowithme_spans_hit(&l, "CUSA01127", "Mira", 1039, 1189));   /* the other player of a co-op game */
-	CHECK(!gowithme_spans_hit(&l, "CUSA03980", "Fire", 1039, 1189));
-	CHECK(!gowithme_spans_hit(&l, "CUSA01127", "Fire", 5000, 6000));
+	CHECK(LEFT("CUSA01127", "Fire", 1039, 1189) == 0 && from == to);
+	CHECK(LEFT("CUSA01127", "Fire", 900, 1350) == 250 && from == 1200 && to == 1350);
+	CHECK(LEFT("CUSA01127", "Fire", 1200, 1300) == 100);              /* neighbours */
+	CHECK(LEFT("CUSA01127", "", 1039, 1189) == 0);                    /* a line from before profiles */
+	CHECK(LEFT("CUSA01127", "Mira", 1039, 1189) == 150);              /* the other player of a co-op game */
+	CHECK(LEFT("CUSA03980", "Fire", 1039, 1189) == 150);
 	gowithme_spans_add(&l, "CUSA01127", "", 7000, 7100);
-	CHECK(gowithme_spans_hit(&l, "CUSA01127", "Mira", 7010, 7090));
+	CHECK(LEFT("CUSA01127", "Mira", 7010, 7090) == 0);
+	gowithme_spans_add(&l, "CUSA01127", "Fire", 1150, 1250);               /* sessions that overlap count once */
+	CHECK(LEFT("CUSA01127", "Fire", 900, 1350) == 200 && from == 900 && to == 1000);
+
+	/* Piece by piece, less the time the game was not being played. */
+	gowithme_spans_add(&idle, "CUSA01127", "", 1250, 1300);
+	from = 900;
+	CHECK(gowithme_spans_gap(&l, &idle, "CUSA01127", "Fire", &from, &to, 1350) && from == 900 && to == 1000);
+	from = to;
+	CHECK(gowithme_spans_gap(&l, &idle, "CUSA01127", "Fire", &from, &to, 1350) && from == 1300 && to == 1350);
+	from = to;
+	CHECK(!gowithme_spans_gap(&l, &idle, "CUSA01127", "Fire", &from, &to, 1350));
+
+	/* Seconds at the edges are the two sides seeing one moment differently;
+	 * most of a short session is not. */
+	CHECK(gowithme_spans_trifle(0, 5400) && gowithme_spans_trifle(GOWITHME_JOURNAL_SLACK_SEC - 1, 5400));
+	CHECK(!gowithme_spans_trifle(GOWITHME_JOURNAL_SLACK_SEC, 5400) && !gowithme_spans_trifle(20, 40));
+
 	for(int i = 0; i < GOWITHME_SPANS; i++) gowithme_spans_add(&l, "CUSA03980", "Fire", 10000 + i, 10001 + i);
-	CHECK(!gowithme_spans_hit(&l, "CUSA01127", "Fire", 1039, 1189));
+	CHECK(LEFT("CUSA01127", "Fire", 1039, 1189) == 150);
 	CHECK(l.n == GOWITHME_SPANS);
 
 	/* The profiles a row names: user columns, then the header's hex ids,
@@ -95,20 +113,38 @@ int main(void)
 	CHECK(gowithme_journal_users(none, NULL, users) == 0);
 
 	/* Played or left: Wind Waker started, suspended when Fire switched to
-	 * Mira, never resumed; a stale End does not close a newer session. */
+	 * Mira, never resumed; an older End does not close a newer session. */
 	gowithme_jfg_t jf;
 	memset(&jf, 0, sizeof(jf));
 	int n_users;
 	CHECK(gowithme_jfg_playing(&jf, "PPSA99306", users, &n_users) == -1);
 	int fire[1] = { 317125739 };
-	gowithme_jfg_start(&jf, "PPSA99306", "63931310000000000", fire, 1);
+	gowithme_jfg_start(&jf, "PPSA99306", "63931310000000000", fire, 1, 0);
 	CHECK(gowithme_jfg_playing(&jf, "PPSA99306", users, &n_users) == 1 && n_users == 1 && users[0] == 317125739);
 	gowithme_jfg_end(&jf, "PPSA99306", "63931309999000000");
 	CHECK(gowithme_jfg_playing(&jf, "PPSA99306", users, &n_users) == 1);
 	gowithme_jfg_end(&jf, "PPSA99306", "63931310000000000");
 	CHECK(gowithme_jfg_playing(&jf, "PPSA99306", users, &n_users) == 0 && n_users == 0);
-	gowithme_jfg_start(&jf, "PPSA99306", "63931311000000000", fire, 1);
+
+	/* A pass that goes back reads rows again: neither the Start of the
+	 * session that ended nor an older one, whose End may be deleted by now,
+	 * says the game is played. The next session does. */
+	gowithme_jfg_start(&jf, "PPSA99306", "63931310000000000", fire, 1, 1);
+	CHECK(gowithme_jfg_playing(&jf, "PPSA99306", users, &n_users) == 0);
+	gowithme_jfg_start(&jf, "PPSA99306", "63931309999000000", fire, 1, 1);
+	CHECK(gowithme_jfg_playing(&jf, "PPSA99306", users, &n_users) == 0);
+	gowithme_jfg_start(&jf, "PPSA99306", "63931311000000000", fire, 1, 1);
 	CHECK(gowithme_jfg_playing(&jf, "PPSA99306", users, &n_users) == 1);
+
+	/* A new row with an older id: the journal's clock was set back. */
+	gowithme_jfg_start(&jf, "PPSA99306", "63931305000000000", fire, 1, 0);
+	gowithme_jfg_end(&jf, "PPSA99306", "63931305000000000");
+	CHECK(gowithme_jfg_playing(&jf, "PPSA99306", users, &n_users) == 0);
+
+	/* A later session ended, its Start never read: the one known is over. */
+	gowithme_jfg_start(&jf, "PPSA99306", "63931312000000000", fire, 1, 0);
+	gowithme_jfg_end(&jf, "PPSA99306", "63931313000000000");
+	CHECK(gowithme_jfg_playing(&jf, "PPSA99306", users, &n_users) == 0);
 	for(int i = 0; i < GOWITHME_JFG_TITLES + 2; i++)
 	{
 		char id[16];
@@ -133,11 +169,14 @@ int main(void)
 	CHECK(gowithme_journal_cursor(395658, "", "2026-10-10") == 395658);
 	CHECK(gowithme_journal_cursor(395658, "2026-10-10", "2026-10-28") == 0);
 
+	/* One reading, however often it is repeated, is not enough to date by:
+	 * the second has to come from a newer row. */
 	memset(&o, 0, sizeof(o));
 	CHECK(gowithme_offsets_sample(&o, 1000, 742) == 258);
 	for(int i = 1; i < 30; i++) CHECK(gowithme_offsets_sample(&o, 1000, 742 + i * 10) == 258);
-	CHECK(o.n == 1);
+	CHECK(o.n == 1 && !gowithme_offsets_sure(&o));
 	CHECK(gowithme_offsets_sample(&o, 1300, 1043) == 258);
+	CHECK(gowithme_offsets_sure(&o));
 
 	/* A queue line back to its game and bounds. */
 	char line[GOWITHME_RECORD_MAX], title_id[GOWITHME_TITLE_ID_LEN], account[GOWITHME_ACCOUNT_LEN];
@@ -152,7 +191,9 @@ int main(void)
 	/* The same P.T. seen by a payload launched mid-game and by the journal,
 	 * whose clock is 253 s off: one session. */
 	CHECK(gowithme_journal_parse_end(log, "2026-10-07T21:42:01.00Z", &s));
-	CHECK(gowithme_spans_overlap(s.start - 253, s.end - 253, a, b));
+	memset(&l, 0, sizeof(l));
+	gowithme_spans_add(&l, s.title_id, "Player", s.start - 253, s.end - 253);
+	CHECK(gowithme_spans_trifle(LEFT("CUSA01127", "Player", a, b), b - a));
 
 	/* One raw appSessionId gives one sourceSessionId whatever the offset. */
 	CHECK(gowithme_journal_parse_end(log, "2026-10-07T21:42:01.00Z", &s));

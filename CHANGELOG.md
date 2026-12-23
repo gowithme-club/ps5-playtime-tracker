@@ -3,6 +3,7 @@
 ## 1.6.1
 
 - Fixed play sessions that sometimes never reached your profile.
+- Fixed play sessions lost when the console froze or lost power mid-game.
 
 ## 1.6.0
 

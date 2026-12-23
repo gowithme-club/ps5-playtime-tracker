@@ -2,7 +2,7 @@
  *
  * A single-threaded loop every 10 seconds:
  *   - what is running -> session state machine -> closed sessions wait for
- *     the journal;
+ *     the journal, the open one is kept on disk (open.h);
  *   - new sessions from the telemetry journal -> queue (journal.h); poll
  *     sessions only when the journal never showed them;
  *   - new trophy notifications -> trophy queue;
@@ -30,6 +30,7 @@
 #include "journal.h"
 #include "log.h"
 #include "notif.h"
+#include "open.h"
 #include "pair.h"
 #include "autoload.h"
 #include "playtime.h"
@@ -617,6 +618,7 @@ static void gowithme_poll(int *heartbeat_due)
 
 	gowithme_step = GOWITHME_STEP_COOP;
 	gowithme_coop_update(now, gowithme_sess.active ? gowithme_sess.title_id : "", gowithme_sess.title, heartbeat_due);
+	gowithme_open_save(&gowithme_sess, gowithme_coop, GOWITHME_COOP_MAX, now);
 
 	gowithme_step = GOWITHME_STEP_NOTIF;
 	if(gowithme_notif_poll(&gowithme_state, gowithme_cfg.account) > 0) *heartbeat_due = 1;
@@ -646,6 +648,7 @@ int main(void)
 	gowithme_recent_load();
 	gowithme_config_refresh(1);
 	gowithme_state_load(&gowithme_state);
+	gowithme_open_restore();
 	gowithme_session_init(&gowithme_sess);
 	for(int i = 0; i < GOWITHME_COOP_MAX; i++) gowithme_session_init(&gowithme_coop[i]);
 
@@ -758,8 +761,8 @@ int main(void)
 			if(gowithme_instance_stop_requested())
 			{
 				/* Close the running session now; the new copy opens its own
-				 * on its first poll. Both halves wait for the journal, and if
-				 * it is being written, one whole session goes from there. */
+				 * on its first poll. Both halves wait until the game is left,
+				 * and the journal gives one whole session for them. */
 				char line[GOWITHME_RECORD_MAX];
 				size_t len = gowithme_session_close(&gowithme_sess, gowithme_now_raw(), line, sizeof(line));
 				if(len) gowithme_pending_add(line, len);
@@ -768,6 +771,7 @@ int main(void)
 					len = gowithme_session_close(&gowithme_coop[c], gowithme_now_raw(), line, sizeof(line));
 					if(len) gowithme_pending_add(line, len);
 				}
+				gowithme_open_save(&gowithme_sess, gowithme_coop, GOWITHME_COOP_MAX, gowithme_now_raw());
 
 				gowithme_log("a new copy asked to take over, exiting");
 				return 0;
