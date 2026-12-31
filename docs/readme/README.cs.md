@@ -42,9 +42,9 @@
 # PS5 Playtime Tracker
 
 Open-source homebrew tracker herního času pro konzoli PS5 s jailbreakem.
-Zaznamenává herní čas, herní relace, odehrané hodiny a trofeje ve hrách pro PS5
-a PS4 a synchronizuje je do tvého profilu na [gowithme.club](https://gowithme.club).
-Účet PSN není potřeba.
+Zaznamenává herní čas, herní relace a odehrané hodiny ve hrách pro PS5 a PS4 i v
+homebrew hrách, k tomu tvoje trofeje, a vše synchronizuje do tvého profilu na
+[gowithme.club](https://gowithme.club). Účet PSN není potřeba.
 
 **Požadavky:** konzole PS5 s jailbreakem a ELF loaderem (Payload Manager nebo elfldr) a bezplatný účet na gowithme.club.<br>
 **Testováno na:** firmware PS5 8.40, 9.60, 10.01, 11.60, 13.40, 13.60, 14.42.
@@ -85,9 +85,18 @@ a PS4 a synchronizuje je do tvého profilu na [gowithme.club](https://gowithme.c
 
 ## Časté dotazy
 
-**Jak sledovat herní čas na konzoli PS5 s jailbreakem?**
-Spusť tento payload a kódem z obrazovky ho propoj s profilem na gowithme.club.
-Relace, hodiny a trofeje se pak objeví v profilu.
+**Jak zjistím odehrané hodiny na konzoli PS5 s jailbreakem?**
+Spusť payload a propoj konzoli se svým profilem na gowithme.club. Uvidíš v něm
+hodiny a všechny relace každé hry.
+
+**Zaznamenává i homebrew hry?**
+Ano. Homebrew hry a porty, které běží jako aplikace, mají relace a hodiny jako
+každá jiná hra. V emulátoru se čas počítá emulátoru, ne jednotlivým hrám v něm.
+Většina homebrew her nemá trofeje.
+
+**Fungují na konzoli PS5 s jailbreakem trofeje?**
+Když hra na tvé konzoli odemkne trofeje, payload je přidá do tvého profilu na
+gowithme.club. Sám trofeje neodemyká a do PSN nic neposílá.
 
 **Potřebuju účet PSN?**
 Ne. Payload čte aktivitu přímo na konzoli a posílá ji rovnou na gowithme.club.

@@ -42,9 +42,9 @@
 # PS5 Playtime Tracker
 
 Nyílt forráskódú homebrew játékidő-követő jailbreakelt PS5-höz. Rögzíti a
-játékidőt, a játékmeneteket, a játszott órákat és a trófeákat a PS5- és
-PS4-játékokban, majd szinkronizálja őket a [gowithme.club](https://gowithme.club)
-profiloddal. Nem kell hozzá PSN-fiók.
+játékidőt, a játékmeneteket és a játszott órákat a PS5-, PS4- és homebrew
+játékokban, valamint a trófeáidat, majd szinkronizálja őket a
+[gowithme.club](https://gowithme.club) profiloddal. Nem kell hozzá PSN-fiók.
 
 **Szükséges:** jailbreakelt PS5 ELF-betöltővel (Payload Manager vagy elfldr), valamint egy ingyenes gowithme.club fiók.<br>
 **Tesztelve:** PS5, firmware: 8.40, 9.60, 10.01, 11.60, 13.40, 13.60, 14.42.
@@ -86,10 +86,20 @@ Konfigurációs fájlra nincs szükség.
 
 ## GYIK
 
-**Hogyan követhetem a játékidőt jailbreakelt PS5-ön?**
-Futtasd ezt a payloadot, és csatold a konzolt egy gowithme.club profilhoz a
-képernyőn megjelenő kóddal. A játékmenetek, az órák és a trófeák ezután
-megjelennek a profilban.
+**Hogyan láthatom a játszott órákat jailbreakelt PS5-ön?**
+Futtasd a payloadot, és csatold a konzolt a gowithme.club profilodhoz. Ott
+minden játéknál látod az órákat és az összes játékmenetet.
+
+**A homebrew játékokat is rögzíti?**
+Igen. Az alkalmazásként futó homebrew játékok és portok játékmeneteit és óráit
+ugyanúgy rögzíti, mint bármely más játékét. Emulátorban az idő az emulátorhoz
+számít, nem a benne futó egyes játékokhoz. A legtöbb homebrew játékban nincsenek
+trófeák.
+
+**Működnek a trófeák jailbreakelt PS5-ön?**
+Ha egy játék trófeákat old fel a konzolodon, a payload hozzáadja őket a
+gowithme.club profilodhoz. Maga a payload nem old fel trófeákat, és semmit sem
+küld a PSN-re.
 
 **Kell PSN-fiók?**
 Nem. A payload a konzolon olvassa ki az aktivitást, és közvetlenül a

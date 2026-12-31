@@ -42,9 +42,9 @@
 # PS5 Playtime Tracker
 
 Trình theo dõi thời gian chơi homebrew mã nguồn mở dành cho PS5 đã jailbreak.
-Ghi lại thời gian chơi, các phiên chơi, số giờ đã chơi và danh hiệu trong game
-PS5 và PS4, rồi đồng bộ lên hồ sơ [gowithme.club](https://gowithme.club) của
-bạn. Không cần tài khoản PSN.
+Ghi lại thời gian chơi, các phiên chơi và số giờ đã chơi trong game PS5, PS4 và
+homebrew, cùng danh hiệu của bạn, rồi đồng bộ lên hồ sơ
+[gowithme.club](https://gowithme.club) của bạn. Không cần tài khoản PSN.
 
 **Yêu cầu:** PS5 đã jailbreak có trình nạp ELF (Payload Manager hoặc elfldr) và một tài khoản gowithme.club miễn phí.<br>
 **Đã thử trên:** firmware PS5 8.40, 9.60, 10.01, 11.60, 13.40, 13.60, 14.42.
@@ -85,9 +85,20 @@ Không cần tệp cấu hình.
 
 ## Câu hỏi thường gặp
 
-**Làm sao theo dõi thời gian chơi trên PS5 đã jailbreak?**
-Chạy payload này và liên kết nó với một hồ sơ gowithme.club bằng mã hiện trên
-màn hình. Sau đó các phiên chơi, số giờ và danh hiệu sẽ xuất hiện trên hồ sơ.
+**Làm sao xem số giờ đã chơi trên PS5 đã jailbreak?**
+Chạy payload và liên kết máy với hồ sơ gowithme.club của bạn. Hồ sơ hiển thị số
+giờ và mọi phiên chơi của từng game.
+
+**Có ghi lại game homebrew không?**
+Có. Game homebrew và các bản port chạy dưới dạng ứng dụng cũng có phiên chơi và
+số giờ như mọi game khác. Với trình giả lập, thời gian được tính cho trình giả
+lập, không phải cho từng game bên trong. Hầu hết game homebrew không có danh
+hiệu.
+
+**Danh hiệu có hoạt động trên PS5 đã jailbreak không?**
+Nếu game mở khóa danh hiệu trên máy của bạn, payload sẽ thêm chúng vào hồ sơ
+gowithme.club của bạn. Payload không tự mở khóa danh hiệu và không gửi gì đến
+PSN.
 
 **Có cần tài khoản PSN không?**
 Không. Payload đọc hoạt động trên máy và gửi thẳng lên gowithme.club.

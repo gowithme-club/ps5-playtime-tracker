@@ -42,9 +42,9 @@
 # PS5 Playtime Tracker
 
 Jailbreak yapılmış PS5 için açık kaynaklı homebrew oynama süresi takip aracı.
-PS5 ve PS4 oyunlarındaki oynama süresini, oyun oturumlarını, oynanan saatleri
-ve kupaları kaydeder ve [gowithme.club](https://gowithme.club) profilinize
-aktarır. PSN hesabı gerekmez.
+PS5, PS4 ve homebrew oyunlarındaki oynama süresini, oyun oturumlarını ve oynanan
+saatleri, ayrıca kupalarınızı kaydeder ve [gowithme.club](https://gowithme.club)
+profilinize aktarır. PSN hesabı gerekmez.
 
 **Gerekenler:** ELF yükleyicisi (Payload Manager veya elfldr) olan jailbreak yapılmış bir PS5 ve ücretsiz bir gowithme.club hesabı.<br>
 **Test edilen sürüm:** PS5 sistem yazılımı 8.40, 9.60, 10.01, 11.60, 13.40, 13.60, 14.42.
@@ -85,9 +85,18 @@ Yapılandırma dosyası gerekmez.
 
 ## Sık sorulan sorular
 
-**Jailbreak yapılmış PS5'te oynama süresi nasıl takip edilir?**
-Bu payload'u çalıştırın ve ekrandaki kodla konsolu bir gowithme.club profiliyle
-ilişkilendirin. Ardından oturumlar, saatler ve kupalar profilde görünür.
+**Jailbreak yapılmış PS5'te kaç saat oynadığımı nasıl görebilirim?**
+Payload'u çalıştırın ve konsolu gowithme.club profilinizle ilişkilendirin.
+Profilinizde her oyunun saatlerini ve tüm oturumlarını görürsünüz.
+
+**Homebrew oyunlar da kaydedilir mi?**
+Evet. Uygulama olarak çalışan homebrew oyunların ve portların oturumları ve
+saatleri de diğer oyunlar gibi kaydedilir. Emülatörde süre, içindeki her oyuna
+değil emülatörün kendisine yazılır. Homebrew oyunların çoğunda kupa yoktur.
+
+**Jailbreak yapılmış PS5'te kupalar çalışır mı?**
+Bir oyun konsolunuzda kupa açarsa payload bunu gowithme.club profilinize ekler.
+Kendisi kupa açmaz ve PSN'ye hiçbir şey göndermez.
 
 **PSN hesabı gerekir mi?**
 Hayır. Payload konsoldaki etkinliği okur ve doğrudan gowithme.club sunucusuna

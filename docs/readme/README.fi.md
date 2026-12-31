@@ -42,9 +42,9 @@
 # PS5 Playtime Tracker
 
 Avoimen lähdekoodin homebrew-sovellus peliajan seurantaan jailbreakatulla
-PS5:llä. Se kirjaa PS5- ja PS4-pelien peliajan, pelikerrat, pelatut tunnit ja
-trophyt ja siirtää ne profiiliisi palvelussa [gowithme.club](https://gowithme.club).
-PSN-tiliä ei tarvita.
+PS5:llä. Se kirjaa PS5-, PS4- ja homebrew-pelien peliajan, pelikerrat ja pelatut
+tunnit sekä ansaitsemasi trophyt ja siirtää ne profiiliisi palvelussa
+[gowithme.club](https://gowithme.club). PSN-tiliä ei tarvita.
 
 **Vaatimukset:** jailbreakattu PS5, jossa on ELF-lataaja (Payload Manager tai elfldr), ja ilmainen tili palvelussa gowithme.club.<br>
 **Testattu:** PS5:n järjestelmäohjelmisto 8.40, 9.60, 10.01, 11.60, 13.40, 13.60, 14.42.
@@ -86,10 +86,19 @@ Asetustiedostoa ei tarvita.
 
 ## Usein kysyttyä
 
-**Miten seuraan peliaikaa jailbreakatulla PS5:llä?**
-Käynnistä tämä payload ja yhdistä se profiiliin palvelussa gowithme.club
-näytölle tulevalla koodilla. Pelikerrat, tunnit ja trophyt näkyvät sen jälkeen
-profiilissa.
+**Miten näen pelatut tunnit jailbreakatulla PS5:llä?**
+Käynnistä payload ja yhdistä konsoli profiiliisi palvelussa gowithme.club.
+Profiilissa näkyvät jokaisen pelin tunnit ja kaikki pelikerrat.
+
+**Seuraako se myös homebrew-pelejä?**
+Kyllä. Sovelluksina toimivista homebrew-peleistä ja porteista kirjataan
+pelikerrat ja tunnit kuten muistakin peleistä. Emulaattorissa aika lasketaan
+emulaattorille, ei sen sisällä pelatuille peleille. Useimmissa homebrew-peleissä
+ei ole trophyja.
+
+**Toimivatko trophyt jailbreakatulla PS5:llä?**
+Jos peli avaa trophyja konsolillasi, payload lisää ne profiiliisi palvelussa
+gowithme.club. Se ei itse avaa trophyja eikä lähetä mitään PSN:ään.
 
 **Tarvitsenko PSN-tilin?**
 Et. Payload lukee pelaamisen tiedot konsolilta ja lähettää ne suoraan palveluun

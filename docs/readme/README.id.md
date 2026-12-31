@@ -42,8 +42,8 @@
 # PS5 Playtime Tracker
 
 Pelacak waktu bermain homebrew open source untuk PS5 yang sudah di-jailbreak.
-Pelacak ini mencatat waktu bermain, sesi bermain, jam bermain, dan trofi di game
-PS5 dan PS4, lalu menyinkronkannya ke profil Anda di
+Pelacak ini mencatat waktu bermain, sesi bermain, dan jam bermain di game PS5,
+PS4, dan homebrew, serta trofi Anda, lalu menyinkronkannya ke profil Anda di
 [gowithme.club](https://gowithme.club). Tidak perlu akun PSN.
 
 **Persyaratan:** PS5 yang sudah di-jailbreak dengan ELF loader (Payload Manager atau elfldr) dan akun gowithme.club gratis.<br>
@@ -85,9 +85,20 @@ Tidak perlu file konfigurasi.
 
 ## Pertanyaan umum
 
-**Bagaimana cara melacak waktu bermain di PS5 yang sudah di-jailbreak?**
-Jalankan payload ini dan tautkan ke profil gowithme.club dengan kode di layar.
-Setelah itu, sesi, jam bermain, dan trofi akan muncul di profil tersebut.
+**Bagaimana cara melihat jam bermain di PS5 yang sudah di-jailbreak?**
+Jalankan payload dan tautkan konsol ke profil gowithme.club Anda. Profil
+menampilkan jam bermain dan semua sesi setiap game.
+
+**Apakah game homebrew juga dicatat?**
+Ya. Game homebrew dan port yang berjalan sebagai aplikasi mendapat sesi dan jam
+bermain seperti game lainnya. Di emulator, waktu dihitung untuk emulatornya,
+bukan untuk setiap game di dalamnya. Sebagian besar game homebrew tidak punya
+trofi.
+
+**Apakah trofi berfungsi di PS5 yang sudah di-jailbreak?**
+Jika sebuah game membuka trofi di konsol Anda, payload menambahkannya ke profil
+gowithme.club Anda. Payload tidak membuka trofi sendiri dan tidak mengirim apa
+pun ke PSN.
 
 **Apakah perlu akun PSN?**
 Tidak. Payload membaca aktivitas di konsol dan mengirimkannya langsung ke

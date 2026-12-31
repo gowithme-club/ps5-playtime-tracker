@@ -42,9 +42,9 @@
 # PS5 Playtime Tracker
 
 Homebrew med öppen källkod som spårar speltiden på en jailbreakad PS5. Den
-registrerar speltid, spelpass, spelade timmar och trophies i PS5- och PS4-spel
-och synkar dem till din profil på [gowithme.club](https://gowithme.club). Inget
-PSN-konto behövs.
+registrerar speltid, spelpass och spelade timmar i PS5-, PS4- och homebrew-spel
+samt dina trophies och synkar allt till din profil på
+[gowithme.club](https://gowithme.club). Inget PSN-konto behövs.
 
 **Krav:** en jailbreakad PS5 med en ELF-laddare (Payload Manager eller elfldr) och ett gratis konto på gowithme.club.<br>
 **Testad på:** PS5 med firmware 8.40, 9.60, 10.01, 11.60, 13.40, 13.60, 14.42.
@@ -84,9 +84,19 @@ Ingen konfigurationsfil behövs.
 
 ## Vanliga frågor
 
-**Hur spårar jag speltid på en jailbreakad PS5?**
-Kör den här payloaden och länka den till en profil på gowithme.club med koden
-på skärmen. Spelpass, timmar och trophies visas sedan på profilen.
+**Hur ser jag spelade timmar på en jailbreakad PS5?**
+Kör payloaden och länka konsolen till din profil på gowithme.club. Där ser du
+timmarna och alla spelpass för varje spel.
+
+**Registreras även homebrew-spel?**
+Ja. Homebrew-spel och portningar som körs som appar får spelpass och timmar
+precis som andra spel. I en emulator räknas tiden för emulatorn, inte för varje
+spel i den. De flesta homebrew-spel har inga trophies.
+
+**Fungerar trophies på en jailbreakad PS5?**
+Om ett spel låser upp trophies på din konsol lägger payloaden till dem på din
+profil på gowithme.club. Den låser inte upp några trophies själv och skickar
+inget till PSN.
 
 **Behöver jag ett PSN-konto?**
 Nej. Payloaden läser aktiviteten på konsolen och skickar den direkt till

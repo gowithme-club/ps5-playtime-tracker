@@ -42,9 +42,9 @@
 # PS5 Playtime Tracker
 
 Een opensource homebrew-tracker voor een gejailbreakte PS5. Hij houdt je
-speeltijd, speelsessies, gespeelde uren en trofeeën in PS5- en PS4-games bij
-en synchroniseert ze met je profiel op [gowithme.club](https://gowithme.club).
-Geen PSN-account nodig.
+speeltijd, speelsessies en gespeelde uren in PS5-, PS4- en homebrew-games bij,
+plus je trofeeën, en synchroniseert alles met je profiel op
+[gowithme.club](https://gowithme.club). Geen PSN-account nodig.
 
 **Vereist:** een gejailbreakte PS5 met een ELF-loader (Payload Manager of elfldr) en een gratis account op gowithme.club.<br>
 **Getest op:** PS5-firmware 8.40, 9.60, 10.01, 11.60, 13.40, 13.60, 14.42.
@@ -86,10 +86,19 @@ Een configuratiebestand is niet nodig.
 
 ## Veelgestelde vragen
 
-**Hoe houd ik mijn speeltijd bij op een gejailbreakte PS5?**
-Start deze payload en koppel de console met de code op het scherm aan een
-profiel op gowithme.club. Sessies, uren en trofeeën verschijnen daarna op dat
-profiel.
+**Hoe zie ik mijn gespeelde uren op een gejailbreakte PS5?**
+Start de payload en koppel de console aan je profiel op gowithme.club. Daar zie
+je per game de uren en alle sessies.
+
+**Worden homebrew-games ook bijgehouden?**
+Ja. Homebrew-games en ports die als app draaien, krijgen sessies en uren zoals
+elke andere game. In een emulator telt de tijd voor de emulator, niet voor elke
+game daarin. De meeste homebrew-games hebben geen trofeeën.
+
+**Werken trofeeën op een gejailbreakte PS5?**
+Als een game op je console trofeeën ontgrendelt, voegt de payload ze toe aan je
+profiel op gowithme.club. De payload ontgrendelt zelf geen trofeeën en stuurt
+niets naar PSN.
 
 **Heb ik een PSN-account nodig?**
 Nee. De payload leest de activiteit op de console en stuurt die rechtstreeks naar gowithme.club.

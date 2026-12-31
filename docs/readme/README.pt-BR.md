@@ -42,9 +42,9 @@
 # PS5 Playtime Tracker
 
 Rastreador de tempo de jogo homebrew e de código aberto para PS5 com jailbreak.
-Ele registra o tempo de jogo, as sessões de jogo, as horas jogadas e os troféus
-dos jogos de PS5 e PS4 e sincroniza tudo com o seu perfil no
-[gowithme.club](https://gowithme.club). Não é preciso ter conta na PSN.
+Ele registra o tempo de jogo, as sessões de jogo e as horas jogadas nos jogos de
+PS5, PS4 e homebrew, além dos seus troféus, e sincroniza tudo com o seu perfil
+no [gowithme.club](https://gowithme.club). Não é preciso ter conta na PSN.
 
 **Requisitos:** um PS5 com jailbreak e um carregador de ELF (Payload Manager ou elfldr), além de uma conta gratuita no gowithme.club.<br>
 **Testado em:** PS5 com firmware 8.40, 9.60, 10.01, 11.60, 13.40, 13.60, 14.42.
@@ -85,10 +85,19 @@ Não é preciso nenhum arquivo de configuração.
 
 ## Perguntas frequentes
 
-**Como registrar o tempo de jogo em um PS5 com jailbreak?**
-Carregue este payload e vincule o console a um perfil do gowithme.club com o
-código que aparece na tela. As sessões, as horas e os troféus passam a aparecer
-no perfil.
+**Como ver as horas jogadas em um PS5 com jailbreak?**
+Carregue o payload e vincule o console ao seu perfil do gowithme.club. O perfil
+mostra as horas e todas as sessões de cada jogo.
+
+**Ele também registra jogos homebrew?**
+Sim. Jogos homebrew e ports que rodam como aplicativos têm sessões e horas como
+qualquer outro jogo. Em um emulador, o tempo conta para o emulador, não para
+cada jogo dentro dele. A maioria dos jogos homebrew não tem troféus.
+
+**Os troféus funcionam em um PS5 com jailbreak?**
+Se um jogo desbloquear troféus no seu console, o payload os adiciona ao seu
+perfil do gowithme.club. Ele não desbloqueia troféus por conta própria e não
+envia nada para a PSN.
 
 **Preciso de uma conta PSN?**
 Não. O payload lê a atividade no console e envia tudo direto para o gowithme.club.
