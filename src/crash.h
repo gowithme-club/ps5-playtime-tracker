@@ -16,16 +16,17 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* What the loop is doing; main.c sets it as it goes. */
+/* What the loop is doing; main.c sets it as it goes. The page shows the name
+ * when the loop is stuck there (web.h). */
 enum
 {
 	GOWITHME_STEP_START, GOWITHME_STEP_GAME, GOWITHME_STEP_JOURNAL, GOWITHME_STEP_SESSION, GOWITHME_STEP_COOP,
 	GOWITHME_STEP_NOTIF, GOWITHME_STEP_TROPHY2, GOWITHME_STEP_TROPHY1, GOWITHME_STEP_NET, GOWITHME_STEP_STATUS,
-	GOWITHME_STEP_WAIT, GOWITHME_STEP_REPORT, GOWITHME_STEPS
+	GOWITHME_STEP_WAIT, GOWITHME_STEP_REPORT, GOWITHME_STEP_PAIR, GOWITHME_STEPS
 };
 
 static const char *const gowithme_step_names[GOWITHME_STEPS] = {
-	"start", "game", "journal", "session", "coop", "notif", "trophy2", "trophy1", "net", "status", "wait", "report",
+	"start", "game", "journal", "session", "coop", "notif", "trophy2", "trophy1", "net", "status", "wait", "report", "pair",
 };
 
 static volatile sig_atomic_t gowithme_step = GOWITHME_STEP_START;

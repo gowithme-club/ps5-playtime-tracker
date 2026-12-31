@@ -135,6 +135,22 @@ int main(void)
 	gowithme_web_state_json(out, sizeof(out), &welcome);
 	CHECK_STR(out, "{\"version\":\"" GOWITHME_VERSION "\",\"state\":\"connecting\",\"syncAgo\":-1,\"queued\":0,\"welcome\":true,\"popups\":false}");
 
+	/* The code for support: the loop's own when the server is out of reach,
+	 * and the step it hangs in when the first code takes too long. */
+	gowithme_web_view_t wrong = { .state = "offline", .error = "net 2", .code_left = -1, .sync_ago = -1, .history = -1, .rec_seconds = -1, .rec_games = -1, .rec_trophies = -1 };
+	gowithme_web_stuck(&wrong, 9999, "pair");
+	gowithme_web_state_json(out, sizeof(out), &wrong);
+	CHECK_STR(out, "{\"version\":\"" GOWITHME_VERSION "\",\"state\":\"offline\",\"error\":\"net 2\",\"syncAgo\":-1,\"queued\":0,\"popups\":false}");
+	welcome.welcome = 0;
+	gowithme_web_stuck(&welcome, GOWITHME_WEB_STUCK_SEC - 1, "trophy1");
+	CHECK_STR(welcome.error, "");
+	gowithme_web_stuck(&welcome, GOWITHME_WEB_STUCK_SEC, "trophy1");
+	CHECK_STR(welcome.error, "trophy1");
+	snprintf(wrong.report, sizeof(wrong.report), "failed");
+	snprintf(wrong.report_error, sizeof(wrong.report_error), "HTTP 503");
+	gowithme_web_state_json(out, sizeof(out), &wrong);
+	CHECK(strstr(out, ",\"report\":{\"state\":\"failed\",\"error\":\"HTTP 503\"}}") != NULL);
+
 	/* The tile. */
 	gowithme_tile_param(out, sizeof(out), 7531);
 	CHECK_STR(out, "{\"titleId\":\"GWMC00001\",\"applicationCategoryType\":65536,"

@@ -47,5 +47,13 @@ int main(void)
 	CHECK(gowithme_parse_status("HTTP/1.0 429 Too Many\r\n", 23) == 429);
 	CHECK(gowithme_parse_status("garbage here", 12) == GOWITHME_HTTP_ERR_PARSE);
 
+	char error[16];
+	gowithme_http_error(error, sizeof(error), GOWITHME_HTTP_ERR_RESOLVE);
+	CHECK_STR(error, "net 2");
+	gowithme_http_error(error, sizeof(error), 503);
+	CHECK_STR(error, "HTTP 503");
+	gowithme_http_error(error, sizeof(error), 200);
+	CHECK_STR(error, "body");
+
 	return gowithme_report("http+config");
 }

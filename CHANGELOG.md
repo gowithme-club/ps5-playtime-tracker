@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- Added support for firmware 14.00 to 14.42.
+- Added an error code to the tile when the tracker cannot connect, to send to support.
+- Fixed the connection lost until a restart on consoles that block updates through DNS.
+- Fixed the tile stuck on "Getting a code…" when the console cannot reach gowithme.club.
+
 ## 1.6.1
 
 - Fixed play sessions that sometimes never reached your profile.

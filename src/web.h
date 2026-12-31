@@ -12,8 +12,10 @@
  *   GET  /                 assets/page.html, which draws everything from /state
  *   GET  /icon.png         the tile icon, for the page header
  *   GET  /state            the current state as JSON, with "latest" when a
- *                          newer payload is out (the header says so) and
- *                          "history" while the play history is being read
+ *                          newer payload is out (the header says so),
+ *                          "history" while the play history is being read and
+ *                          "error", a code for support, when the server is out
+ *                          of reach or the main loop hangs before the first code
  *   GET  /help             the Help screen's QR codes
  *   POST /pair             a new pairing window once the old one ran out (pair.h)
  *   POST /report           the Help screen's "Send a report" (report.h); /state
@@ -147,9 +149,17 @@ static int gowithme_web_on(const char *query)
 	return -1;
 }
 
+#define GOWITHME_WEB_ERROR_MAX 16
+/* How long the page waits for the first code before it says where the loop
+ * is: longer than a slow start and a request that times out. */
+#define GOWITHME_WEB_STUCK_SEC 120
+
 typedef struct
 {
 	char    state[16];      /* linked, claim, code, connecting, offline, stopped */
+	/* For support, "" if nothing is wrong: what the request came to (offline,
+	 * http.h) or the step the loop hangs in (connecting, crash.h). */
+	char    error[GOWITHME_WEB_ERROR_MAX];
 	char    code[8];        /* the pairing code, or for claim the profile code */
 	int64_t code_left;      /* seconds until the pairing code changes, -1 unknown */
 	char    profile[64];    /* claim: the profile signed in on the console */
@@ -173,10 +183,19 @@ typedef struct
 	 * the tracker is on its list (autoload.h). */
 	int     autoload_known, autoload;
 	/* The report asked for on the Help screen (report.h): "" none,
-	 * "sending", "sent" with the code to quote, "failed". */
+	 * "sending", "sent" with the code to quote, "failed" with the error. */
 	char    report[8];
 	char    report_code[12];
+	char    report_error[GOWITHME_WEB_ERROR_MAX];
 } gowithme_web_view_t;
+
+/* The loop publishes nothing while it hangs, so the page's thread says it:
+ * waited is how long the view has been "connecting", step where the loop is. */
+static void gowithme_web_stuck(gowithme_web_view_t *v, int64_t waited, const char *step)
+{
+	if(!strcmp(v->state, "connecting") && waited >= GOWITHME_WEB_STUCK_SEC)
+		snprintf(v->error, sizeof(v->error), "%s", step);
+}
 
 /* The QR code for text as rows of 0 and 1, the way the page draws it. */
 static char *gowithme_web_qr(char *p, const char *end, const char *text)
@@ -207,6 +226,11 @@ static size_t gowithme_web_state_json(char *out, size_t size, const gowithme_web
 	p = gowithme_json_kv(p, end, "version", GOWITHME_VERSION);
 	p = gowithme_lit(p, end, ",");
 	p = gowithme_json_kv(p, end, "state", v->state);
+	if(v->error[0])
+	{
+		p = gowithme_lit(p, end, ",");
+		p = gowithme_json_kv(p, end, "error", v->error);
+	}
 	if(v->profile[0])
 	{
 		p = gowithme_lit(p, end, ",");
@@ -283,6 +307,11 @@ static size_t gowithme_web_state_json(char *out, size_t size, const gowithme_web
 			p = gowithme_lit(p, end, ",");
 			p = gowithme_json_kv(p, end, "code", v->report_code);
 		}
+		if(v->report_error[0])
+		{
+			p = gowithme_lit(p, end, ",");
+			p = gowithme_json_kv(p, end, "error", v->report_error);
+		}
 		p = gowithme_lit(p, end, "}");
 	}
 	p = gowithme_lit(p, end, "}");
@@ -314,11 +343,14 @@ static size_t gowithme_web_help_json(char *out, size_t size)
 
 #include "asset.h"
 #include "clock.h"
+#include "crash.h"
 #include "log.h"
 
 static pthread_mutex_t gowithme_web_lock = PTHREAD_MUTEX_INITIALIZER;
 static gowithme_web_view_t gowithme_web_view = { .state = "connecting", .code_left = -1, .sync_ago = -1, .rec_seconds = -1,
                                        .rec_games = -1, .rec_trophies = -1, .history = -1, .popups = 1 };
+/* Raw time the view became "connecting". */
+static int64_t gowithme_web_connecting_at = 0;
 static int gowithme_web_pair_flag = 0;
 static int gowithme_web_welcome_flag = 0;
 /* The switch's last press, 1 or 0, until the loop takes it; -1 none. */
@@ -330,6 +362,7 @@ static int gowithme_web_opened_flag = 0;
 static int gowithme_web_report_flag = 0;
 static char gowithme_web_report_state[8] = "";
 static char gowithme_web_report_code[12] = "";
+static char gowithme_web_report_error[GOWITHME_WEB_ERROR_MAX] = "";
 /* Raw time of the page's last /state request. */
 static int64_t gowithme_web_seen_at = 0;
 
@@ -348,6 +381,7 @@ static int gowithme_web_open(void)
 static void gowithme_web_publish(const gowithme_web_view_t *v)
 {
 	pthread_mutex_lock(&gowithme_web_lock);
+	if(!gowithme_web_connecting_at || strcmp(gowithme_web_view.state, v->state)) gowithme_web_connecting_at = gowithme_now_raw();
 	gowithme_web_view = *v;
 	int want = __atomic_load_n(&gowithme_web_popups_req, __ATOMIC_ACQUIRE);
 	if(want >= 0) gowithme_web_view.popups = want;
@@ -380,12 +414,13 @@ static int gowithme_web_report_wanted(void)
 	return __atomic_exchange_n(&gowithme_web_report_flag, 0, __ATOMIC_ACQ_REL);
 }
 
-/* How the report went: its code, or NULL if it was not taken. */
-static void gowithme_web_report_done(const char *code)
+/* How the report went: its code, or the error if it was not taken. */
+static void gowithme_web_report_done(const char *code, const char *error)
 {
 	pthread_mutex_lock(&gowithme_web_lock);
-	snprintf(gowithme_web_report_state, sizeof(gowithme_web_report_state), "%s", code ? "sent" : "failed");
-	snprintf(gowithme_web_report_code, sizeof(gowithme_web_report_code), "%s", code ? code : "");
+	snprintf(gowithme_web_report_state, sizeof(gowithme_web_report_state), "%s", error[0] ? "failed" : "sent");
+	snprintf(gowithme_web_report_code, sizeof(gowithme_web_report_code), "%s", error[0] ? "" : code);
+	snprintf(gowithme_web_report_error, sizeof(gowithme_web_report_error), "%s", error);
 	pthread_mutex_unlock(&gowithme_web_lock);
 }
 
@@ -460,10 +495,13 @@ static void gowithme_web_serve(int s)
 		v = gowithme_web_view;
 		/* A page opened anew starts without the last report's outcome. */
 		if(strstr(query, "first=1") && strcmp(gowithme_web_report_state, "sending"))
-			gowithme_web_report_state[0] = gowithme_web_report_code[0] = 0;
+			gowithme_web_report_state[0] = gowithme_web_report_code[0] = gowithme_web_report_error[0] = 0;
 		snprintf(v.report, sizeof(v.report), "%s", gowithme_web_report_state);
 		snprintf(v.report_code, sizeof(v.report_code), "%s", gowithme_web_report_code);
+		snprintf(v.report_error, sizeof(v.report_error), "%s", gowithme_web_report_error);
+		int64_t waited = gowithme_web_connecting_at ? gowithme_now_raw() - gowithme_web_connecting_at : 0;
 		pthread_mutex_unlock(&gowithme_web_lock);
+		gowithme_web_stuck(&v, waited, gowithme_step_names[gowithme_step]);
 
 		size_t n = gowithme_web_state_json(json, sizeof(json), &v);
 		if(n) gowithme_web_send(s, "200 OK", "application/json", json, n);
@@ -488,7 +526,7 @@ static void gowithme_web_serve(int s)
 		if(strcmp(gowithme_web_report_state, "sending"))
 		{
 			snprintf(gowithme_web_report_state, sizeof(gowithme_web_report_state), "sending");
-			gowithme_web_report_code[0] = 0;
+			gowithme_web_report_code[0] = gowithme_web_report_error[0] = 0;
 			__atomic_store_n(&gowithme_web_report_flag, 1, __ATOMIC_RELEASE);
 		}
 		pthread_mutex_unlock(&gowithme_web_lock);

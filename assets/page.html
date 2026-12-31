@@ -146,6 +146,8 @@ h1 { margin: 0; font-size: var(--t-title); font-weight: 700; line-height: 1.15; 
   white-space: nowrap;
 }
 .timer { margin-top: var(--s1); }
+/* The code for support when something is wrong (web.h "error"). */
+.error { margin-top: var(--s4); }
 
 /* Linked: the owner's name heads the screen, then how the console reports,
    what it recorded and the last sessions the site received. */
@@ -371,6 +373,7 @@ h1 { margin: 0; font-size: var(--t-title); font-weight: 700; line-height: 1.15; 
     <div class="code" id="code" hidden></div>
     <p class="caption timer" id="timer" hidden></p>
     <p class="caption" id="pairAuto" hidden></p>
+    <p class="caption error" id="error" hidden></p>
     <div class="load" id="load" hidden><p id="loadText"></p><div class="bar"><i id="loadBar"></i></div></div>
     <p class="stats" id="stats" hidden></p>
     <div class="recent" id="recent" hidden>
@@ -402,6 +405,7 @@ h1 { margin: 0; font-size: var(--t-title); font-weight: 700; line-height: 1.15; 
     <p class="lead wide" id="reportLead"></p>
     <div class="code" id="reportCode" hidden></div>
     <p class="caption timer" id="reportNote"></p>
+    <p class="caption error" id="reportError" hidden></p>
   </section>
 </main>
 <main class="screen" id="sSettings" hidden>
@@ -446,6 +450,7 @@ var STRINGS = {
     showCode: "Show code",
     offline: "Can't reach gowithme.club",
     offlineText: "Check the console's internet connection. If you block updates through DNS, let gowithme.club through.",
+    errorCode: "Error code: {code}",
     linked: "Console linked",
     synced: "Synced {when}",
     first: "Waiting for the first sync",
@@ -511,6 +516,7 @@ var STRINGS = {
     showCode: "Показать код",
     offline: "Нет связи с\u00a0gowithme.club",
     offlineText: "Проверьте подключение консоли к\u00a0интернету. Если обновления заблокированы через\u00a0DNS, разрешите gowithme.club.",
+    errorCode: "Код ошибки: {code}",
     linked: "Консоль привязана",
     synced: "Синхронизировано {when}",
     first: "Ждём первую синхронизацию",
@@ -576,6 +582,7 @@ var STRINGS = {
     showCode: "コードを表示",
     offline: "gowithme.clubに\u200b接続できません",
     offlineText: "PS5のインターネット接続を確認してください。DNSでアップデートをブロックしている場合は、gowithme.clubへの接続を許可してください。",
+    errorCode: "エラーコード：{code}",
     linked: "PS5は\u200bリンク済みです",
     synced: "最終同期：{when}",
     first: "最初の同期を待っています",
@@ -641,6 +648,7 @@ var STRINGS = {
     showCode: "Afficher le code",
     offline: "Impossible de joindre gowithme.club",
     offlineText: "Vérifiez la connexion Internet de la console. Si vous bloquez les mises à jour par\u00a0DNS, autorisez gowithme.club.",
+    errorCode: "Code d’erreur\u00a0: {code}",
     linked: "Console associée",
     synced: "Synchronisé {when}",
     first: "En attente de la première synchronisation",
@@ -706,6 +714,7 @@ var STRINGS = {
     showCode: "Mostrar código",
     offline: "No se puede conectar con\u00a0gowithme.club",
     offlineText: "Revisa la conexión a internet de la consola. Si bloqueas las actualizaciones por\u00a0DNS, permite el acceso a gowithme.club.",
+    errorCode: "Código de error: {code}",
     linked: "Consola vinculada",
     synced: "Sincronizado {when}",
     first: "Esperando la primera sincronización",
@@ -771,6 +780,7 @@ var STRINGS = {
     showCode: "Code anzeigen",
     offline: "Keine Verbindung zu\u00a0gowithme.club",
     offlineText: "Prüfe die Internetverbindung der Konsole. Wenn du Updates per\u00a0DNS blockierst, gib gowithme.club frei.",
+    errorCode: "Fehlercode: {code}",
     linked: "Konsole verknüpft",
     synced: "Synchronisiert: {when}",
     first: "Warten auf die erste Synchronisierung",
@@ -836,6 +846,7 @@ var STRINGS = {
     showCode: "Mostra codice",
     offline: "Impossibile connettersi a\u00a0gowithme.club",
     offlineText: "Controlla la connessione a Internet della console. Se blocchi gli aggiornamenti tramite\u00a0DNS, consenti l’accesso a gowithme.club.",
+    errorCode: "Codice errore: {code}",
     linked: "Console collegata",
     synced: "Sincronizzato {when}",
     first: "In attesa della prima sincronizzazione",
@@ -901,6 +912,7 @@ var STRINGS = {
     showCode: "Code tonen",
     offline: "Kan gowithme.club niet bereiken",
     offlineText: "Controleer de internetverbinding van de console. Als je updates via\u00a0DNS blokkeert, laat gowithme.club dan door.",
+    errorCode: "Foutcode: {code}",
     linked: "Console gekoppeld",
     synced: "Gesynchroniseerd: {when}",
     first: "Wachten op de eerste synchronisatie",
@@ -966,6 +978,7 @@ var STRINGS = {
     showCode: "Mostrar código",
     offline: "Sem ligação ao\u00a0gowithme.club",
     offlineText: "Verifica a ligação da consola à\u00a0internet. Se bloqueias as atualizações por\u00a0DNS, permite o acesso ao\u00a0gowithme.club.",
+    errorCode: "Código de erro: {code}",
     linked: "Consola vinculada",
     synced: "Sincronizado {when}",
     first: "À espera da primeira sincronização",
@@ -1031,6 +1044,7 @@ var STRINGS = {
     showCode: "코드 보기",
     offline: "gowithme.club에 접속할 수 없음",
     offlineText: "콘솔의 인터넷 연결을 확인하세요. DNS로 업데이트를 차단했다면 gowithme.club은 허용하세요.",
+    errorCode: "오류 코드: {code}",
     linked: "콘솔 연결됨",
     synced: "{when} 동기화됨",
     first: "첫 동기화를 기다리는 중",
@@ -1096,6 +1110,7 @@ var STRINGS = {
     showCode: "顯示驗證碼",
     offline: "無法連線至\u200bgowithme.club",
     offlineText: "請檢查主機的網際網路連線。若透過DNS封鎖了更新，請允許存取gowithme.club。",
+    errorCode: "錯誤代碼：{code}",
     linked: "主機\u200b已連結",
     synced: "上次同步：{when}",
     first: "等待首次同步",
@@ -1161,6 +1176,7 @@ var STRINGS = {
     showCode: "显示验证码",
     offline: "无法连接到\u200bgowithme.club",
     offlineText: "请检查主机的互联网连接。如果通过DNS屏蔽了更新，请允许访问gowithme.club。",
+    errorCode: "错误代码：{code}",
     linked: "主机\u200b已关联",
     synced: "上次同步：{when}",
     first: "等待首次同步",
@@ -1226,6 +1242,7 @@ var STRINGS = {
     showCode: "Näytä koodi",
     offline: "Ei yhteyttä palveluun gowithme.club",
     offlineText: "Tarkista konsolin internetyhteys. Jos estät päivitykset DNS-suodattimella, salli gowithme.club.",
+    errorCode: "Virhekoodi: {code}",
     linked: "Konsoli yhdistetty",
     synced: "Synkronoitu {when}",
     first: "Odotetaan ensimmäistä synkronointia",
@@ -1291,6 +1308,7 @@ var STRINGS = {
     showCode: "Visa kod",
     offline: "Kan inte nå gowithme.club",
     offlineText: "Kontrollera konsolens internetanslutning. Om du blockerar uppdateringar via DNS måste du tillåta gowithme.club.",
+    errorCode: "Felkod: {code}",
     linked: "Konsolen är länkad",
     synced: "Synkad {when}",
     first: "Väntar på första synkningen",
@@ -1356,6 +1374,7 @@ var STRINGS = {
     showCode: "Vis kode",
     offline: "Kan ikke nå gowithme.club",
     offlineText: "Tjek konsollens internetforbindelse. Hvis du blokerer opdateringer via DNS, skal du tillade gowithme.club.",
+    errorCode: "Fejlkode: {code}",
     linked: "Konsol tilknyttet",
     synced: "Synkroniseret {when}",
     first: "Venter på første synkronisering",
@@ -1421,6 +1440,7 @@ var STRINGS = {
     showCode: "Vis kode",
     offline: "Får ikke kontakt med gowithme.club",
     offlineText: "Sjekk konsollens internettilkobling. Hvis du blokkerer oppdateringer via DNS, må du tillate gowithme.club.",
+    errorCode: "Feilkode: {code}",
     linked: "Konsoll tilkoblet",
     synced: "Synkronisert {when}",
     first: "Venter på første synkronisering",
@@ -1486,6 +1506,7 @@ var STRINGS = {
     showCode: "Pokaż kod",
     offline: "Brak połączenia z\u00a0gowithme.club",
     offlineText: "Sprawdź połączenie konsoli z\u00a0internetem. Jeśli blokujesz aktualizacje przez\u00a0DNS, odblokuj gowithme.club.",
+    errorCode: "Kod błędu: {code}",
     linked: "Konsola połączona",
     synced: "Zsynchronizowano {when}",
     first: "Oczekiwanie na\u00a0pierwszą synchronizację",
@@ -1551,6 +1572,7 @@ var STRINGS = {
     showCode: "Mostrar código",
     offline: "Sem conexão com o\u00a0gowithme.club",
     offlineText: "Verifique a conexão do console com a\u00a0internet. Se você bloqueia as atualizações via\u00a0DNS, libere o acesso ao\u00a0gowithme.club.",
+    errorCode: "Código de erro: {code}",
     linked: "Console vinculado",
     synced: "Sincronizado {when}",
     first: "Aguardando a primeira sincronização",
@@ -1616,6 +1638,7 @@ var STRINGS = {
     showCode: "Kodu göster",
     offline: "gowithme.club ile bağlantı yok",
     offlineText: "Konsolun internet bağlantısını kontrol edin. Güncellemeleri DNS ile engelliyorsanız gowithme.club adresine izin verin.",
+    errorCode: "Hata kodu: {code}",
     linked: "Konsol ilişkilendirildi",
     synced: "Son senkronizasyon: {when}",
     first: "İlk senkronizasyon bekleniyor",
@@ -1681,6 +1704,7 @@ var STRINGS = {
     showCode: "Zobrazit kód",
     offline: "Nelze se spojit s\u00a0gowithme.club",
     offlineText: "Zkontroluj připojení konzole k\u00a0internetu. Pokud blokuješ aktualizace přes\u00a0DNS, povol gowithme.club.",
+    errorCode: "Kód chyby: {code}",
     linked: "Konzole propojena",
     synced: "Synchronizováno {when}",
     first: "Čeká se na\u00a0první synchronizaci",
@@ -1746,6 +1770,7 @@ var STRINGS = {
     showCode: "Kód megjelenítése",
     offline: "A\u00a0gowithme.club nem érhető el",
     offlineText: "Ellenőrizd a\u00a0konzol internetkapcsolatát. Ha DNS-szűrővel tiltod a\u00a0frissítéseket, engedélyezd a\u00a0gowithme.club elérését.",
+    errorCode: "Hibakód: {code}",
     linked: "Konzol csatolva",
     synced: "Szinkronizálva: {when}",
     first: "Várakozás az\u00a0első szinkronizálásra",
@@ -1811,6 +1836,7 @@ var STRINGS = {
     showCode: "Εμφάνιση κωδικού",
     offline: "Δεν υπάρχει σύνδεση με\u00a0το gowithme.club",
     offlineText: "Ελέγξτε τη σύνδεση της κονσόλας στο Internet. Αν αποκλείετε τις ενημερώσεις μέσω DNS, επιτρέψτε το gowithme.club.",
+    errorCode: "Κωδικός σφάλματος: {code}",
     linked: "Η κονσόλα είναι συνδεδεμένη",
     synced: "Συγχρονίστηκε {when}",
     first: "Αναμονή για τον πρώτο συγχρονισμό",
@@ -1876,6 +1902,7 @@ var STRINGS = {
     showCode: "Afișare cod",
     offline: "Fără conexiune la\u00a0gowithme.club",
     offlineText: "Verifică conexiunea la internet a consolei. Dacă blochezi actualizările prin\u00a0DNS, permite accesul la\u00a0gowithme.club.",
+    errorCode: "Cod de eroare: {code}",
     linked: "Consolă legată",
     synced: "Sincronizat {when}",
     first: "Se așteaptă prima sincronizare",
@@ -1941,6 +1968,7 @@ var STRINGS = {
     showCode: "แสดงรหัส",
     offline: "เชื่อมต่อ gowithme.club ไม่ได้",
     offlineText: "ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตของคอนโซล หากคุณบล็อกการอัปเดตผ่าน\u00a0DNS ให้อนุญาต gowithme.club ด้วย",
+    errorCode: "รหัสข้อผิดพลาด: {code}",
     linked: "เชื่อมโยงคอนโซลแล้ว",
     synced: "ซิงค์ล่าสุด {when}",
     first: "กำลังรอการซิงค์ครั้งแรก",
@@ -2006,6 +2034,7 @@ var STRINGS = {
     showCode: "Hiện mã",
     offline: "Không kết nối được với gowithme.club",
     offlineText: "Hãy kiểm tra kết nối Internet của PS5. Nếu bạn chặn cập nhật bằng DNS, hãy cho phép gowithme.club.",
+    errorCode: "Mã lỗi: {code}",
     linked: "Đã liên kết PS5",
     synced: "Đồng bộ lần cuối: {when}",
     first: "Đang chờ đồng bộ lần đầu",
@@ -2071,6 +2100,7 @@ var STRINGS = {
     showCode: "Tampilkan kode",
     offline: "Tidak dapat terhubung ke\u00a0gowithme.club",
     offlineText: "Periksa koneksi internet konsol. Jika Anda memblokir pembaruan lewat\u00a0DNS, izinkan gowithme.club.",
+    errorCode: "Kode kesalahan: {code}",
     linked: "Konsol tertaut",
     synced: "Disinkronkan {when}",
     first: "Menunggu sinkronisasi pertama",
@@ -2136,6 +2166,7 @@ var STRINGS = {
     showCode: "Показати код",
     offline: "Немає зв’язку з\u00a0gowithme.club",
     offlineText: "Перевірте підключення консолі до\u00a0інтернету. Якщо оновлення заблоковано через\u00a0DNS, дозвольте gowithme.club.",
+    errorCode: "Код помилки: {code}",
     linked: "Консоль прив’язано",
     synced: "Синхронізовано {when}",
     first: "Чекаємо на\u00a0першу синхронізацію",
@@ -2201,6 +2232,7 @@ var STRINGS = {
     showCode: "عرض الرمز",
     offline: "لا يوجد اتصال بـ gowithme.club",
     offlineText: "تحقق من اتصال الجهاز بالإنترنت. إذا كنت تحظر التحديثات عبر DNS، فاسمح بـ gowithme.club.",
+    errorCode: "رمز الخطأ: {code}",
     linked: "تم ربط الجهاز",
     synced: "تمت المزامنة {when}",
     first: "في انتظار المزامنة الأولى",
@@ -2303,6 +2335,7 @@ var T = (function () {
   t.claim = function (name) { return name ? fill(form("claimName", 0), { name: psName(name) }) : form("claim", 0); };
   t.synced = function (when) { return fill(form("synced", 0), { when: when }); };
   t.codeTtl = function (time) { return fill(form("codeTtl", 0), { time: time }); };
+  t.errorCode = function (code) { return fill(form("errorCode", 0), { code: code }); };
   t.history = function (n) { return fill(form("history", 0), { n: n }); };
   ["hours", "minutes", "games", "trophies", "min", "hour", "day"].forEach(function (k) { t[k] = count(k); });
   return t;
@@ -2501,6 +2534,7 @@ function render(s) {
     text("reportLead", sent ? T.reportCode : report === "failed" ? T.offlineText : T.reportContents);
     text("reportCode", sent ? s.report.code || "" : "");
     text("reportNote", sent ? T.reportContents : "");
+    text("reportError", s.report && s.report.error ? T.errorCode(s.report.error) : "");
   }
   var retry = screen === "sReport" && report === "failed";
   $("bBack").className = screen === "sSteps" || retry ? "btn" : "btn primary";
@@ -2522,6 +2556,7 @@ function render(s) {
     text("lead", "");
     text("code", "");
     text("pairAuto", "");
+    text("error", s.error ? T.errorCode(s.error) : "");
     html("stats", "");
     $("recent").hidden = true;
     $("load").hidden = true;

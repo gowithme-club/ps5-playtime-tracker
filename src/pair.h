@@ -63,6 +63,8 @@ typedef struct
 	int64_t next_poll;
 	int64_t next_toast;
 	int64_t next_start;
+	/* What the last request for a code came to (http.h), 0 once one arrived. */
+	int     failed;
 	/* When the code on show runs out: in raw time, and as the server said
 	 * it (0 if it did not). */
 	int64_t code_end;
@@ -196,13 +198,17 @@ static int gowithme_pair_tick(gowithme_pair_t *p, const gowithme_config_t *cfg, 
 		if(code != 200 || !gowithme_pair_parse_start(resp, p))
 		{
 			gowithme_log("pairing: no code from the server (%d), retry in %d s", code, GOWITHME_PAIR_RETRY_SEC);
-			p->next_start = now + GOWITHME_PAIR_RETRY_SEC;
+			/* From the end of the request, which can outlast the pause: the page
+			 * says there is no connection only while the pause lasts. */
+			p->next_start = gowithme_now_raw() + GOWITHME_PAIR_RETRY_SEC;
+			p->failed = code;
 			return 0;
 		}
 
 		gowithme_log("pairing: code %s", p->code);
 		if(!p->window_end) p->window_end = now + GOWITHME_PAIR_WINDOW_SEC;
 		p->active = 1;
+		p->failed = 0;
 		/* The answer has just set the clock offset (http.h). */
 		int64_t left = p->code_until ? p->code_until - gowithme_now() : GOWITHME_PAIR_CODE_SEC;
 		p->code_end = now + (left > 0 && left <= 3600 ? left : GOWITHME_PAIR_CODE_SEC);
@@ -243,7 +249,7 @@ static int gowithme_pair_tick(gowithme_pair_t *p, const gowithme_config_t *cfg, 
 	if(code != 200)
 	{
 		/* Network or server trouble: the code is still valid, ask again later. */
-		p->next_poll = now + 30;
+		p->next_poll = gowithme_now_raw() + 30;
 		return 0;
 	}
 

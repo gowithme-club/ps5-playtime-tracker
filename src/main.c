@@ -201,6 +201,7 @@ static void gowithme_web_refresh(void)
 	else                               state = "connecting";
 
 	snprintf(v.state, sizeof(v.state), "%s", state);
+	if(!strcmp(state, "offline")) gowithme_http_error(v.error, sizeof(v.error), gowithme_pair.failed);
 	v.code_left = -1;
 	if(!gowithme_cfg.valid && gowithme_pair.active)
 	{
@@ -741,7 +742,10 @@ int main(void)
 				p = gowithme_lit(p, end, gowithme_cfg.valid ? ",\"linked\":true}" : ",\"linked\":false}");
 				gowithme_step = GOWITHME_STEP_REPORT;
 				gowithme_write_status();
-				gowithme_web_report_done(gowithme_report_send(&gowithme_cfg, facts, code, sizeof(code)) == 200 ? code : NULL);
+				int status = gowithme_report_send(&gowithme_cfg, facts, code, sizeof(code));
+				char error[GOWITHME_WEB_ERROR_MAX] = "";
+				if(status != 200) gowithme_http_error(error, sizeof(error), status);
+				gowithme_web_report_done(code, error);
 				gowithme_step = GOWITHME_STEP_WAIT;
 			}
 
@@ -754,7 +758,9 @@ int main(void)
 
 			if(!gowithme_cfg.valid)
 			{
+				gowithme_step = GOWITHME_STEP_PAIR;
 				gowithme_pair_step();
+				gowithme_step = GOWITHME_STEP_WAIT;
 				gowithme_web_refresh();
 			}
 

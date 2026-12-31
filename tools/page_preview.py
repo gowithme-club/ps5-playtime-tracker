@@ -5,7 +5,7 @@
 
 Open the address it prints: the page sits in a 1540x700 frame, the console
 browser's window, scaled to fit, with links to every state (welcome, code,
-stopped, connecting, linked, late, bare, offline, down; add &nick=Name for
+stopped, connecting, stuck, linked, late, bare, offline, down; add &nick=Name for
 linked, &lang=de for another language, as the console's browser would report
 it). /page is the page alone. The profile's QR code is a real one, made by
 the payload's own encoder (needs cc); the pairing codes are stand-ins that
@@ -111,16 +111,20 @@ def state_for(q):
                  recorded={"seconds": 0, "games": 0, "trophies": 0})
         if s == "claim":
             v.update(code="042137", qr=fake_qr())
+    elif s == "stuck":
+        v.update(state="connecting", error="trophy1")
+    elif s == "offline":
+        v.update(state=s, error="net 2")
     else:
         v.update(state=s)
     # "Send a report" answers as &report= says: sent (the default), failed or sending.
     if REPORT:
         how = q.get("report", ["sent"])[0]
-        v.update(report={"state": how, "code": "K7MRX"} if how == "sent" else {"state": how})
+        v.update(report={"sent": {"state": how, "code": "K7MRX"}, "failed": {"state": how, "error": "net 2"}}.get(how, {"state": how}))
     return v
 
 
-STATES = ["welcome", "code", "stopped", "connecting", "linked", "late", "bare", "history", "update", "claim", "claiming", "offline", "down"]
+STATES = ["welcome", "code", "stopped", "connecting", "stuck", "linked", "late", "bare", "history", "update", "claim", "claiming", "offline", "down"]
 
 
 def frame(query):
